@@ -1,0 +1,431 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AnnouncementBar from '../components/sections/AnnouncementBar.astro';
+import Navigation from '../components/sections/Navigation.astro';
+import Footer from '../components/sections/Footer.astro';
+import { getChurch, getEvents, getSiteSettings } from '../lib/supabase';
+import type { Event } from '../lib/supabase';
+
+const churchSlug = import.meta.env.PUBLIC_CHURCH_SLUG || 'axon-church';
+const church = await getChurch(churchSlug);
+if (!church) {
+  return Astro.redirect('/404');
+}
+
+const [settings, events] = await Promise.all([
+  getSiteSettings(church.id),
+  getEvents(church.id, 20),
+]);
+
+const serviceTimes = church.service_times || [];
+const announcementText = settings['announcement_bar_text'] ||
+  `Sundays ${serviceTimes.map((s: {time: string}) => s.time).join(' & ')} · ${church.address_city}, ${church.address_state}`;
+
+// Categorize events
+const featuredEvent = events.find((e: Event) => e.is_featured) || events[0];
+const regularEvents = events.filter((e: Event) => e.id !== featuredEvent?.id);
+
+// Category color mapping
+const categoryColors: Record<string, { bg: string; text: string }> = {
+  'Worship':  { bg: 'bg-[#86efac]/20', text: 'text-[#86efac]' },
+  'Marriage': { bg: 'bg-[#fdba74]/20', text: 'text-[#fdba74]' },
+  'Kids':     { bg: 'bg-[#86efac]/20', text: 'text-[#86efac]' },
+  'Mission':  { bg: 'bg-[#fdba74]/20', text: 'text-[#fdba74]' },
+  'Youth':    { bg: 'bg-[#ff5d73]/20', text: 'text-[#ff5d73]' },
+  'Retreat':  { bg: 'bg-[#fdba74]/20', text: 'text-[#fdba74]' },
+  'Event':    { bg: 'bg-[#86efac]/20', text: 'text-[#86efac]' },
+};
+
+function getCategoryStyle(category?: string) {
+  return categoryColors[category || 'Event'] || categoryColors['Event'];
+}
+
+function formatDate(dateStr?: string): string {
+  if (!dateStr) return '';
+  return new Date(dateStr).toLocaleDateString('en-US', {
+    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+  });
+}
+
+// Fallback events if Supabase returns empty
+const fallbackEvents: Event[] = [
+  {
+    id: '1', church_id: church.id, title: 'Easter Celebration', category: 'Worship',
+    description: 'Join us for our most powerful service of the year. Expect powerful worship, a life-changing message, and an atmosphere of celebration.',
+    image_url: '/images/worship-service.png', event_date: '2026-04-20',
+    event_time: '9:00 AM & 11:00 AM', location: 'Main Sanctuary', price: 'Free',
+    registration_url: '/plan-your-visit', is_featured: true
+  },
+  {
+    id: '2', church_id: church.id, title: 'Reconnect Marriage Retreat', category: 'Marriage',
+    description: 'A weekend designed to strengthen your marriage. Deep conversations, expert teaching, and time to reconnect.',
+    image_url: '/images/community.png', event_date: '2026-05-14',
+    event_time: 'Thu–Sat', location: 'Prescott Conference Center', price: '$450/couple',
+    registration_url: '#', is_featured: false
+  },
+  {
+    id: '3', church_id: church.id, title: 'Vacation Bible School', category: 'Kids',
+    description: 'Five days of adventure, discovery, and faith for kids ages 4–12. Games, crafts, music, and Bible stories.',
+    image_url: '/images/kids-ministry.png', event_date: '2026-06-16',
+    event_time: '9:00 AM – 12:00 PM', location: 'Axon Church Campus', price: 'Free',
+    registration_url: '#', is_featured: false
+  },
+  {
+    id: '4', church_id: church.id, title: 'Build Hope in Mexico', category: 'Mission',
+    description: 'Join our team as we build homes and share hope in Ensenada, Mexico. No construction experience required.',
+    image_url: '/images/serve-buckeye-day.png', event_date: '2026-07-10',
+    event_time: 'July 10–17', location: 'Ensenada, Mexico', price: '$1,200/person',
+    registration_url: '#', is_featured: false
+  },
+  {
+    id: '5', church_id: church.id, title: 'Elevate Winter Retreat', category: 'Youth',
+    description: 'Youth Group Weekend in Flagstaff. Snow, worship, community, and a message that will change everything.',
+    image_url: '/images/axon-youth.png', event_date: '2026-02-14',
+    event_time: 'Fri–Sun', location: 'Flagstaff, AZ', price: '$175/student',
+    registration_url: '#', is_featured: false
+  },
+];
+
+const displayEvents = events.length > 0 ? events : fallbackEvents;
+const displayFeatured = events.length > 0 ? featuredEvent : fallbackEvents[0];
+const displayRegular = events.length > 0 ? regularEvents : fallbackEvents.slice(1);
+---
+
+<Layout title={`Events & Opportunities | ${church.name}`} description="Join us for life-changing experiences, mission trips, and community gatherings. Every event is an opportunity to grow, serve, and connect.">
+  <AnnouncementBar text={announcementText} />
+  <Navigation church={church} />
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="bg-[#0f172a] pt-32 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      <!-- Background texture -->
+      <div class="absolute inset-0 opacity-5" style="background-image: radial-gradient(circle at 2px 2px, #86efac 1px, transparent 0); background-size: 40px 40px;"></div>
+      
+      <div class="max-w-7xl mx-auto relative">
+        <div class="max-w-3xl">
+          <p class="text-xs font-semibold tracking-widest uppercase text-[#86efac] mb-4">Axon Church</p>
+          <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold text-white tracking-tight leading-none mb-6">
+            Events &<br />
+            <span class="text-[#86efac]">Opportunities</span>
+          </h1>
+          <p class="text-xl text-[#D1DAE6] leading-relaxed max-w-2xl">
+            Join us for life-changing experiences, mission trips, and community gatherings. Every event is an opportunity to grow, serve, and connect.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Event -->
+    {displayFeatured && (
+      <section class="bg-[#0f172a] pb-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+          <div class="bg-white/5 border border-white/10 rounded-3xl overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2">
+              <!-- Image -->
+              <div class="aspect-video lg:aspect-auto lg:min-h-[400px] overflow-hidden">
+                <img
+                  src={displayFeatured.image_url || '/images/worship-service.png'}
+                  alt={displayFeatured.title}
+                  class="w-full h-full object-cover"
+                  loading="eager"
+                />
+              </div>
+              <!-- Content -->
+              <div class="p-8 lg:p-12 flex flex-col justify-center">
+                <div class="flex items-center gap-3 mb-4">
+                  <span class={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${getCategoryStyle(displayFeatured.category).bg} ${getCategoryStyle(displayFeatured.category).text}`}>
+                    {displayFeatured.category || 'Featured'}
+                  </span>
+                  <span class="text-xs font-semibold text-white/40 tracking-wider uppercase">Featured Event</span>
+                </div>
+                <h2 class="text-3xl lg:text-4xl font-bold text-white mb-4 leading-tight">
+                  {displayFeatured.title}
+                </h2>
+                <p class="text-[#D1DAE6] leading-relaxed mb-6">
+                  {displayFeatured.description}
+                </p>
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                  {displayFeatured.event_date && (
+                    <div>
+                      <p class="text-xs font-semibold text-white/40 uppercase tracking-wider mb-1">When</p>
+                      <p class="text-sm font-medium text-white">{formatDate(displayFeatured.event_date)}</p>
+                      {displayFeatured.event_time && <p class="text-sm text-[#D1DAE6]">{displayFeatured.event_time}</p>}
+                    </div>
+                  )}
+                  {displayFeatured.location && (
+                    <div>
+                      <p class="text-xs font-semibold text-white/40 uppercase tracking-wider mb-1">Where</p>
+                      <p class="text-sm font-medium text-white">{displayFeatured.location}</p>
+                    </div>
+                  )}
+                </div>
+                <div class="flex items-center gap-4">
+                  <a
+                    href={displayFeatured.registration_url || '#'}
+                    class="inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] bg-[#86efac] text-[#0f172a] font-semibold rounded-lg hover:bg-[#43e77f] focus:outline-none focus:ring-2 focus:ring-[#86efac] focus:ring-offset-2 focus:ring-offset-[#0f172a] transition-colors duration-150"
+                  >
+                    {displayFeatured.price && displayFeatured.price !== 'Free' ? `Register — ${displayFeatured.price}` : 'Register Free'}
+                  </a>
+                  {displayFeatured.price && displayFeatured.price !== 'Free' && (
+                    <span class="text-sm text-[#fdba74] font-medium">{displayFeatured.price}</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Events Grid -->
+    <section class="bg-[#0f172a] py-16 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <!-- Filter tabs (static for now, can be made interactive) -->
+        <div class="flex items-center justify-between mb-10">
+          <h2 class="text-2xl font-bold text-white">All Events</h2>
+          <div class="hidden sm:flex items-center gap-2">
+            {['All', 'Worship', 'Kids', 'Youth', 'Mission', 'Marriage'].map((cat) => (
+              <button
+                class="px-4 py-2 text-sm font-medium rounded-full text-[#D1DAE6] hover:text-white hover:bg-white/10 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#86efac] focus:ring-offset-2 focus:ring-offset-[#0f172a]"
+                data-category={cat.toLowerCase()}
+                aria-label={`Filter by ${cat}`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="events-grid">
+          {displayRegular.map((event: Event) => {
+            const catStyle = getCategoryStyle(event.category);
+            return (
+              <article class="bg-white/5 border border-white/10 rounded-2xl overflow-hidden hover:bg-white/10 hover:border-white/20 transition-all duration-200 group" data-category={event.category?.toLowerCase()}>
+                <!-- Image -->
+                <div class="aspect-video overflow-hidden">
+                  <img
+                    src={event.image_url || '/images/worship-service.png'}
+                    alt={event.title}
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                </div>
+                <!-- Content -->
+                <div class="p-6">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${catStyle.bg} ${catStyle.text}`}>
+                      {event.category || 'Event'}
+                    </span>
+                    {event.price && (
+                      <span class={`text-sm font-semibold ${event.price === 'Free' ? 'text-[#86efac]' : 'text-[#fdba74]'}`}>
+                        {event.price}
+                      </span>
+                    )}
+                  </div>
+                  <h3 class="text-lg font-bold text-white mb-2 leading-snug group-hover:text-[#86efac] transition-colors duration-150">
+                    {event.title}
+                  </h3>
+                  {event.description && (
+                    <p class="text-sm text-[#D1DAE6] leading-relaxed mb-4 line-clamp-2">
+                      {event.description}
+                    </p>
+                  )}
+                  <div class="space-y-1.5 mb-5">
+                    {event.event_date && (
+                      <div class="flex items-center gap-2 text-sm text-[#D1DAE6]">
+                        <svg class="w-4 h-4 text-white/40 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span>{formatDate(event.event_date)}{event.event_time ? ` · ${event.event_time}` : ''}</span>
+                      </div>
+                    )}
+                    {event.location && (
+                      <div class="flex items-center gap-2 text-sm text-[#D1DAE6]">
+                        <svg class="w-4 h-4 text-white/40 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span>{event.location}</span>
+                      </div>
+                    )}
+                  </div>
+                  <a
+                    href={event.registration_url || '#'}
+                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#86efac] hover:text-white transition-colors duration-150 focus:outline-none focus:underline"
+                    aria-label={`Register for ${event.title}`}
+                  >
+                    Learn More
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+
+    <!-- Impact Stats Banner -->
+    <section class="bg-[#86efac] py-16 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12">
+          <p class="text-xs font-semibold tracking-widest uppercase text-[#0f172a]/60 mb-3">Serve Buckeye Day — Recent Impact</p>
+          <h2 class="text-3xl sm:text-4xl font-bold text-[#0f172a]">When We Show Up, Lives Change</h2>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-8">
+          {[
+            { number: '347', label: 'Volunteers Mobilized' },
+            { number: '1,735', label: 'Hours Served' },
+            { number: '89', label: 'Families Helped' },
+            { number: '12', label: 'Service Projects' },
+          ].map((stat) => (
+            <div class="text-center">
+              <p class="text-5xl sm:text-6xl font-bold text-[#0f172a] tracking-tight leading-none mb-2">{stat.number}</p>
+              <p class="text-sm font-medium text-[#0f172a]/70">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Never Miss an Event (Newsletter CTA) -->
+    <section class="bg-[#0f172a] py-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="bg-white/5 border border-white/10 rounded-3xl p-8 lg:p-12">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+            <div>
+              <p class="text-xs font-semibold tracking-widest uppercase text-[#86efac] mb-3">Stay Connected</p>
+              <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Never Miss an Event</h2>
+              <p class="text-[#D1DAE6] leading-relaxed">
+                Get weekly updates on upcoming events, volunteer opportunities, and church news delivered straight to your inbox.
+              </p>
+            </div>
+            <div>
+              <form class="flex flex-col sm:flex-row gap-3" id="newsletter-form" novalidate>
+                <label for="newsletter-email" class="sr-only">Email address</label>
+                <input
+                  type="email"
+                  id="newsletter-email"
+                  name="email"
+                  placeholder="Enter your email"
+                  required
+                  autocomplete="email"
+                  class="flex-1 px-4 py-3 min-h-[44px] bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-[#86efac] focus:border-transparent transition-colors duration-150"
+                  aria-required="true"
+                />
+                <button
+                  type="submit"
+                  class="inline-flex items-center justify-center px-6 py-3 min-h-[44px] bg-[#86efac] text-[#0f172a] font-semibold rounded-lg hover:bg-[#43e77f] focus:outline-none focus:ring-2 focus:ring-[#86efac] focus:ring-offset-2 focus:ring-offset-[#0f172a] transition-colors duration-150 whitespace-nowrap"
+                >
+                  Subscribe Free
+                </button>
+              </form>
+              <p class="text-xs text-white/40 mt-3">No spam. Unsubscribe anytime. We respect your privacy.</p>
+              <div id="newsletter-success" class="hidden mt-3 text-sm text-[#86efac] font-medium" role="alert">
+                You're subscribed! Check your inbox for a confirmation email.
+              </div>
+              <div id="newsletter-error" class="hidden mt-3 text-sm text-[#ff5d73] font-medium" role="alert">
+                Something went wrong. Please try again.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plan Your Visit CTA -->
+    <section class="bg-white py-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto text-center">
+        <p class="text-xs font-semibold tracking-widest uppercase text-[#0f172a]/50 mb-3">First Time?</p>
+        <h2 class="text-3xl sm:text-4xl font-bold text-[#0f172a] mb-4">Ready to Experience Axon?</h2>
+        <p class="text-lg text-[#4a4949] leading-relaxed max-w-2xl mx-auto mb-8">
+          We'd love to meet you. Plan your first visit and we'll make sure you feel right at home from the moment you arrive.
+        </p>
+        <a
+          href="/plan-your-visit"
+          class="inline-flex items-center justify-center gap-2 px-8 py-4 min-h-[44px] bg-[#0f172a] text-white font-semibold rounded-lg hover:bg-[#1e293b] focus:outline-none focus:ring-2 focus:ring-[#0f172a] focus:ring-offset-2 transition-colors duration-150"
+        >
+          Plan Your Visit
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <Footer church={church} />
+</Layout>
+
+<script>
+  // Newsletter form handler
+  const form = document.getElementById('newsletter-form') as HTMLFormElement;
+  const successMsg = document.getElementById('newsletter-success');
+  const errorMsg = document.getElementById('newsletter-error');
+
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const emailInput = form.querySelector('input[type="email"]') as HTMLInputElement;
+      const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+
+      if (!emailInput?.value || !emailInput.validity.valid) {
+        emailInput?.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Subscribing...';
+
+      try {
+        // Submit to GHL via API endpoint
+        const response = await fetch('/api/newsletter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: emailInput.value }),
+        });
+
+        if (response.ok) {
+          form.style.display = 'none';
+          successMsg?.classList.remove('hidden');
+        } else {
+          throw new Error('Failed');
+        }
+      } catch {
+        errorMsg?.classList.remove('hidden');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Subscribe Free';
+      }
+    });
+  }
+
+  // Category filter (client-side)
+  const filterButtons = document.querySelectorAll('[data-category]');
+  const eventCards = document.querySelectorAll('#events-grid article');
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const category = btn.getAttribute('data-category');
+
+      // Update active state
+      filterButtons.forEach((b) => b.classList.remove('bg-white/20', 'text-white'));
+      btn.classList.add('bg-white/20', 'text-white');
+
+      // Filter cards
+      eventCards.forEach((card) => {
+        const cardCategory = card.getAttribute('data-category');
+        if (category === 'all' || cardCategory === category) {
+          (card as HTMLElement).style.display = '';
+        } else {
+          (card as HTMLElement).style.display = 'none';
+        }
+      });
+    });
+  });
+
+  // Set "All" as active by default
+  const allBtn = document.querySelector('[data-category="all"]');
+  allBtn?.classList.add('bg-white/20', 'text-white');
+</script>
