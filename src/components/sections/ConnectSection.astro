@@ -1,0 +1,75 @@
+---
+interface ConnectPathway { id: string; tab_key: string; tab_label: string; title: string; description: string; cta_text: string; cta_url?: string; image_url?: string; }
+interface Props { pathways?: ConnectPathway[]; }
+const { pathways = [] } = Astro.props;
+const tabs = [
+  { name: "Next Steps", active: true },
+  { name: "Age Groups", active: false },
+  { name: "Small Groups", active: false },
+  { name: "Serve", active: false },
+];
+
+const cards = [
+  {
+    title: "Baptism",
+    body: "Baptism is a beautiful step of obedience that shows the world you are a follower of Jesus Christ. It's your public declaration of faith.",
+    link: "#",
+  },
+  {
+    title: "Church Membership",
+    body: "Membership at Axon means you're all in—committed to our mission, connected to our community, and contributing your gifts to the body.",
+    link: "#",
+  },
+  {
+    title: "Discovery Class",
+    body: "Discovery Class is your gateway to understanding Axon Church. In one 90-minute session, you'll learn our mission, values, and how to get connected.",
+    link: "#",
+  },
+];
+---
+
+<section class="bg-axon-surface py-20 lg:py-24">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+      <h2 class="text-4xl lg:text-5xl font-bold text-axon-inverse mb-6">
+        Connect & Grow
+      </h2>
+      <p class="text-lg lg:text-xl font-normal text-axon-muted-inverse max-w-3xl mx-auto">
+        Find your place in the Axon family. From next steps in faith to serving opportunities, we have pathways for everyone.
+      </p>
+    </div>
+
+    <div class="flex justify-center gap-6 lg:gap-8 mb-12 overflow-x-auto pb-2">
+      {tabs.map((tab) => (
+        <button
+          class={`text-sm font-medium whitespace-nowrap pb-2 transition-colors ${
+            tab.active
+              ? "text-axon-inverse border-b-2 border-axon-accent-green"
+              : "text-axon-muted-inverse hover:text-axon-inverse"
+          }`}
+        >
+          {tab.name}
+        </button>
+      ))}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+      {cards.map((card) => (
+        <article class="bg-axon-dark rounded-xl p-8">
+          <h3 class="text-xl font-bold text-axon-inverse mb-4">
+            {card.title}
+          </h3>
+          <p class="text-base font-normal text-axon-muted-inverse mb-6 leading-relaxed">
+            {card.body}
+          </p>
+          <a
+            href={card.link}
+            class="text-base font-semibold text-axon-accent-orange hover:opacity-80 transition-opacity inline-flex items-center gap-1"
+          >
+            Learn More →
+          </a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

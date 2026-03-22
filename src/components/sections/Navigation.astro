@@ -1,0 +1,126 @@
+---
+interface Props {
+  churchName?: string;
+  logoUrl?: string;
+  logoDarkUrl?: string;
+}
+const { churchName = 'Axon Church', logoUrl = '/images/logo-light.png', logoDarkUrl = '/images/logo-dark.png' } = Astro.props;
+---
+
+<header class="sticky top-0 z-50 bg-white border-b border-[#D1DAE6]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <nav class="flex items-center justify-between h-[73px]">
+      <!-- Logo -->
+      <a href="/" class="flex-shrink-0">
+        <img 
+          src="/images/logo-light.png" 
+          alt="Axon Church" 
+          class="h-10 w-auto"
+        />
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <div class="hidden lg:flex items-center gap-8">
+        <a href="/" class="text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
+          Home
+        </a>
+        <a href="/plan-your-visit" class="text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
+          Plan Your Visit
+        </a>
+        <a href="/about" class="text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
+          About
+        </a>
+        <a href="/ministries" class="text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
+          Ministries
+        </a>
+        <a href="/watch" class="text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
+          Watch
+        </a>
+        <a href="/events" class="text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
+          Events
+        </a>
+        <a href="/contact" class="text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
+          Contact
+        </a>
+      </div>
+
+      <!-- Desktop Buttons -->
+      <div class="hidden lg:flex items-center gap-3">
+        <a 
+          href="/portal" 
+          class="px-4 py-2 text-sm font-medium text-axon-primary border border-[#D1DAE6] rounded hover:bg-axon-gray transition-colors"
+        >
+          Portal
+        </a>
+        <a 
+          href="/give" 
+          class="px-4 py-2 text-sm font-medium text-white bg-axon-dark rounded hover:bg-axon-darker transition-colors"
+        >
+          Give
+        </a>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button 
+        type="button" 
+        class="lg:hidden p-2 text-axon-primary hover:text-axon-accent-blue transition-colors"
+        aria-label="Open menu"
+        id="mobile-menu-button"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div class="hidden lg:hidden" id="mobile-menu">
+    <div class="px-4 py-4 space-y-3 bg-white border-t border-[#D1DAE6]">
+      <a href="/" class="block text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
+        Home
+      </a>
+      <a href="/plan-your-visit" class="block text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
+        Plan Your Visit
+      </a>
+      <a href="/about" class="block text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
+        About
+      </a>
+      <a href="/ministries" class="block text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
+        Ministries
+      </a>
+      <a href="/watch" class="block text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
+        Watch
+      </a>
+      <a href="/events" class="block text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
+        Events
+      </a>
+      <a href="/contact" class="block text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
+        Contact
+      </a>
+      <div class="flex gap-3 pt-3 border-t border-[#D1DAE6]">
+        <a 
+          href="/portal" 
+          class="flex-1 text-center px-4 py-2 text-sm font-medium text-axon-primary border border-[#D1DAE6] rounded hover:bg-axon-gray transition-colors"
+        >
+          Portal
+        </a>
+        <a 
+          href="/give" 
+          class="flex-1 text-center px-4 py-2 text-sm font-medium text-white bg-axon-dark rounded hover:bg-axon-darker transition-colors"
+        >
+          Give
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const menuButton = document.getElementById('mobile-menu-button');
+  const mobileMenu = document.getElementById('mobile-menu');
+  
+  menuButton?.addEventListener('click', () => {
+    mobileMenu?.classList.toggle('hidden');
+  });
+</script>

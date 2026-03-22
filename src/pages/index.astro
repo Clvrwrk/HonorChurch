@@ -1,0 +1,121 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AnnouncementBar from '../components/sections/AnnouncementBar.astro';
+import Navigation from '../components/sections/Navigation.astro';
+import HeroSection from '../components/sections/HeroSection.astro';
+import AboutSection from '../components/sections/AboutSection.astro';
+import ConnectSection from '../components/sections/ConnectSection.astro';
+import WatchSection from '../components/sections/WatchSection.astro';
+import EventsSection from '../components/sections/EventsSection.astro';
+import GenerositySection from '../components/sections/GenerositySection.astro';
+import ContactSection from '../components/sections/ContactSection.astro';
+import Footer from '../components/sections/Footer.astro';
+
+import {
+  getChurch,
+  getLeadership,
+  getBeliefs,
+  getEvents,
+  getSermons,
+  getConnectPathways,
+  getImpactStats,
+  getGivingMethods,
+  getSiteSettings,
+} from '../lib/supabase';
+
+// Multi-tenant: get church slug from env
+const churchSlug = import.meta.env.PUBLIC_CHURCH_SLUG || 'axon-church';
+
+// Fetch church first to get ID
+const church = await getChurch(churchSlug);
+
+if (!church) {
+  return Astro.redirect('/404');
+}
+
+// Fetch all remaining data in parallel
+const [
+  settings,
+  leaders,
+  beliefs,
+  events,
+  sermons,
+  pathways,
+  stats,
+  givingMethods,
+] = await Promise.all([
+  getSiteSettings(church.id),
+  getLeadership(church.id),
+  getBeliefs(church.id),
+  getEvents(church.id, 4),
+  getSermons(church.id, 3),
+  getConnectPathways(church.id),
+  getImpactStats(church.id),
+  getGivingMethods(church.id),
+]);
+
+const serviceTimes = church.service_times || [];
+const announcementText = settings['announcement_bar_text'] ||
+  `Sundays ${serviceTimes.map((s: {time: string}) => s.time).join(' & ')} · ${church.address_city}, ${church.address_state}`;
+const heroHeadline = settings['hero_headline'] || church.tagline || church.name;
+const heroSubheadline = settings['hero_subheadline'] || church.description || '';
+const missionStatement = settings['mission_statement'] || '';
+const valuesStatement = settings['values_statement'] || '';
+const visionStatement = settings['vision_statement'] || '';
+const officeHours = settings['office_hours'] || 'Mon-Thu: 9:00 AM - 4:00 PM';
+const givingUrl = settings['planning_center_giving_url'] || '#';
+const fullAddress = `${church.address_street}, ${church.address_city}, ${church.address_state} ${church.address_zip}`;
+---
+
+<Layout
+  title={`${church.name} — ${church.tagline || 'Welcome'}`}
+  description={church.description || `Welcome to ${church.name}`}
+>
+  <AnnouncementBar text={announcementText} />
+  <Navigation
+    churchName={church.name}
+    logoUrl={church.logo_url || '/images/logo-light.png'}
+    logoDarkUrl={church.logo_dark_url || '/images/logo-dark.png'}
+  />
+  <main>
+    <HeroSection
+      headline={heroHeadline}
+      subheadline={heroSubheadline}
+      heroImageUrl={church.hero_image_url || '/images/church-building-exterior.png'}
+      serviceTimes={serviceTimes}
+      churchCity={church.address_city || ''}
+      churchState={church.address_state || ''}
+    />
+    <AboutSection
+      mission={missionStatement}
+      values={valuesStatement}
+      vision={visionStatement}
+      beliefs={beliefs}
+      leaders={leaders}
+    />
+    <ConnectSection pathways={pathways} />
+    <WatchSection sermons={sermons} />
+    <EventsSection events={events} />
+    <GenerositySection
+      stats={stats}
+      givingMethods={givingMethods}
+      givingUrl={givingUrl}
+    />
+    <ContactSection
+      churchName={church.name}
+      address={fullAddress}
+      phone={church.phone || ''}
+      email={church.email || ''}
+      officeHours={officeHours}
+      serviceTimes={serviceTimes}
+      ghlLocationId={church.ghl_location_id || 'CyALeAwHJ8XOZYa39Hbf'}
+    />
+  </main>
+  <Footer
+    churchName={church.name}
+    socialLinks={church.social_links || {}}
+    address={fullAddress}
+    phone={church.phone || ''}
+    email={church.email || ''}
+  />
+</Layout>

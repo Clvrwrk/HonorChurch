@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", sans-serif;
+  
+  --color-axon-dark: #0F172A;
+  --color-axon-darker: #0A0E17;
+  --color-axon-surface: #1A2332;
+  --color-axon-light: #FFFFFF;
+  --color-axon-gray: #F8FAFC;
+  
+  --color-axon-text-primary: #0F172B;
+  --color-axon-text-inverse: #FFFFFF;
+  --color-axon-text-muted: #45556C;
+  --color-axon-text-muted-inverse: #D1DAE6;
+  
+  --color-axon-accent-green: #A5F3C7;
+  --color-axon-accent-orange: #FFD4A8;
+  --color-axon-accent-blue: #155DFC;
+  --color-axon-border: #D1DAE6;
+}
+
+@layer base {
+  body {
+    @apply font-sans bg-axon-light text-axon-text-primary;
+  }
+}

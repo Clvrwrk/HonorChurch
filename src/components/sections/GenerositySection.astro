@@ -1,0 +1,144 @@
+---
+interface ImpactStat { id: string; label: string; value: string; sort_order: number; }
+interface GivingMethod { id: string; method_type: string; title: string; description?: string; cta_text?: string; cta_url?: string; }
+interface Props {
+  stats?: ImpactStat[];
+  givingMethods?: GivingMethod[];
+  givingUrl?: string;
+}
+const { stats = [], givingMethods = [], givingUrl = '#' } = Astro.props;
+---
+
+<section class="bg-axon-dark py-24">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Heading -->
+    <h2 class="text-5xl font-bold text-white text-center mb-16">
+      Generosity Changes Lives
+    </h2>
+
+    <!-- Impact Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-16">
+      <div class="text-center">
+        <div class="text-5xl font-bold text-white mb-2">847</div>
+        <div class="text-base text-white/80">Lives Impacted</div>
+      </div>
+      <div class="text-center">
+        <div class="text-5xl font-bold text-white mb-2">38</div>
+        <div class="text-base text-white/80">Baptisms</div>
+      </div>
+      <div class="text-center">
+        <div class="text-5xl font-bold text-white mb-2">$127K</div>
+        <div class="text-base text-white/80">Given to Missions</div>
+      </div>
+      <div class="text-center">
+        <div class="text-5xl font-bold text-white mb-2">1,200+</div>
+        <div class="text-base text-white/80">Kids Served Weekly</div>
+      </div>
+    </div>
+
+    <!-- Giving Method Cards -->
+    <div class="grid md:grid-cols-3 gap-6 mb-16">
+      <!-- Give via App -->
+      <div class="bg-axon-surface rounded-xl p-8">
+        <div class="w-12 h-12 bg-axon-accent-green/20 rounded-lg flex items-center justify-center mb-6">
+          <svg class="w-6 h-6 text-axon-accent-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-3">Give via App</h3>
+        <p class="text-sm text-axon-muted-inverse mb-6">
+          Give securely in seconds using our mobile app. Set up recurring giving or make one-time gifts.
+        </p>
+        <a href="#" class="inline-block text-sm font-medium text-axon-darker bg-axon-accent-green rounded px-4 py-2 hover:bg-axon-accent-green/90 transition-colors">
+          Give via App
+        </a>
+      </div>
+
+      <!-- Give Online -->
+      <div class="bg-axon-surface rounded-xl p-8">
+        <div class="w-12 h-12 bg-axon-accent-green/20 rounded-lg flex items-center justify-center mb-6">
+          <svg class="w-6 h-6 text-axon-accent-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-3">Give Online</h3>
+        <p class="text-sm text-axon-muted-inverse mb-6">
+          Access your giving history and manage recurring donations through our secure portal.
+        </p>
+        <a href="#" class="inline-block text-sm font-medium text-axon-darker bg-axon-accent-green rounded px-4 py-2 hover:bg-axon-accent-green/90 transition-colors">
+          Give Online
+        </a>
+      </div>
+
+      <!-- Give in Person -->
+      <div class="bg-axon-surface rounded-xl p-8">
+        <div class="w-12 h-12 bg-axon-accent-green/20 rounded-lg flex items-center justify-center mb-6">
+          <svg class="w-6 h-6 text-axon-accent-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-3">Give in Person</h3>
+        <p class="text-sm text-axon-muted-inverse mb-6">
+          Give during any service using offering envelopes available at the welcome center.
+        </p>
+        <span class="inline-block text-sm font-medium text-white">
+          Available Sundays
+        </span>
+      </div>
+    </div>
+
+    <!-- Security Badges -->
+    <div class="flex flex-wrap justify-center gap-6 md:gap-12 mb-8">
+      <div class="flex items-center gap-2 text-sm text-axon-muted-inverse">
+        <svg class="w-5 h-5 text-axon-accent-green flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+        </svg>
+        <span>PCI DSS Level 1 Compliant</span>
+      </div>
+      <div class="flex items-center gap-2 text-sm text-axon-muted-inverse">
+        <svg class="w-5 h-5 text-axon-accent-green flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+        </svg>
+        <span>256-bit SSL encryption</span>
+      </div>
+      <div class="flex items-center gap-2 text-sm text-axon-muted-inverse">
+        <svg class="w-5 h-5 text-axon-accent-green flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+        </svg>
+        <span>Automatic tax receipts</span>
+      </div>
+    </div>
+
+    <!-- Transparency Row -->
+    <div class="flex flex-wrap justify-center gap-6 md:gap-12 mb-12">
+      <div class="flex items-center gap-2 text-sm text-axon-muted-inverse">
+        <svg class="w-5 h-5 text-axon-accent-orange flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+        </svg>
+        <span>Annual budget reports available</span>
+      </div>
+      <div class="flex items-center gap-2 text-sm text-axon-muted-inverse">
+        <svg class="w-5 h-5 text-axon-accent-orange flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+        </svg>
+        <span>Independent financial audits</span>
+      </div>
+      <div class="flex items-center gap-2 text-sm text-axon-muted-inverse">
+        <svg class="w-5 h-5 text-axon-accent-orange flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+        </svg>
+        <span>Board-approved spending guidelines</span>
+      </div>
+    </div>
+
+    <!-- Bottom CTA -->
+    <div class="text-center">
+      <a href="#" class="inline-flex items-center text-base font-semibold text-axon-accent-blue hover:underline">
+        Contact Finance Team
+        <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</section>

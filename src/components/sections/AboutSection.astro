@@ -1,0 +1,196 @@
+---
+interface Belief { id: string; title: string; description: string; sort_order: number; }
+interface Leader { id: string; name: string; title: string; bio?: string; quote?: string; image_url?: string; initials?: string; avatar_color?: string; }
+interface Props {
+  mission?: string;
+  values?: string;
+  vision?: string;
+  beliefs?: Belief[];
+  leaders?: Leader[];
+}
+const {
+  mission = '',
+  values = '',
+  vision = '',
+  beliefs = [],
+  leaders = [],
+} = Astro.props;
+---
+
+<section class="w-full">
+  <!-- Part 1: Dark Background -->
+  <div class="bg-axon-dark py-16 md:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Title -->
+      <h2 class="text-4xl md:text-5xl font-bold text-white text-center mb-12 md:mb-16">
+        About Axon Church
+      </h2>
+
+      <!-- Mission/Values/Vision Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Our Mission Card -->
+        <div class="bg-axon-surface rounded-xl p-8">
+          <div class="w-12 h-12 rounded-full bg-[#155DFC]/20 flex items-center justify-center mb-6">
+            <svg class="w-6 h-6 text-[#155DFC]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">Our Mission</h3>
+          <p class="text-base font-normal text-axon-muted-inverse">
+            To build a church where technology serves the Gospel, creating frictionless pathways for people to encounter Jesus.
+          </p>
+        </div>
+
+        <!-- Our Values Card -->
+        <div class="bg-axon-surface rounded-xl p-8">
+          <div class="w-12 h-12 rounded-full bg-[#A5F3C7]/20 flex items-center justify-center mb-6">
+            <svg class="w-6 h-6 text-[#A5F3C7]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">Our Values</h3>
+          <p class="text-base font-normal text-axon-muted-inverse">
+            Excellence reflects God's character. We believe in investing in systems that scale with the vision God has given us.
+          </p>
+        </div>
+
+        <!-- Our Vision Card -->
+        <div class="bg-axon-surface rounded-xl p-8">
+          <div class="w-12 h-12 rounded-full bg-[#AD46FF]/20 flex items-center justify-center mb-6">
+            <svg class="w-6 h-6 text-[#AD46FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">Our Vision</h3>
+          <p class="text-base font-normal text-axon-muted-inverse">
+            A church that operates with the efficiency of a tech startup and the heart of the Gospel, reaching the next generation.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Part 2: Light Background -->
+  <div class="bg-axon-gray py-16 md:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- What We Believe Section -->
+      <h3 class="text-2xl md:text-3xl font-bold text-axon-primary text-center mb-10 md:mb-12">
+        What We Believe
+      </h3>
+
+      <!-- Beliefs Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6 max-w-4xl mx-auto mb-16 md:mb-20">
+        <!-- The Bible -->
+        <div class="flex items-start gap-3">
+          <div class="w-2 h-2 rounded-full bg-[#155DFC] mt-2 flex-shrink-0"></div>
+          <div>
+            <h4 class="text-base font-semibold text-axon-primary">The Bible</h4>
+            <p class="text-sm font-normal text-axon-muted">God's inspired Word, our authority for faith and practice.</p>
+          </div>
+        </div>
+
+        <!-- Jesus Christ -->
+        <div class="flex items-start gap-3">
+          <div class="w-2 h-2 rounded-full bg-[#155DFC] mt-2 flex-shrink-0"></div>
+          <div>
+            <h4 class="text-base font-semibold text-axon-primary">Jesus Christ</h4>
+            <p class="text-sm font-normal text-axon-muted">The Son of God, our Savior, and the only way to eternal life.</p>
+          </div>
+        </div>
+
+        <!-- The Holy Spirit -->
+        <div class="flex items-start gap-3">
+          <div class="w-2 h-2 rounded-full bg-[#155DFC] mt-2 flex-shrink-0"></div>
+          <div>
+            <h4 class="text-base font-semibold text-axon-primary">The Holy Spirit</h4>
+            <p class="text-sm font-normal text-axon-muted">God's presence with us today, empowering and guiding believers.</p>
+          </div>
+        </div>
+
+        <!-- The Church -->
+        <div class="flex items-start gap-3">
+          <div class="w-2 h-2 rounded-full bg-[#155DFC] mt-2 flex-shrink-0"></div>
+          <div>
+            <h4 class="text-base font-semibold text-axon-primary">The Church</h4>
+            <p class="text-sm font-normal text-axon-muted">The body of Christ, called to worship, grow, and serve together.</p>
+          </div>
+        </div>
+
+        <!-- Transformation -->
+        <div class="flex items-start gap-3">
+          <div class="w-2 h-2 rounded-full bg-[#155DFC] mt-2 flex-shrink-0"></div>
+          <div>
+            <h4 class="text-base font-semibold text-axon-primary">Transformation</h4>
+            <p class="text-sm font-normal text-axon-muted">God's power changes lives, bringing hope and purpose to everyone.</p>
+          </div>
+        </div>
+
+        <!-- Excellence -->
+        <div class="flex items-start gap-3">
+          <div class="w-2 h-2 rounded-full bg-[#155DFC] mt-2 flex-shrink-0"></div>
+          <div>
+            <h4 class="text-base font-semibold text-axon-primary">Excellence</h4>
+            <p class="text-sm font-normal text-axon-muted">Quality infrastructure reflects God's favor and prepares us for growth.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meet Our Leadership Section -->
+      <h3 class="text-2xl md:text-3xl font-bold text-axon-primary text-center mb-10 md:mb-12">
+        Meet Our Leadership
+      </h3>
+
+      <!-- Leadership Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-5xl mx-auto">
+        <!-- Elias Thorne Card -->
+        <div class="bg-axon-surface rounded-xl p-8">
+          <div class="flex items-center gap-4 mb-6">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-[#155DFC] to-[#1447E6] flex items-center justify-center flex-shrink-0">
+              <span class="text-4xl font-bold text-white">ET</span>
+            </div>
+            <div>
+              <h4 class="text-2xl font-bold text-white">Elias Thorne</h4>
+              <p class="text-base font-semibold text-axon-accent-green">Pastor | Buckeye Campus</p>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <p class="text-base font-semibold text-white mb-2">Background</p>
+              <p class="text-sm font-normal text-axon-muted-inverse">
+                After his tech exit, Elias realized that most churches were operating with a "Scarcity Mindset" because their infrastructure couldn't support growth.
+              </p>
+            </div>
+            <p class="text-sm font-normal text-white italic">
+              "You can't pray for a 1,000-person harvest if your check-in system breaks at 100."
+            </p>
+          </div>
+        </div>
+
+        <!-- Sarah Voss Thorne Card -->
+        <div class="bg-axon-surface rounded-xl p-8">
+          <div class="flex items-center gap-4 mb-6">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-[#155DFC] to-[#1447E6] flex items-center justify-center flex-shrink-0">
+              <span class="text-4xl font-bold text-white">SV</span>
+            </div>
+            <div>
+              <h4 class="text-2xl font-bold text-white">Sarah Voss Thorne</h4>
+              <p class="text-base font-semibold text-axon-accent-orange">Director of Ministries | Buckeye Campus</p>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <p class="text-base font-semibold text-white mb-2">Focus</p>
+              <p class="text-sm font-normal text-axon-muted-inverse">
+                Sarah focuses on the "First Impression of Favor." She believes that the way a visitor is greeted digitally and physically determines whether they return.
+              </p>
+            </div>
+            <p class="text-sm font-bold text-white">
+              She tracks "Retention ROI"—the speed at which a visitor moves from an "Initial Impulse" to "Integrated Member."
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

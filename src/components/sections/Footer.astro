@@ -1,0 +1,168 @@
+---
+interface Props {
+  churchName?: string;
+  socialLinks?: Record<string, string>;
+  address?: string;
+  phone?: string;
+  email?: string;
+}
+const {
+  churchName = 'Axon Church',
+  socialLinks = {},
+  address = '7589 Miller Rd, Buckeye, AZ 85326',
+  phone = '(623) 555-0100',
+  email = 'hello@axonchurch.com',
+} = Astro.props;
+const quickLinks = [
+  { label: 'Home', href: '/' },
+  { label: 'Plan Your Visit', href: '/visit' },
+  { label: 'About Us', href: '/about' },
+  { label: 'Ministries', href: '/ministries' },
+  { label: 'Events', href: '/events' },
+];
+
+const resources = [
+  { label: 'Sermons', href: '/sermons' },
+  { label: 'Mobile App', href: '/app' },
+  { label: 'Member Portal', href: '/portal' },
+  { label: 'Press Kit', href: '/press' },
+  { label: 'Give Online', href: '/give' },
+  { label: 'Prayer Request', href: '/prayer' },
+];
+
+const legalLinks = [
+  { label: 'Privacy Policy', href: '/privacy' },
+  { label: 'Terms of Use', href: '/terms' },
+  { label: 'Staff', href: '/staff' },
+];
+---
+
+<footer>
+  <!-- Main Footer Content -->
+  <div class="bg-axon-light py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
+        <!-- Column 1: Brand -->
+        <div class="space-y-4">
+          <img 
+            src="/images/logo-light.png" 
+            alt="Axon Church" 
+            class="h-10 w-auto"
+          />
+          <p class="text-sm font-normal text-axon-primary/70 leading-relaxed">
+            Excellence in worship, infrastructure for impact. Building a church where God's systems reflect His favor.
+          </p>
+          <p class="text-sm font-normal text-axon-primary/70">
+            Buckeye, AZ
+          </p>
+        </div>
+
+        <!-- Column 2: Quick Links -->
+        <div>
+          <h3 class="text-base font-semibold text-axon-primary mb-4">
+            Quick Links
+          </h3>
+          <ul class="space-y-3">
+            {quickLinks.map((link) => (
+              <li>
+                <a 
+                  href={link.href}
+                  class="text-sm font-normal text-axon-primary/70 hover:text-axon-primary transition-colors"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <!-- Column 3: Resources -->
+        <div>
+          <h3 class="text-base font-semibold text-axon-primary mb-4">
+            Resources
+          </h3>
+          <ul class="space-y-3">
+            {resources.map((link) => (
+              <li>
+                <a 
+                  href={link.href}
+                  class="text-sm font-normal text-axon-primary/70 hover:text-axon-primary transition-colors"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <!-- Column 4: Contact -->
+        <div>
+          <h3 class="text-base font-semibold text-axon-primary mb-4">
+            Contact
+          </h3>
+          <ul class="space-y-3">
+            <li class="text-sm font-normal text-axon-primary/70">
+              7589 Miller Rd, Buckeye, AZ 85326
+            </li>
+            <li>
+              <a 
+                href="tel:+16235551234"
+                class="text-sm font-normal text-axon-primary/70 hover:text-axon-primary transition-colors"
+              >
+                (623) 555-1234
+              </a>
+            </li>
+            <li>
+              <a 
+                href="mailto:hello@axonchurch.com"
+                class="text-sm font-normal text-axon-primary/70 hover:text-axon-primary transition-colors"
+              >
+                hello@axonchurch.com
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA Strip -->
+  <div class="bg-axon-dark py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <p class="text-base font-semibold text-axon-inverse">
+          Join Us This Sunday
+        </p>
+        <p class="text-sm font-normal text-axon-muted-inverse">
+          In-person services at 9:00 AM & 11:00 AM • Watch online at app.axon.church
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Bar -->
+  <div class="bg-axon-light py-4 border-t border-axon-muted-inverse">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <p class="text-sm font-normal text-axon-primary/70">
+          © 2026 Axon Church. All rights reserved.
+        </p>
+        <nav class="flex items-center gap-1">
+          {legalLinks.map((link, index) => (
+            <>
+              <a 
+                href={link.href}
+                class="text-sm font-normal text-axon-primary/70 hover:text-axon-primary transition-colors"
+              >
+                {link.label}
+              </a>
+              {index < legalLinks.length - 1 && (
+                <span class="text-sm text-axon-primary/70 mx-1">|</span>
+              )}
+            </>
+          ))}
+        </nav>
+      </div>
+    </div>
+  </div>
+</footer>

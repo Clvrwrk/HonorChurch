@@ -1,0 +1,113 @@
+---
+import ContactForm from '../ContactForm';
+interface ServiceTime { day: string; time: string; label: string; }
+interface Props {
+  churchName?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+  officeHours?: string;
+  serviceTimes?: ServiceTime[];
+  ghlLocationId?: string;
+}
+const {
+  churchName = 'Axon Church',
+  address = '7589 Miller Rd, Buckeye, AZ 85326',
+  phone = '(623) 555-0100',
+  email = 'hello@axonchurch.com',
+  officeHours = 'Mon-Thu: 9:00 AM - 4:00 PM',
+  serviceTimes = [],
+  ghlLocationId = 'CyALeAwHJ8XOZYa39Hbf',
+} = Astro.props;
+---
+
+<section class="bg-axon-gray py-20 lg:py-28">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="text-center mb-12 lg:mb-16">
+      <h2 class="text-4xl lg:text-5xl font-bold text-axon-primary mb-4">
+        Get in Touch
+      </h2>
+      <p class="text-lg lg:text-xl text-axon-muted max-w-2xl mx-auto">
+        Have questions? Need prayer? Want to learn more? We'd love to hear from you.
+      </p>
+    </div>
+
+    <!-- Two Column Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+      <!-- Left Column - Contact Info -->
+      <div class="lg:col-span-5">
+        <div class="bg-axon-dark rounded-xl p-8 h-full">
+          <h3 class="text-2xl font-bold text-axon-inverse mb-8">
+            Send Us a Message
+          </h3>
+
+          <div class="space-y-6">
+            <!-- Address -->
+            <div>
+              <h4 class="text-lg font-semibold text-axon-inverse mb-2">Address</h4>
+              <p class="text-sm text-axon-muted-inverse leading-relaxed">
+                7589 Miller Rd<br />
+                Buckeye, Arizona<br />
+                85326
+              </p>
+              <a 
+                href="https://maps.google.com/?q=7589+Miller+Rd+Buckeye+Arizona+85326" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                class="inline-flex items-center text-axon-accent-green text-sm font-medium mt-2 hover:underline"
+              >
+                Get Directions →
+              </a>
+            </div>
+
+            <!-- Phone -->
+            <div>
+              <h4 class="text-lg font-semibold text-axon-inverse mb-2">Phone</h4>
+              <p class="text-sm text-axon-muted-inverse">
+                <a href="tel:+16235551234" class="hover:text-axon-inverse transition-colors">
+                  (623) 555-1234
+                </a>
+              </p>
+            </div>
+
+            <!-- Email -->
+            <div>
+              <h4 class="text-lg font-semibold text-axon-inverse mb-2">Email</h4>
+              <p class="text-sm text-axon-muted-inverse">
+                <a href="mailto:hello@axonchurch.com" class="hover:text-axon-inverse transition-colors">
+                  hello@axonchurch.com
+                </a>
+              </p>
+            </div>
+
+            <!-- Office Hours -->
+            <div>
+              <h4 class="text-lg font-semibold text-axon-inverse mb-2">Office Hours</h4>
+              <p class="text-sm text-axon-muted-inverse leading-relaxed">
+                Mon-Thu: 9:00 AM - 4:00 PM<br />
+                Friday: 9:00 AM - 12:00 PM<br />
+                Sat-Sun: Closed
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column - Contact Form -->
+      <div class="lg:col-span-7">
+        <div class="bg-white rounded-xl p-8 shadow-sm">
+          <h3 class="text-2xl font-bold text-axon-primary mb-8">
+            Connect With Us Online
+          </h3>
+
+          <ContactForm client:load />
+
+          <p class="mt-6 text-sm font-bold text-[#314158]">
+            Need prayer? Mark your subject as 'Prayer Request' and our prayer team will lift you up in prayer within 24 hours.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

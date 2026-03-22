@@ -1,0 +1,86 @@
+---
+interface ServiceTime { day: string; time: string; label: string; }
+interface Props {
+  headline?: string;
+  subheadline?: string;
+  heroImageUrl?: string;
+  serviceTimes?: ServiceTime[];
+  churchCity?: string;
+  churchState?: string;
+}
+const {
+  headline = 'Excellence in Worship',
+  subheadline = 'We believe God\'s favor requires high-level infrastructure.',
+  heroImageUrl = '/images/church-building-exterior.png',
+  serviceTimes = [],
+  churchCity = 'Buckeye',
+  churchState = 'AZ',
+} = Astro.props;
+---
+
+<section class="relative min-h-screen flex items-center justify-center overflow-hidden">
+  <!-- Background Image -->
+  <div class="absolute inset-0">
+    <img 
+      src="/images/church-building-exterior.png" 
+      alt="Axon Church Building" 
+      class="w-full h-full object-cover object-center"
+    />
+    <!-- Gradient Overlay -->
+    <div class="absolute inset-0 bg-gradient-to-b from-axon-darker/90 to-axon-dark/70"></div>
+  </div>
+
+  <!-- Content -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
+    <div class="flex flex-col items-center gap-8">
+      <!-- Badge -->
+      <span class="inline-flex items-center bg-axon-surface text-axon-accent-green text-xs font-medium px-3 py-1 rounded-full">
+        Sundays 9:00 AM & 11:00 AM
+      </span>
+
+      <!-- Main Heading -->
+      <h1 class="text-5xl sm:text-7xl lg:text-[96px] font-bold text-white leading-tight">
+        Excellence in<br />Worship
+      </h1>
+
+      <!-- Subheading -->
+      <p class="text-lg sm:text-xl font-normal text-axon-muted-inverse max-w-2xl text-center">
+        We believe God's favor requires high-level infrastructure. Excellence in systems prepares us for the harvest.
+      </p>
+
+      <!-- CTA Buttons -->
+      <div class="flex flex-col sm:flex-row items-center gap-4 mt-4">
+        <a 
+          href="/visit" 
+          class="bg-white text-axon-primary px-8 py-4 rounded font-semibold hover:bg-gray-100 transition-colors"
+        >
+          Plan Your Visit
+        </a>
+        <a 
+          href="/watch" 
+          class="border-2 border-white text-white px-8 py-4 rounded font-semibold hover:bg-white/10 transition-colors"
+        >
+          Watch Online
+        </a>
+      </div>
+
+      <!-- Service Times -->
+      <div class="flex items-center gap-8 mt-8">
+        <!-- First Service -->
+        <div class="text-center">
+          <p class="text-lg font-bold text-white">9:00 AM</p>
+          <p class="text-sm font-normal text-axon-muted-inverse">First Service</p>
+        </div>
+
+        <!-- Separator -->
+        <div class="w-px h-12 bg-white/30"></div>
+
+        <!-- Second Service -->
+        <div class="text-center">
+          <p class="text-lg font-bold text-white">11:00 AM</p>
+          <p class="text-sm font-normal text-axon-muted-inverse">Second Service</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
