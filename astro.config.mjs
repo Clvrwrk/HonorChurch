@@ -14,7 +14,12 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     server: {
-      allowedHosts: true
+      allowedHosts: true,
+      host: '0.0.0.0',
     }
   },
+  server: {
+    host: '0.0.0.0',
+    port: parseInt(process.env.PORT || '4321'),
+  }
 });
