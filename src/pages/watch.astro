@@ -1,0 +1,289 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navigation from '../components/sections/Navigation.astro';
+import Footer from '../components/sections/Footer.astro';
+
+const sermons = [
+  {
+    id: 1,
+    title: 'Infrastructure for Impact',
+    speaker: 'Pastor Elias Thorne',
+    date: 'February 2, 2026',
+    series: 'Kingdom Systems',
+    image: 'https://images.unsplash.com/photo-1763663521689-9d5bdd0f7175?w=800&q=80',
+    duration: '42 min',
+  },
+  {
+    id: 2,
+    title: 'From Impulse to Investment',
+    speaker: 'Sarah Voss Thorne',
+    date: 'January 26, 2026',
+    series: 'Kingdom Systems',
+    image: 'https://images.unsplash.com/photo-1611512010418-3210a2eae042?w=800&q=80',
+    duration: '38 min',
+  },
+  {
+    id: 3,
+    title: 'Excellence Reflects the King',
+    speaker: 'Pastor Elias Thorne',
+    date: 'January 19, 2026',
+    series: 'Kingdom Systems',
+    image: 'https://images.unsplash.com/photo-1763663521689-9d5bdd0f7175?w=800&q=80',
+    duration: '45 min',
+  },
+  {
+    id: 4,
+    title: 'The Favor Framework',
+    speaker: 'Pastor Elias Thorne',
+    date: 'January 12, 2026',
+    series: 'Kingdom Systems',
+    image: 'https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=800&q=80',
+    duration: '40 min',
+  },
+  {
+    id: 5,
+    title: 'Systems That Scale',
+    speaker: 'Sarah Voss Thorne',
+    date: 'January 5, 2026',
+    series: 'Kingdom Systems',
+    image: 'https://images.unsplash.com/photo-1611512010418-3210a2eae042?w=800&q=80',
+    duration: '36 min',
+  },
+  {
+    id: 6,
+    title: 'The Harvest Mindset',
+    speaker: 'Pastor Elias Thorne',
+    date: 'December 29, 2025',
+    series: 'Year-End Series',
+    image: 'https://images.unsplash.com/photo-1492552181161-62217fc3076d?w=800&q=80',
+    duration: '44 min',
+  },
+];
+
+const testimonials = [
+  {
+    id: 1,
+    name: 'Marcus Johnson',
+    initials: 'MJ',
+    text: "Coming to Axon changed my perspective on what church could be. The seamless check-in for my kids and the quality of everything showed me that excellence matters. Within three weeks, I went from visitor to volunteer.",
+    role: 'Member since 2024',
+    color: 'blue',
+  },
+  {
+    id: 2,
+    name: 'Rachel Martinez',
+    initials: 'RM',
+    text: "I was skeptical about church, but Axon's approach to technology and intentionality won me over. The app makes it so easy to stay connected, and the teaching has transformed how I see God's favor in my life.",
+    role: 'Member since 2025',
+    color: 'green',
+  },
+  {
+    id: 3,
+    name: 'David & Jennifer R.',
+    initials: 'DJ',
+    text: "The marriage retreat changed everything for us. We came in struggling and left with tools, hope, and a renewed commitment. Axon invests in families in a way we've never experienced before.",
+    role: 'Members since 2023',
+    color: 'purple',
+  },
+];
+---
+
+<Layout title="Watch & Listen | Axon Church" description="Catch up on messages, watch live services, and hear stories of life transformation at Axon Church.">
+  <Navigation />
+
+  <main>
+    <!-- Hero -->
+    <section class="relative pt-32 pb-20 bg-axon-primary overflow-hidden">
+      <div class="absolute inset-0 opacity-5" style="background-image: radial-gradient(circle at 1px 1px, #86efac 1px, transparent 0); background-size: 40px 40px;"></div>
+      <div class="relative z-10 max-w-5xl mx-auto px-6 lg:px-8 text-center">
+        <p class="text-axon-accent-green text-sm font-semibold tracking-widest uppercase mb-4">Media</p>
+        <h1 class="text-5xl lg:text-7xl font-bold text-white leading-tight mb-6">
+          Watch &<br /><span class="text-axon-accent-green">Listen</span>
+        </h1>
+        <p class="text-xl text-white/80 max-w-3xl mx-auto leading-relaxed">
+          Catch up on messages, watch live services, and hear stories of life transformation.
+        </p>
+      </div>
+    </section>
+
+    <!-- Tab Navigation -->
+    <div class="sticky top-0 z-30 bg-white border-b border-axon-primary/10 shadow-sm">
+      <div class="max-w-6xl mx-auto px-6 lg:px-8">
+        <nav class="flex gap-1" role="tablist">
+          {['livestream', 'sermons', 'stories'].map((tab, i) => (
+            <button
+              role="tab"
+              data-tab={tab}
+              aria-selected={i === 0}
+              class={`watch-tab px-5 py-4 text-sm font-semibold border-b-2 transition-colors ${i === 0 ? 'border-axon-accent-green text-axon-primary' : 'border-transparent text-axon-primary/50 hover:text-axon-primary'}`}
+            >
+              {tab === 'livestream' ? 'Live Stream' : tab === 'sermons' ? 'Sermons' : 'Stories'}
+            </button>
+          ))}
+        </nav>
+      </div>
+    </div>
+
+    <!-- Livestream Tab -->
+    <section id="tab-livestream" class="watch-panel py-20 bg-axon-bg">
+      <div class="max-w-6xl mx-auto px-6 lg:px-8">
+        <!-- Video Embed Placeholder -->
+        <div class="bg-axon-primary rounded-2xl overflow-hidden shadow-2xl mb-10 aspect-video flex items-center justify-center">
+          <div class="text-center text-white p-8">
+            <svg class="w-20 h-20 mx-auto mb-6 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.069A1 1 0 0121 8.82v6.36a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+            <h2 class="text-3xl font-bold mb-2">Join Us Live This Sunday</h2>
+            <p class="text-white/70 text-lg mb-8">9:00 AM & 11:00 AM MST</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+              <a href="https://app.axon.church" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 bg-axon-accent-green text-axon-primary font-bold px-8 py-3 rounded-full hover:bg-axon-accent-green/90 transition-colors min-h-[44px]">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Watch on App
+              </a>
+              <a href="https://app.axon.church" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 bg-white text-axon-primary font-bold px-8 py-3 rounded-full hover:bg-white/90 transition-colors min-h-[44px]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                Chat Live
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Features -->
+        <div class="bg-white rounded-2xl p-8 border border-axon-primary/8">
+          <h3 class="text-xl font-bold text-axon-primary mb-4">Can't Make It In Person?</h3>
+          <p class="text-axon-primary/70 mb-6 leading-relaxed">
+            Experience Axon Church from anywhere. Our livestream includes full worship, the message, and interactive chat. You can even check in your kids virtually and have them join Axon Kids Online.
+          </p>
+          <ul class="grid sm:grid-cols-2 gap-3">
+            {['High-quality video and audio', 'Live prayer requests and chat', 'Digital sermon notes and resources', 'On-demand replays available after service'].map(f => (
+              <li class="flex items-center gap-3 text-axon-primary/70 text-sm">
+                <span class="text-axon-accent-green font-bold text-base">→</span> {f}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sermons Tab -->
+    <section id="tab-sermons" class="watch-panel hidden py-20 bg-white">
+      <div class="max-w-6xl mx-auto px-6 lg:px-8">
+        <div class="flex items-center justify-between mb-10">
+          <div>
+            <h2 class="text-3xl font-bold text-axon-primary">Recent Messages</h2>
+            <p class="text-axon-primary/60 mt-1">Kingdom Systems Series · 2025–2026</p>
+          </div>
+          <a href="https://app.axon.church" target="_blank" rel="noopener noreferrer"
+            class="hidden sm:inline-flex items-center gap-2 bg-axon-primary text-white font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-axon-primary/90 transition-colors min-h-[44px]">
+            View All on App
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {sermons.map(sermon => (
+            <article class="bg-axon-bg rounded-2xl overflow-hidden border border-axon-primary/8 hover:shadow-xl transition-shadow group cursor-pointer">
+              <div class="relative h-48 overflow-hidden">
+                <img src={sermon.image} alt={sermon.title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+                <div class="absolute inset-0 bg-axon-primary/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div class="w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-lg">
+                    <svg class="w-7 h-7 text-axon-accent-blue ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  </div>
+                </div>
+                <div class="absolute top-3 left-3">
+                  <span class="bg-axon-accent-blue text-white text-xs font-bold px-3 py-1 rounded-full">{sermon.series}</span>
+                </div>
+                <div class="absolute bottom-3 right-3">
+                  <span class="bg-black/60 text-white text-xs px-2 py-1 rounded">{sermon.duration}</span>
+                </div>
+              </div>
+              <div class="p-5">
+                <h3 class="text-base font-bold text-axon-primary mb-1 leading-snug">{sermon.title}</h3>
+                <p class="text-sm text-axon-primary/60 mb-0.5">{sermon.speaker}</p>
+                <p class="text-xs text-axon-primary/40">{sermon.date}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div class="text-center mt-10">
+          <a href="https://app.axon.church" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 bg-axon-primary text-white font-bold px-8 py-4 rounded-full hover:bg-axon-primary/90 transition-colors">
+            View All Sermons on App
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stories Tab -->
+    <section id="tab-stories" class="watch-panel hidden py-20 bg-axon-bg">
+      <div class="max-w-6xl mx-auto px-6 lg:px-8">
+        <div class="text-center mb-14">
+          <h2 class="text-3xl lg:text-4xl font-bold text-axon-primary mb-4">Life Change Stories</h2>
+          <p class="text-axon-primary/70 text-lg max-w-2xl mx-auto">Real stories from real people whose lives have been transformed by God's grace at Axon Church.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-8 mb-12">
+          {testimonials.map(t => (
+            <div class="bg-white rounded-2xl p-8 shadow-md border border-axon-primary/8">
+              <svg class="w-10 h-10 text-axon-accent-blue/20 mb-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/>
+              </svg>
+              <p class="text-axon-primary/80 text-sm leading-relaxed mb-6 italic">"{t.text}"</p>
+              <div class="flex items-center gap-3">
+                <div class={`w-11 h-11 rounded-full flex items-center justify-center text-white text-sm font-bold ${t.color === 'blue' ? 'bg-axon-accent-blue' : t.color === 'green' ? 'bg-axon-accent-green' : 'bg-purple-600'}`}>
+                  {t.initials}
+                </div>
+                <div>
+                  <div class="font-semibold text-axon-primary text-sm">{t.name}</div>
+                  <div class="text-axon-primary/50 text-xs">{t.role}</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <!-- Share Your Story CTA -->
+        <div class="bg-axon-primary rounded-2xl p-10 text-center">
+          <h3 class="text-2xl font-bold text-white mb-4">Share Your Story</h3>
+          <p class="text-white/80 mb-6 max-w-xl mx-auto leading-relaxed">
+            Has God done something amazing in your life? We'd love to hear about it. Your story could be the encouragement someone else needs to take their next step.
+          </p>
+          <a href="/contact" class="inline-flex items-center gap-2 bg-white text-axon-primary font-bold px-6 py-3 rounded-full hover:bg-white/90 transition-colors min-h-[44px]">
+            Submit Your Story
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>('.watch-tab');
+  const panels = document.querySelectorAll<HTMLElement>('.watch-panel');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab!;
+
+      tabs.forEach(t => {
+        t.classList.remove('border-axon-accent-green', 'text-axon-primary');
+        t.classList.add('border-transparent', 'text-axon-primary/50');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('border-axon-accent-green', 'text-axon-primary');
+      tab.classList.remove('border-transparent', 'text-axon-primary/50');
+      tab.setAttribute('aria-selected', 'true');
+
+      panels.forEach(p => {
+        if (p.id === `tab-${target}`) {
+          p.classList.remove('hidden');
+        } else {
+          p.classList.add('hidden');
+        }
+      });
+    });
+  });
+</script>

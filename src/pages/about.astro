@@ -1,0 +1,166 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navigation from '../components/sections/Navigation.astro';
+import Footer from '../components/sections/Footer.astro';
+---
+
+<Layout title="About | Axon Church" description="Learn about Axon Church's mission, values, and leadership team in Buckeye, AZ.">
+  <Navigation />
+
+  <main>
+    <!-- Hero -->
+    <section class="relative pt-32 pb-20 bg-axon-primary overflow-hidden">
+      <div class="absolute inset-0 opacity-5" style="background-image: radial-gradient(circle at 1px 1px, #86efac 1px, transparent 0); background-size: 40px 40px;"></div>
+      <div class="relative z-10 max-w-5xl mx-auto px-6 lg:px-8 text-center">
+        <p class="text-axon-accent-green text-sm font-semibold tracking-widest uppercase mb-4">Our Story</p>
+        <h1 class="text-5xl lg:text-7xl font-bold text-white leading-tight mb-6">
+          About<br /><span class="text-axon-accent-green">Axon Church</span>
+        </h1>
+        <p class="text-xl text-white/80 max-w-3xl mx-auto leading-relaxed">
+          We believe God's favor requires high-level infrastructure. Excellence in systems prepares us for the harvest we're praying for.
+        </p>
+      </div>
+    </section>
+
+    <!-- Mission, Values, Vision -->
+    <section class="py-24 bg-white">
+      <div class="max-w-6xl mx-auto px-6 lg:px-8">
+        <div class="grid md:grid-cols-3 gap-8 mb-20">
+          <!-- Mission -->
+          <div class="bg-axon-bg rounded-2xl p-8 border border-axon-primary/8 hover:shadow-lg transition-shadow">
+            <div class="w-14 h-14 bg-axon-accent-blue/10 rounded-full flex items-center justify-center mb-6">
+              <svg class="w-7 h-7 text-axon-accent-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-axon-primary mb-3">Our Mission</h3>
+            <p class="text-axon-primary/70 leading-relaxed">
+              To build a church where technology serves the Gospel, creating frictionless pathways for people to encounter God and grow in faith.
+            </p>
+          </div>
+
+          <!-- Values -->
+          <div class="bg-axon-bg rounded-2xl p-8 border border-axon-primary/8 hover:shadow-lg transition-shadow">
+            <div class="w-14 h-14 bg-axon-accent-green/10 rounded-full flex items-center justify-center mb-6">
+              <svg class="w-7 h-7 text-axon-accent-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-axon-primary mb-3">Our Values</h3>
+            <p class="text-axon-primary/70 leading-relaxed">
+              Excellence reflects God's character. We believe in investing in systems that scale with the vision God has given us.
+            </p>
+          </div>
+
+          <!-- Vision -->
+          <div class="bg-axon-bg rounded-2xl p-8 border border-axon-primary/8 hover:shadow-lg transition-shadow">
+            <div class="w-14 h-14 bg-purple-100 rounded-full flex items-center justify-center mb-6">
+              <svg class="w-7 h-7 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-axon-primary mb-3">Our Vision</h3>
+            <p class="text-axon-primary/70 leading-relaxed">
+              A church that operates with the efficiency of a tech startup and the heart of the Gospel, reaching thousands with seamless excellence.
+            </p>
+          </div>
+        </div>
+
+        <!-- What We Believe -->
+        <div class="bg-axon-bg rounded-2xl p-10 lg:p-14 mb-20 border border-axon-primary/8">
+          <h2 class="text-3xl lg:text-4xl font-bold text-axon-primary mb-10 text-center">What We Believe</h2>
+          <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            {[
+              { title: 'The Bible', text: "God's inspired Word, our authority for faith and practice." },
+              { title: 'Jesus Christ', text: 'The Son of God, our Savior, and the only way to eternal life.' },
+              { title: 'The Holy Spirit', text: "God's presence with us today, empowering and guiding believers." },
+              { title: 'The Church', text: 'The body of Christ, called to worship, grow, and serve together.' },
+              { title: 'Transformation', text: "God's power changes lives, bringing hope and purpose to everyone." },
+              { title: 'Excellence', text: "Quality infrastructure reflects God's favor and prepares us for growth." },
+            ].map(belief => (
+              <div class="flex items-start gap-4">
+                <div class="w-2.5 h-2.5 bg-axon-accent-green rounded-full mt-2 flex-shrink-0"></div>
+                <div>
+                  <h4 class="font-bold text-axon-primary mb-1">{belief.title}</h4>
+                  <p class="text-axon-primary/70 text-sm leading-relaxed">{belief.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- Leadership -->
+        <div>
+          <h2 class="text-3xl lg:text-4xl font-bold text-axon-primary mb-12 text-center">Meet Our Leadership</h2>
+          <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+
+            <!-- Pastor Elias Thorne -->
+            <div class="bg-white rounded-2xl p-8 shadow-lg border border-axon-primary/8">
+              <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-28 h-28 bg-gradient-to-br from-axon-accent-blue to-blue-700 rounded-full flex items-center justify-center text-white text-3xl font-bold mb-4 shadow-lg">
+                  ET
+                </div>
+                <h3 class="text-2xl font-bold text-axon-primary mb-1">Elias Thorne</h3>
+                <p class="text-axon-accent-blue font-semibold">Pastor | Buckeye Campus</p>
+              </div>
+              <div class="space-y-4">
+                <div>
+                  <h4 class="font-semibold text-axon-primary mb-2">Background</h4>
+                  <p class="text-axon-primary/70 text-sm leading-relaxed">
+                    After his tech exit, Elias realized that most churches were operating with a "Scarcity Mindset" because their tech was 20 years old. He founded Axon to show that God's favor requires high-level infrastructure.
+                  </p>
+                </div>
+                <blockquote class="bg-axon-accent-blue/8 p-4 rounded-xl border-l-4 border-axon-accent-blue">
+                  <p class="text-axon-primary text-sm italic">
+                    "You can't pray for a 1,000-person harvest if your check-in system breaks at 100."
+                  </p>
+                </blockquote>
+              </div>
+            </div>
+
+            <!-- Sarah Voss Thorne -->
+            <div class="bg-white rounded-2xl p-8 shadow-lg border border-axon-primary/8">
+              <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-28 h-28 bg-gradient-to-br from-axon-accent-green to-green-600 rounded-full flex items-center justify-center text-white text-3xl font-bold mb-4 shadow-lg">
+                  SV
+                </div>
+                <h3 class="text-2xl font-bold text-axon-primary mb-1">Sarah Voss Thorne</h3>
+                <p class="text-axon-accent-green font-semibold">Director of Ministries | Buckeye Campus</p>
+              </div>
+              <div class="space-y-4">
+                <div>
+                  <h4 class="font-semibold text-axon-primary mb-2">Focus</h4>
+                  <p class="text-axon-primary/70 text-sm leading-relaxed">
+                    Sarah focuses on the "First Impression of Favor." She believes that the way a visitor is greeted digitally reflects the excellence of the King.
+                  </p>
+                </div>
+                <div class="bg-axon-accent-green/8 p-4 rounded-xl border-l-4 border-axon-accent-green">
+                  <p class="text-axon-primary text-sm">
+                    <strong>Key Metric:</strong> She tracks "Retention ROI"—the speed at which a visitor moves from an "Initial Impulse" to a "Kingdom Investor."
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="py-20 bg-axon-primary text-center">
+      <div class="max-w-3xl mx-auto px-6">
+        <h2 class="text-3xl lg:text-4xl font-bold text-white mb-4">Ready to Be Part of the Story?</h2>
+        <p class="text-white/80 text-lg mb-8">We'd love to meet you. Plan your first visit and experience Axon Church for yourself.</p>
+        <a href="/plan-your-visit" class="inline-flex items-center gap-2 bg-axon-accent-green text-axon-primary font-bold px-8 py-4 rounded-full hover:bg-axon-accent-green/90 transition-colors text-lg">
+          Plan Your Visit
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+          </svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
