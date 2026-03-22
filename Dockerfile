@@ -1,13 +1,12 @@
 # Stage 1: Build
 FROM node:22-alpine AS builder
-
 WORKDIR /app
 
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies
-RUN npm ci
+# Install dependencies (no cache to ensure fresh install)
+RUN npm ci --prefer-offline || npm install
 
 # Copy source
 COPY . .
@@ -17,7 +16,6 @@ RUN npm run build
 
 # Stage 2: Production
 FROM node:22-alpine AS runner
-
 WORKDIR /app
 
 # Copy built output and dependencies

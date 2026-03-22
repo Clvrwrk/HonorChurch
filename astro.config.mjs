@@ -19,9 +19,12 @@ export default defineConfig({
     },
     ssr: {
       // Bundle all client-side packages into the SSR output instead of treating as externals
+      // This is required for ESM packages like framer-motion in Astro SSR mode
       noExternal: [
         'framer-motion',
+        'motion',
         'gsap',
+        '@gsap/react',
         '@radix-ui/react-dialog',
         '@radix-ui/react-select',
         '@radix-ui/react-checkbox',
@@ -31,19 +34,7 @@ export default defineConfig({
         'lucide-react',
         'clsx',
         'tailwind-merge',
-      ],
-    },
-    optimizeDeps: {
-      include: [
-        'framer-motion',
-        'gsap',
-        '@radix-ui/react-dialog',
-        '@radix-ui/react-select',
-        '@radix-ui/react-checkbox',
-        '@radix-ui/react-progress',
-        '@radix-ui/react-label',
-        '@radix-ui/react-radio-group',
-        'lucide-react',
+        'class-variance-authority',
       ],
     },
   },
