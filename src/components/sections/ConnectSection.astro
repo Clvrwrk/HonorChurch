@@ -1,75 +1,172 @@
 ---
-interface ConnectPathway { id: string; tab_key: string; tab_label: string; title: string; description: string; cta_text: string; cta_url?: string; image_url?: string; }
+interface ConnectPathway {
+  id: string;
+  tab_key: string;
+  tab_label: string;
+  title: string;
+  description: string;
+  cta_text: string;
+  cta_url?: string;
+  image_url?: string;
+}
 interface Props { pathways?: ConnectPathway[]; }
 const { pathways = [] } = Astro.props;
-const tabs = [
-  { name: "Next Steps", active: true },
-  { name: "Age Groups", active: false },
-  { name: "Small Groups", active: false },
-  { name: "Serve", active: false },
+
+// Static fallback data grouped by tab
+const fallbackCards = [
+  {
+    tab: 'next-steps',
+    tabLabel: 'Next Steps',
+    items: [
+      { title: 'Baptism', body: "Baptism is a beautiful step of obedience that shows the world you are a follower of Jesus Christ. It's your public declaration of faith.", link: '/ministries#baptism', accent: 'light_green' },
+      { title: 'Church Membership', body: "Membership at Axon means you're all in — committed to our mission, connected to our community, and contributing your gifts to the body.", link: '/ministries#membership', accent: 'light_green' },
+      { title: 'Discovery Class', body: "Discovery Class is your gateway to understanding Axon Church. In one 90-minute session, you'll learn our mission, values, and how to get connected.", link: '/ministries#discovery', accent: 'light_green' },
+    ],
+  },
+  {
+    tab: 'age-groups',
+    tabLabel: 'Age Groups',
+    items: [
+      { title: 'Axon Kids', body: 'Birth through 5th Grade. A place where the Bible comes alive through worship, teaching, and community.', link: '/ministries#kids', accent: 'light_caramel' },
+      { title: 'Axon Youth', body: '6th–12th Grade. Building authentic faith and community during life\'s biggest transitions.', link: '/ministries#youth', accent: 'light_caramel' },
+      { title: 'Young Adults', body: 'Ages 18–30. Navigating faith, career, and relationships together in a community that gets it.', link: '/ministries#young-adults', accent: 'light_caramel' },
+    ],
+  },
+  {
+    tab: 'small-groups',
+    tabLabel: 'Small Groups',
+    items: [
+      { title: 'Life Groups', body: 'Small groups that meet weekly in homes across Buckeye. Real community, real conversations, real growth.', link: '/ministries#life-groups', accent: 'bubblegum_pink' },
+      { title: 'Men\'s Bible Study', body: 'Thursday mornings at 6:30 AM. Iron sharpens iron — men growing in faith together.', link: '/ministries#mens', accent: 'bubblegum_pink' },
+      { title: 'Women\'s Circle', body: 'Tuesday evenings at 7:00 PM. A safe space for women to grow in faith and friendship.', link: '/ministries#womens', accent: 'bubblegum_pink' },
+    ],
+  },
+  {
+    tab: 'serve',
+    tabLabel: 'Serve',
+    items: [
+      { title: 'Outreach & Missions', body: "Serving locally and globally to share God's love. Join a team making a difference in Buckeye and beyond.", link: '/ministries#serve', accent: 'light_green' },
+      { title: 'Worship Team', body: 'Use your musical gifts to lead people into the presence of God every Sunday.', link: '/ministries#worship', accent: 'light_green' },
+      { title: 'Hospitality & Greeters', body: 'Create the first impression of favor every Sunday. Be the reason someone comes back.', link: '/ministries#hospitality', accent: 'light_green' },
+    ],
+  },
 ];
 
-const cards = [
-  {
-    title: "Baptism",
-    body: "Baptism is a beautiful step of obedience that shows the world you are a follower of Jesus Christ. It's your public declaration of faith.",
-    link: "#",
-  },
-  {
-    title: "Church Membership",
-    body: "Membership at Axon means you're all in—committed to our mission, connected to our community, and contributing your gifts to the body.",
-    link: "#",
-  },
-  {
-    title: "Discovery Class",
-    body: "Discovery Class is your gateway to understanding Axon Church. In one 90-minute session, you'll learn our mission, values, and how to get connected.",
-    link: "#",
-  },
-];
+// Build tabs from live data or fallback
+const tabs = pathways.length > 0
+  ? [...new Set(pathways.map(p => p.tab_key))].map(key => ({
+      key,
+      label: pathways.find(p => p.tab_key === key)?.tab_label || key,
+    }))
+  : fallbackCards.map(g => ({ key: g.tab, label: g.tabLabel }));
+
+const accentMap: Record<string, string> = {
+  'light_green': 'text-light_green',
+  'light_caramel': 'text-light_caramel',
+  'bubblegum_pink': 'text-bubblegum_pink',
+};
 ---
 
-<section class="bg-axon-surface py-20 lg:py-24">
+<section class="bg-prussian_blue py-20 md:py-28 lg:py-32" id="connect">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- Section header -->
     <div class="text-center mb-12">
-      <h2 class="text-4xl lg:text-5xl font-bold text-axon-inverse mb-6">
-        Connect & Grow
+      <p class="text-xs font-semibold tracking-widest uppercase text-light_green mb-4">Find Your Place</p>
+      <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight mb-6">
+        Connect &amp; Grow
       </h2>
-      <p class="text-lg lg:text-xl font-normal text-axon-muted-inverse max-w-3xl mx-auto">
-        Find your place in the Axon family. From next steps in faith to serving opportunities, we have pathways for everyone.
+      <p class="text-lg text-white/70 max-w-2xl mx-auto leading-relaxed">
+        From next steps in faith to serving opportunities, we have pathways for everyone in the Axon family.
       </p>
     </div>
 
-    <div class="flex justify-center gap-6 lg:gap-8 mb-12 overflow-x-auto pb-2">
-      {tabs.map((tab) => (
+    <!-- Tab bar -->
+    <div class="flex justify-center gap-1 mb-12 overflow-x-auto pb-1" role="tablist" aria-label="Connect categories">
+      {tabs.map((tab, i) => (
         <button
-          class={`text-sm font-medium whitespace-nowrap pb-2 transition-colors ${
-            tab.active
-              ? "text-axon-inverse border-b-2 border-axon-accent-green"
-              : "text-axon-muted-inverse hover:text-axon-inverse"
+          role="tab"
+          aria-selected={i === 0 ? 'true' : 'false'}
+          aria-controls={`connect-panel-${tab.key}`}
+          id={`connect-tab-${tab.key}`}
+          data-tab={tab.key}
+          class={`connect-tab px-5 py-2.5 min-h-[44px] rounded-lg text-sm font-semibold whitespace-nowrap transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2 focus:ring-offset-prussian_blue ${
+            i === 0
+              ? 'bg-light_green text-prussian_blue'
+              : 'text-white/60 hover:text-white hover:bg-white/10'
           }`}
         >
-          {tab.name}
+          {tab.label}
         </button>
       ))}
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-      {cards.map((card) => (
-        <article class="bg-axon-dark rounded-xl p-8">
-          <h3 class="text-xl font-bold text-axon-inverse mb-4">
-            {card.title}
-          </h3>
-          <p class="text-base font-normal text-axon-muted-inverse mb-6 leading-relaxed">
-            {card.body}
-          </p>
-          <a
-            href={card.link}
-            class="text-base font-semibold text-axon-accent-orange hover:opacity-80 transition-opacity inline-flex items-center gap-1"
-          >
-            Learn More →
-          </a>
-        </article>
-      ))}
+    <!-- Tab panels -->
+    {fallbackCards.map((group, gi) => (
+      <div
+        id={`connect-panel-${group.tab}`}
+        role="tabpanel"
+        aria-labelledby={`connect-tab-${group.tab}`}
+        class={`connect-panel grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 ${gi !== 0 ? 'hidden' : ''}`}
+      >
+        {group.items.map((card) => (
+          <article class="bg-white/5 border border-white/10 rounded-2xl p-8 hover:bg-white/8 transition-colors duration-200 flex flex-col">
+            <h3 class="text-xl font-bold text-white mb-4">{card.title}</h3>
+            <p class="text-sm text-white/65 leading-relaxed mb-6 flex-1">{card.body}</p>
+            <a
+              href={card.link}
+              class={`text-sm font-semibold ${accentMap[card.accent] || 'text-light_green'} hover:opacity-80 transition-opacity inline-flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2 focus:ring-offset-prussian_blue rounded`}
+              aria-label={`Learn more about ${card.title}`}
+            >
+              Learn More
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </a>
+          </article>
+        ))}
+      </div>
+    ))}
+
+    <!-- View all CTA -->
+    <div class="text-center mt-12">
+      <a
+        href="/ministries"
+        class="inline-flex items-center justify-center gap-2 px-8 py-3.5 min-h-[44px] border-2 border-white/30 text-white font-semibold rounded-lg hover:border-white hover:bg-white/10 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-prussian_blue"
+      >
+        Explore All Ministries
+      </a>
     </div>
+
   </div>
 </section>
+
+<script>
+  // Tab switching logic
+  const tabs = document.querySelectorAll<HTMLButtonElement>('.connect-tab');
+  const panels = document.querySelectorAll<HTMLElement>('.connect-panel');
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const key = tab.dataset.tab;
+
+      tabs.forEach((t) => {
+        const isActive = t.dataset.tab === key;
+        t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        t.className = t.className
+          .replace(/bg-light_green text-prussian_blue|text-white\/60 hover:text-white hover:bg-white\/10/g, '')
+          .trim();
+        t.classList.add(
+          ...(isActive
+            ? ['bg-light_green', 'text-prussian_blue']
+            : ['text-white/60', 'hover:text-white', 'hover:bg-white/10'])
+        );
+      });
+
+      panels.forEach((panel) => {
+        const panelKey = panel.id.replace('connect-panel-', '');
+        panel.classList.toggle('hidden', panelKey !== key);
+      });
+    });
+  });
+</script>

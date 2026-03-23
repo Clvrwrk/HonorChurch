@@ -4,110 +4,120 @@ interface Props {
   logoUrl?: string;
   logoDarkUrl?: string;
 }
-const { churchName = 'Axon Church', logoUrl = '/images/logo-light.png', logoDarkUrl = '/images/logo-dark.png' } = Astro.props;
+const {
+  churchName = 'Axon Church',
+  logoUrl = '/images/logo-light.png',
+} = Astro.props;
+
+const navLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/plan-your-visit', label: 'Plan Your Visit' },
+  { href: '/about', label: 'About' },
+  { href: '/ministries', label: 'Ministries' },
+  { href: '/watch', label: 'Watch' },
+  { href: '/events', label: 'Events' },
+  { href: '/contact', label: 'Contact' },
+];
 ---
 
-<header class="sticky top-0 z-50 bg-white border-b border-[#D1DAE6]">
+<!-- Skip to main content (WCAG 2.2 AA) -->
+<a
+  href="#main-content"
+  class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-prussian_blue focus:text-white focus:rounded-lg focus:font-semibold focus:shadow-lg"
+>
+  Skip to main content
+</a>
+
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-border shadow-sm">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <nav class="flex items-center justify-between h-[73px]">
+    <nav class="flex items-center justify-between h-[72px]" aria-label="Main navigation">
+
       <!-- Logo -->
-      <a href="/" class="flex-shrink-0">
-        <img 
-          src="/images/logo-light.png" 
-          alt="Axon Church" 
+      <a href="/" class="flex-shrink-0 focus:outline-none focus:ring-2 focus:ring-prussian_blue focus:ring-offset-2 rounded" aria-label="{churchName} — Home">
+        <img
+          src={logoUrl}
+          alt={churchName}
           class="h-10 w-auto"
+          loading="eager"
         />
       </a>
 
-      <!-- Desktop Navigation Links -->
-      <div class="hidden lg:flex items-center gap-8">
-        <a href="/" class="text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
-          Home
-        </a>
-        <a href="/plan-your-visit" class="text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
-          Plan Your Visit
-        </a>
-        <a href="/about" class="text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
-          About
-        </a>
-        <a href="/ministries" class="text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
-          Ministries
-        </a>
-        <a href="/watch" class="text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
-          Watch
-        </a>
-        <a href="/events" class="text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
-          Events
-        </a>
-        <a href="/contact" class="text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
-          Contact
-        </a>
+      <!-- Desktop Nav Links -->
+      <div class="hidden lg:flex items-center gap-1" role="list">
+        {navLinks.map((link) => (
+          <a
+            href={link.href}
+            role="listitem"
+            class="px-3 py-2 min-h-[44px] flex items-center text-sm font-medium text-grey-300 hover:text-prussian_blue hover:bg-surface-subtle rounded-lg transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-prussian_blue focus:ring-offset-2 nav-link"
+            data-href={link.href}
+          >
+            {link.label}
+          </a>
+        ))}
       </div>
 
-      <!-- Desktop Buttons -->
+      <!-- Desktop CTAs -->
       <div class="hidden lg:flex items-center gap-3">
-        <a 
-          href="/portal" 
-          class="px-4 py-2 text-sm font-medium text-axon-primary border border-[#D1DAE6] rounded hover:bg-axon-gray transition-colors"
+        <a
+          href="/portal"
+          class="px-4 py-2 min-h-[44px] flex items-center text-sm font-semibold text-prussian_blue border-2 border-border rounded-lg hover:border-prussian_blue hover:bg-surface-subtle transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-prussian_blue focus:ring-offset-2"
         >
           Portal
         </a>
-        <a 
-          href="/give" 
-          class="px-4 py-2 text-sm font-medium text-white bg-axon-dark rounded hover:bg-axon-darker transition-colors"
+        <a
+          href="/give"
+          class="px-5 py-2 min-h-[44px] flex items-center text-sm font-bold bg-light_green text-prussian_blue rounded-lg hover:bg-light_green-600 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2"
         >
           Give
         </a>
       </div>
 
       <!-- Mobile Menu Button -->
-      <button 
-        type="button" 
-        class="lg:hidden p-2 text-axon-primary hover:text-axon-accent-blue transition-colors"
-        aria-label="Open menu"
+      <button
+        type="button"
         id="mobile-menu-button"
+        class="lg:hidden p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-prussian_blue hover:bg-surface-subtle rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-prussian_blue focus:ring-offset-2"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
       >
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
     </nav>
   </div>
 
   <!-- Mobile Menu -->
-  <div class="hidden lg:hidden" id="mobile-menu">
-    <div class="px-4 py-4 space-y-3 bg-white border-t border-[#D1DAE6]">
-      <a href="/" class="block text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
-        Home
-      </a>
-      <a href="/plan-your-visit" class="block text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
-        Plan Your Visit
-      </a>
-      <a href="/about" class="block text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
-        About
-      </a>
-      <a href="/ministries" class="block text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
-        Ministries
-      </a>
-      <a href="/watch" class="block text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
-        Watch
-      </a>
-      <a href="/events" class="block text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
-        Events
-      </a>
-      <a href="/contact" class="block text-base font-medium text-axon-primary hover:text-axon-accent-blue transition-colors">
-        Contact
-      </a>
-      <div class="flex gap-3 pt-3 border-t border-[#D1DAE6]">
-        <a 
-          href="/portal" 
-          class="flex-1 text-center px-4 py-2 text-sm font-medium text-axon-primary border border-[#D1DAE6] rounded hover:bg-axon-gray transition-colors"
+  <div
+    id="mobile-menu"
+    class="hidden lg:hidden border-t border-border bg-white"
+    role="navigation"
+    aria-label="Mobile navigation"
+  >
+    <div class="px-4 py-4 space-y-1">
+      {navLinks.map((link) => (
+        <a
+          href={link.href}
+          class="flex items-center px-3 py-3 min-h-[44px] text-base font-medium text-grey-300 hover:text-prussian_blue hover:bg-surface-subtle rounded-lg transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-prussian_blue focus:ring-offset-2 nav-link"
+          data-href={link.href}
+        >
+          {link.label}
+        </a>
+      ))}
+      <div class="flex gap-3 pt-3 mt-2 border-t border-border">
+        <a
+          href="/portal"
+          class="flex-1 text-center px-4 py-3 min-h-[44px] text-sm font-semibold text-prussian_blue border-2 border-border rounded-lg hover:border-prussian_blue hover:bg-surface-subtle transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-prussian_blue focus:ring-offset-2"
         >
           Portal
         </a>
-        <a 
-          href="/give" 
-          class="flex-1 text-center px-4 py-2 text-sm font-medium text-white bg-axon-dark rounded hover:bg-axon-darker transition-colors"
+        <a
+          href="/give"
+          class="flex-1 text-center px-4 py-3 min-h-[44px] text-sm font-bold bg-light_green text-prussian_blue rounded-lg hover:bg-light_green-600 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2"
         >
           Give
         </a>
@@ -117,10 +127,28 @@ const { churchName = 'Axon Church', logoUrl = '/images/logo-light.png', logoDark
 </header>
 
 <script>
+  // Mobile menu toggle
   const menuButton = document.getElementById('mobile-menu-button');
   const mobileMenu = document.getElementById('mobile-menu');
-  
+  const openIcon = document.getElementById('menu-icon-open');
+  const closeIcon = document.getElementById('menu-icon-close');
+
   menuButton?.addEventListener('click', () => {
-    mobileMenu?.classList.toggle('hidden');
+    const isOpen = !mobileMenu?.classList.contains('hidden');
+    mobileMenu?.classList.toggle('hidden', isOpen);
+    menuButton.setAttribute('aria-expanded', String(!isOpen));
+    openIcon?.classList.toggle('hidden', !isOpen);
+    closeIcon?.classList.toggle('hidden', isOpen);
+  });
+
+  // Active state — highlight current page link
+  const currentPath = window.location.pathname;
+  document.querySelectorAll<HTMLAnchorElement>('.nav-link').forEach((link) => {
+    const href = link.getAttribute('data-href') || link.getAttribute('href');
+    const isActive = href === '/' ? currentPath === '/' : currentPath.startsWith(href || '');
+    if (isActive) {
+      link.classList.add('text-prussian_blue', 'font-semibold', 'bg-surface-subtle');
+      link.classList.remove('text-grey-300');
+    }
   });
 </script>

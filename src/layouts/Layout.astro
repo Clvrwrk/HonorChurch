@@ -8,7 +8,7 @@ interface Props {
 
 const {
   title = 'Axon Church — Excellence in Worship',
-  description = 'We believe God\'s favor requires high-level infrastructure. Excellence in systems prepares us for the harvest. Join us Sundays at 9:00 AM & 11:00 AM in Buckeye, AZ.',
+  description = "We believe God's favor requires high-level infrastructure. Excellence in systems prepares us for the harvest. Join us Sundays at 9:00 AM & 11:00 AM in Buckeye, AZ.",
 } = Astro.props;
 ---
 
@@ -18,15 +18,21 @@ const {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#0f172a" />
+    <!-- Preconnect for performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Inter — full weight range for display headings -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <title>{title}</title>
   </head>
   <body>
-    <slot />
+    <!-- Skip to main content — required for WCAG 2.2 AA keyboard navigation -->
+    <main id="main-content">
+      <slot />
+    </main>
   </body>
 </html>

@@ -1,128 +1,191 @@
 ---
-interface Event { id: string; title: string; description?: string; category?: string; image_url?: string; event_date?: string; event_time?: string; location?: string; price?: string; registration_url?: string; is_featured: boolean; }
+interface Event {
+  id: string;
+  title: string;
+  description?: string;
+  category?: string;
+  image_url?: string;
+  event_date?: string;
+  event_time?: string;
+  location?: string;
+  price?: string;
+  registration_url?: string;
+  is_featured: boolean;
+}
 interface Props { events?: Event[]; }
 const { events: propEvents = [] } = Astro.props;
-const events = propEvents.length > 0 ? propEvents.map(e => ({
-  image: e.image_url || '/images/worship-service.png',
-  tag: e.category || 'Event',
-  title: e.title,
-  description: e.description || '',
-  date: e.event_date ? new Date(e.event_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '',
-  time: e.event_time || '',
-  price: e.price || 'Free',
-  link: e.registration_url || '#',
-})) : [
+
+// Category → accent color mapping (all WCAG AA on dark bg)
+const categoryColors: Record<string, { badge: string; cta: string }> = {
+  'Worship':  { badge: 'bg-light_green/15 text-light_green border border-light_green/20',   cta: 'text-light_green' },
+  'Marriage': { badge: 'bg-light_caramel/15 text-light_caramel border border-light_caramel/20', cta: 'text-light_caramel' },
+  'Kids':     { badge: 'bg-bubblegum_pink/15 text-bubblegum_pink border border-bubblegum_pink/20', cta: 'text-bubblegum_pink' },
+  'Youth':    { badge: 'bg-light_caramel/15 text-light_caramel border border-light_caramel/20', cta: 'text-light_caramel' },
+  'Mission':  { badge: 'bg-light_green/15 text-light_green border border-light_green/20',   cta: 'text-light_green' },
+  'default':  { badge: 'bg-white/10 text-white/80 border border-white/10',                  cta: 'text-white' },
+};
+
+function getCategoryStyle(cat?: string) {
+  return categoryColors[cat || ''] || categoryColors['default'];
+}
+
+// Fallback static events (used when Supabase returns empty)
+const fallbackEvents = [
   {
-    image: "/images/worship-service.png",
-    tag: "Worship",
-    tagColor: "text-[#A5F3C7]",
-    title: "Easter Celebration",
-    date: "Sunday, April 20, 2026",
-    location: "Main Sanctuary",
+    id: 'f1',
+    image: '/images/worship-service.png',
+    category: 'Worship',
+    title: 'Easter Celebration',
+    date: 'Sunday, April 20, 2026',
+    location: 'Main Sanctuary',
     price: null,
-    cta: "Register Free →",
-    ctaColor: "text-[#A5F3C7]"
+    cta: 'Register Free',
+    link: '/events',
   },
   {
-    image: "/images/community.png",
-    tag: "Marriage",
-    tagColor: "text-[#FFD4A8]",
-    title: "Reconnect Marriage Retreat",
-    date: "May 14-16, 2026",
-    location: "Prescott Conference Center",
-    price: "$450/couple",
-    priceColor: "text-[#FFD4A8]",
-    cta: "Register Now →",
-    ctaColor: "text-[#FFD4A8]"
+    id: 'f2',
+    image: '/images/community.png',
+    category: 'Marriage',
+    title: 'Reconnect Marriage Retreat',
+    date: 'May 14–16, 2026',
+    location: 'Prescott Conference Center',
+    price: '$450/couple',
+    cta: 'Register Now',
+    link: '/events',
   },
   {
-    image: "/images/kids-ministry.png",
-    tag: "Kids",
-    tagColor: "text-[#A5F3C7]",
-    title: "Vacation Bible School",
-    date: "June 16-20, 2026",
-    location: "Axon Church Campus",
-    price: "Free",
-    priceColor: "text-[#A5F3C7]",
-    cta: "Register Free →",
-    ctaColor: "text-[#A5F3C7]"
+    id: 'f3',
+    image: '/images/kids-ministry.png',
+    category: 'Kids',
+    title: 'Vacation Bible School',
+    date: 'June 16–20, 2026',
+    location: 'Axon Church Campus',
+    price: 'Free',
+    cta: 'Register Free',
+    link: '/events',
   },
   {
-    image: "/images/serve-buckeye-day.png",
-    tag: "Mission",
-    tagColor: "text-[#FFD4A8]",
-    title: "Build Hope in Mexico",
-    date: "July 10-17, 2026",
-    location: "Ensenada, Mexico",
-    price: "$1,200/person",
-    priceColor: "text-[#FFD4A8]",
-    cta: "Apply Now →",
-    ctaColor: "text-[#FFD4A8]"
-  }
+    id: 'f4',
+    image: '/images/serve-buckeye-day.png',
+    category: 'Mission',
+    title: 'Build Hope in Mexico',
+    date: 'July 10–17, 2026',
+    location: 'Ensenada, Mexico',
+    price: '$1,200/person',
+    cta: 'Apply Now',
+    link: '/events',
+  },
 ];
+
+const displayEvents = propEvents.length > 0
+  ? propEvents.map(e => ({
+      id: e.id,
+      image: e.image_url || '/images/worship-service.png',
+      category: e.category || 'Event',
+      title: e.title,
+      date: e.event_date
+        ? new Date(e.event_date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+        : '',
+      location: e.location || '',
+      price: e.price || null,
+      cta: e.price ? 'Register Now' : 'Register Free',
+      link: e.registration_url || '/events',
+    }))
+  : fallbackEvents;
 ---
 
-<section class="bg-[#0A0E17] py-24">
+<section class="bg-prussian_blue py-20 md:py-28 lg:py-32" id="events">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-16">
-      <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
-        Events & <span class="bg-gradient-to-r from-[#A5F3C7] to-[#FFD4A8] bg-clip-text text-transparent">Opportunities</span>
+
+    <!-- Section header -->
+    <div class="text-center mb-14">
+      <p class="text-xs font-semibold tracking-widest uppercase text-light_green mb-4">What's Happening</p>
+      <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight mb-6">
+        Events &amp; <span class="text-light_green">Opportunities</span>
       </h2>
-      <p class="text-lg sm:text-xl lg:text-2xl font-normal text-[#D1DAE6] max-w-3xl mx-auto">
+      <p class="text-lg text-white/70 max-w-2xl mx-auto leading-relaxed">
         Join us for life-changing experiences, mission trips, and community gatherings. Every event is an opportunity to grow, serve, and connect.
       </p>
     </div>
 
+    <!-- Event cards grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-      {events.map((event) => (
-        <article class="bg-[#1A2332] rounded-xl overflow-hidden">
-          <div class="aspect-video overflow-hidden">
-            <img 
-              src={event.image} 
-              alt={event.title}
-              class="w-full h-full object-cover"
-            />
-          </div>
-          <div class="p-6">
-            <span class={`inline-block text-xs font-medium bg-[#0F172A] ${event.tagColor} rounded-full px-3 py-1 mb-4`}>
-              {event.tag}
-            </span>
-            <h3 class="text-xl font-bold text-white mb-3">
-              {event.title}
-            </h3>
-            <div class="space-y-1 mb-4">
-              <p class="text-sm font-normal text-[#D1DAE6]">
-                {event.date}
-              </p>
-              <p class="text-sm font-normal text-[#D1DAE6]">
-                {event.location}
-              </p>
-            </div>
-            <div class="flex items-center justify-between">
-              {event.price && (
-                <span class={`text-sm font-medium ${event.priceColor}`}>
-                  {event.price}
+      {displayEvents.map((event) => {
+        const style = getCategoryStyle(event.category);
+        return (
+          <article class="bg-white/5 border border-white/10 rounded-2xl overflow-hidden hover:bg-white/8 transition-colors duration-200 flex flex-col">
+            <!-- Image -->
+            <div class="aspect-video overflow-hidden relative">
+              <img
+                src={event.image}
+                alt={event.title}
+                class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                loading="lazy"
+              />
+              <!-- Category badge overlaid on image -->
+              <div class="absolute top-4 left-4">
+                <span class={`inline-block text-xs font-semibold px-3 py-1 rounded-full ${style.badge}`}>
+                  {event.category}
                 </span>
-              )}
-              <a 
-                href="#" 
-                class={`text-sm font-medium ${event.ctaColor} hover:opacity-80 transition-opacity ${!event.price ? 'ml-auto' : ''}`}
-              >
-                {event.cta}
-              </a>
+              </div>
             </div>
-          </div>
-        </article>
-      ))}
+
+            <!-- Content -->
+            <div class="p-6 flex flex-col flex-1">
+              <h3 class="text-xl font-bold text-white mb-3 leading-snug">{event.title}</h3>
+
+              <div class="space-y-1.5 mb-5">
+                {event.date && (
+                  <p class="text-sm text-white/65 flex items-center gap-2">
+                    <svg class="w-4 h-4 flex-shrink-0 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    {event.date}
+                  </p>
+                )}
+                {event.location && (
+                  <p class="text-sm text-white/65 flex items-center gap-2">
+                    <svg class="w-4 h-4 flex-shrink-0 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    {event.location}
+                  </p>
+                )}
+              </div>
+
+              <div class="flex items-center justify-between mt-auto">
+                {event.price ? (
+                  <span class={`text-sm font-semibold ${style.cta}`}>{event.price}</span>
+                ) : (
+                  <span class="text-sm font-semibold text-light_green">Free</span>
+                )}
+                <a
+                  href={event.link}
+                  class={`text-sm font-semibold ${style.cta} hover:opacity-80 transition-opacity inline-flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2 focus:ring-offset-prussian_blue rounded`}
+                  aria-label={`Register for ${event.title}`}
+                >
+                  {event.cta}
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        );
+      })}
     </div>
 
+    <!-- View all CTA -->
     <div class="text-center">
-      <a 
-        href="#" 
-        class="inline-block border-2 border-white text-white font-medium px-8 py-3 rounded hover:bg-white hover:text-[#0A0E17] transition-colors"
+      <a
+        href="/events"
+        class="inline-flex items-center justify-center gap-2 px-8 py-3.5 min-h-[44px] border-2 border-white/30 text-white font-semibold rounded-lg hover:border-white hover:bg-white/10 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-prussian_blue"
       >
         View All Events
       </a>
     </div>
+
   </div>
 </section>

@@ -15,99 +15,149 @@ const {
   address = '7589 Miller Rd, Buckeye, AZ 85326',
   phone = '(623) 555-0100',
   email = 'hello@axonchurch.com',
-  officeHours = 'Mon-Thu: 9:00 AM - 4:00 PM',
+  officeHours = 'Mon–Thu: 9:00 AM – 4:00 PM',
   serviceTimes = [],
   ghlLocationId = 'CyALeAwHJ8XOZYa39Hbf',
 } = Astro.props;
+
+const addressLine1 = address.split(',')[0]?.trim() || '7589 Miller Rd';
+const addressLine2 = address.split(',').slice(1).join(',').trim() || 'Buckeye, AZ 85326';
+const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(address)}`;
 ---
 
-<section class="bg-axon-gray py-20 lg:py-28">
+<section class="bg-prussian_blue py-20 md:py-28 lg:py-32" id="contact">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <!-- Header -->
-    <div class="text-center mb-12 lg:mb-16">
-      <h2 class="text-4xl lg:text-5xl font-bold text-axon-primary mb-4">
+
+    <!-- Section header -->
+    <div class="text-center mb-14">
+      <p class="text-xs font-semibold tracking-widest uppercase text-light_green mb-4">We'd Love to Hear From You</p>
+      <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight mb-4">
         Get in Touch
       </h2>
-      <p class="text-lg lg:text-xl text-axon-muted max-w-2xl mx-auto">
-        Have questions? Need prayer? Want to learn more? We'd love to hear from you.
+      <p class="text-lg text-white/70 max-w-2xl mx-auto leading-relaxed">
+        Have questions? Need prayer? Want to learn more? Our team is here for you.
       </p>
     </div>
 
-    <!-- Two Column Layout -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-      <!-- Left Column - Contact Info -->
-      <div class="lg:col-span-5">
-        <div class="bg-axon-dark rounded-xl p-8 h-full">
-          <h3 class="text-2xl font-bold text-axon-inverse mb-8">
-            Send Us a Message
-          </h3>
+    <!-- Two-column layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
-          <div class="space-y-6">
+      <!-- Left: Contact info card -->
+      <div class="lg:col-span-5">
+        <div class="bg-white/5 border border-white/10 rounded-2xl p-8 h-full">
+          <h3 class="text-xl font-bold text-white mb-8">Contact Information</h3>
+
+          <div class="space-y-7">
             <!-- Address -->
-            <div>
-              <h4 class="text-lg font-semibold text-axon-inverse mb-2">Address</h4>
-              <p class="text-sm text-axon-muted-inverse leading-relaxed">
-                7589 Miller Rd<br />
-                Buckeye, Arizona<br />
-                85326
-              </p>
-              <a 
-                href="https://maps.google.com/?q=7589+Miller+Rd+Buckeye+Arizona+85326" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                class="inline-flex items-center text-axon-accent-green text-sm font-medium mt-2 hover:underline"
-              >
-                Get Directions →
-              </a>
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-xl bg-light_green/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg class="w-5 h-5 text-light_green" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+              <div>
+                <h4 class="text-sm font-semibold text-white mb-1">Address</h4>
+                <p class="text-sm text-white/65 leading-relaxed">{addressLine1}<br />{addressLine2}</p>
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 text-sm font-semibold text-light_green hover:opacity-80 transition-opacity mt-2 focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2 focus:ring-offset-prussian_blue rounded"
+                >
+                  Get Directions
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </a>
+              </div>
             </div>
 
             <!-- Phone -->
-            <div>
-              <h4 class="text-lg font-semibold text-axon-inverse mb-2">Phone</h4>
-              <p class="text-sm text-axon-muted-inverse">
-                <a href="tel:+16235551234" class="hover:text-axon-inverse transition-colors">
-                  (623) 555-1234
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-xl bg-light_caramel/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg class="w-5 h-5 text-light_caramel" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+              </div>
+              <div>
+                <h4 class="text-sm font-semibold text-white mb-1">Phone</h4>
+                <a
+                  href={`tel:${phone.replace(/\D/g, '')}`}
+                  class="text-sm text-white/65 hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2 focus:ring-offset-prussian_blue rounded"
+                >
+                  {phone}
                 </a>
-              </p>
+              </div>
             </div>
 
             <!-- Email -->
-            <div>
-              <h4 class="text-lg font-semibold text-axon-inverse mb-2">Email</h4>
-              <p class="text-sm text-axon-muted-inverse">
-                <a href="mailto:hello@axonchurch.com" class="hover:text-axon-inverse transition-colors">
-                  hello@axonchurch.com
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-xl bg-bubblegum_pink/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg class="w-5 h-5 text-bubblegum_pink" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div>
+                <h4 class="text-sm font-semibold text-white mb-1">Email</h4>
+                <a
+                  href={`mailto:${email}`}
+                  class="text-sm text-white/65 hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2 focus:ring-offset-prussian_blue rounded"
+                >
+                  {email}
                 </a>
-              </p>
+              </div>
             </div>
 
             <!-- Office Hours -->
-            <div>
-              <h4 class="text-lg font-semibold text-axon-inverse mb-2">Office Hours</h4>
-              <p class="text-sm text-axon-muted-inverse leading-relaxed">
-                Mon-Thu: 9:00 AM - 4:00 PM<br />
-                Friday: 9:00 AM - 12:00 PM<br />
-                Sat-Sun: Closed
-              </p>
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-xl bg-light_green/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg class="w-5 h-5 text-light_green" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <h4 class="text-sm font-semibold text-white mb-1">Office Hours</h4>
+                <p class="text-sm text-white/65 leading-relaxed">
+                  {officeHours}<br />
+                  Friday: 9:00 AM – 12:00 PM<br />
+                  Sat–Sun: Closed
+                </p>
+              </div>
+            </div>
+
+            <!-- Service Times -->
+            <div class="pt-6 border-t border-white/10">
+              <h4 class="text-sm font-semibold text-white mb-3">Sunday Services</h4>
+              <div class="flex gap-4">
+                <div class="bg-light_green/10 border border-light_green/20 rounded-xl px-4 py-3 text-center">
+                  <p class="text-base font-bold text-light_green">9:00 AM</p>
+                  <p class="text-xs text-white/50 mt-0.5">First Service</p>
+                </div>
+                <div class="bg-light_green/10 border border-light_green/20 rounded-xl px-4 py-3 text-center">
+                  <p class="text-base font-bold text-light_green">11:00 AM</p>
+                  <p class="text-xs text-white/50 mt-0.5">Second Service</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Right Column - Contact Form -->
+      <!-- Right: Contact form card -->
       <div class="lg:col-span-7">
-        <div class="bg-white rounded-xl p-8 shadow-sm">
-          <h3 class="text-2xl font-bold text-axon-primary mb-8">
-            Connect With Us Online
-          </h3>
+        <div class="bg-white rounded-2xl p-8 shadow-lg">
+          <h3 class="text-2xl font-bold text-prussian_blue mb-2">Send Us a Message</h3>
+          <p class="text-sm text-grey-300 mb-8">We'll get back to you within one business day.</p>
 
           <ContactForm client:load />
 
-          <p class="mt-6 text-sm font-bold text-[#314158]">
-            Need prayer? Mark your subject as 'Prayer Request' and our prayer team will lift you up in prayer within 24 hours.
+          <p class="mt-6 text-sm text-grey-300 leading-relaxed">
+            <strong class="text-prussian_blue">Need prayer?</strong> Mark your subject as "Prayer Request" and our prayer team will lift you up within 24 hours.
           </p>
         </div>
       </div>
+
     </div>
   </div>
 </section>

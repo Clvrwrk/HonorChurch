@@ -10,77 +10,97 @@ interface Props {
 }
 const {
   headline = 'Excellence in Worship',
-  subheadline = 'We believe God\'s favor requires high-level infrastructure.',
+  subheadline = "We believe God's favor requires high-level infrastructure. Excellence in systems prepares us for the harvest.",
   heroImageUrl = '/images/church-building-exterior.png',
   serviceTimes = [],
   churchCity = 'Buckeye',
   churchState = 'AZ',
 } = Astro.props;
+
+const displayTimes = serviceTimes.length > 0 ? serviceTimes : [
+  { label: 'First Service', time: '9:00 AM' },
+  { label: 'Second Service', time: '11:00 AM' },
+];
 ---
 
-<section class="relative min-h-screen flex items-center justify-center overflow-hidden">
-  <!-- Background Image -->
+<section class="relative min-h-screen flex items-center overflow-hidden bg-prussian_blue">
+  <!-- Background Image with dark overlay -->
   <div class="absolute inset-0">
-    <img 
-      src="/images/church-building-exterior.png" 
-      alt="Axon Church Building" 
+    <img
+      src={heroImageUrl}
+      alt="Axon Church — {churchCity}, {churchState}"
       class="w-full h-full object-cover object-center"
+      loading="eager"
+      fetchpriority="high"
     />
-    <!-- Gradient Overlay -->
-    <div class="absolute inset-0 bg-gradient-to-b from-axon-darker/90 to-axon-dark/70"></div>
+    <!-- Multi-layer overlay: dark gradient + subtle dot grid -->
+    <div class="absolute inset-0 bg-gradient-to-br from-prussian_blue/95 via-prussian_blue/80 to-prussian_blue/60"></div>
+    <div class="absolute inset-0 opacity-[0.04]" style="background-image: radial-gradient(circle at 1px 1px, #86efac 1px, transparent 0); background-size: 36px 36px;"></div>
   </div>
 
-  <!-- Content -->
-  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
-    <div class="flex flex-col items-center gap-8">
-      <!-- Badge -->
-      <span class="inline-flex items-center bg-axon-surface text-axon-accent-green text-xs font-medium px-3 py-1 rounded-full">
-        Sundays 9:00 AM & 11:00 AM
-      </span>
+  <!-- Content — asymmetric left-aligned layout -->
+  <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 lg:py-40">
+    <div class="max-w-3xl">
 
-      <!-- Main Heading -->
-      <h1 class="text-5xl sm:text-7xl lg:text-[96px] font-bold text-white leading-tight">
-        Excellence in<br />Worship
+      <!-- Eyebrow label -->
+      <p class="text-xs font-semibold tracking-widest uppercase text-light_green mb-6">
+        {churchCity}, {churchState} · Sundays
+      </p>
+
+      <!-- Main Headline -->
+      <h1 class="text-6xl sm:text-7xl lg:text-[88px] font-bold text-white leading-[1.05] tracking-tight mb-6">
+        {headline.includes('\n') ? (
+          headline.split('\n').map((line, i) => (
+            <span>
+              {i > 0 && <br />}
+              {line}
+            </span>
+          ))
+        ) : (
+          <>
+            {headline.split(' ').slice(0, -1).join(' ')}<br />
+            <span class="text-light_green">{headline.split(' ').slice(-1)[0]}</span>
+          </>
+        )}
       </h1>
 
       <!-- Subheading -->
-      <p class="text-lg sm:text-xl font-normal text-axon-muted-inverse max-w-2xl text-center">
-        We believe God's favor requires high-level infrastructure. Excellence in systems prepares us for the harvest.
+      <p class="text-lg sm:text-xl text-white/75 max-w-xl leading-relaxed mb-10">
+        {subheadline}
       </p>
 
       <!-- CTA Buttons -->
-      <div class="flex flex-col sm:flex-row items-center gap-4 mt-4">
-        <a 
-          href="/visit" 
-          class="bg-white text-axon-primary px-8 py-4 rounded font-semibold hover:bg-gray-100 transition-colors"
+      <div class="flex flex-col sm:flex-row items-start gap-4 mb-16">
+        <a
+          href="/plan-your-visit"
+          class="inline-flex items-center justify-center gap-2 px-8 py-4 min-h-[52px] bg-light_green text-prussian_blue font-bold rounded-lg hover:bg-light_green-600 focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2 focus:ring-offset-prussian_blue transition-colors duration-150 text-base"
         >
           Plan Your Visit
         </a>
-        <a 
-          href="/watch" 
-          class="border-2 border-white text-white px-8 py-4 rounded font-semibold hover:bg-white/10 transition-colors"
+        <a
+          href="/watch"
+          class="inline-flex items-center justify-center gap-2 px-8 py-4 min-h-[52px] border-2 border-white/40 text-white font-semibold rounded-lg hover:border-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-prussian_blue transition-all duration-150 text-base"
         >
           Watch Online
         </a>
       </div>
 
       <!-- Service Times -->
-      <div class="flex items-center gap-8 mt-8">
-        <!-- First Service -->
-        <div class="text-center">
-          <p class="text-lg font-bold text-white">9:00 AM</p>
-          <p class="text-sm font-normal text-axon-muted-inverse">First Service</p>
-        </div>
-
-        <!-- Separator -->
-        <div class="w-px h-12 bg-white/30"></div>
-
-        <!-- Second Service -->
-        <div class="text-center">
-          <p class="text-lg font-bold text-white">11:00 AM</p>
-          <p class="text-sm font-normal text-axon-muted-inverse">Second Service</p>
-        </div>
+      <div class="flex items-center gap-8">
+        {displayTimes.map((st, i) => (
+          <>
+            {i > 0 && <div class="w-px h-10 bg-white/20"></div>}
+            <div>
+              <p class="text-xl font-bold text-white">{st.time}</p>
+              <p class="text-xs font-medium text-white/50 uppercase tracking-wider mt-0.5">{st.label}</p>
+            </div>
+          </>
+        ))}
       </div>
+
     </div>
   </div>
+
+  <!-- Decorative bottom fade -->
+  <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-prussian_blue to-transparent pointer-events-none"></div>
 </section>

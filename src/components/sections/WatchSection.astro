@@ -1,132 +1,204 @@
 ---
-interface Sermon { id: string; title: string; speaker: string; series?: string; description?: string; thumbnail_url?: string; video_url?: string; sermon_date: string; duration_minutes?: number; }
+interface Sermon {
+  id: string;
+  title: string;
+  speaker: string;
+  series?: string;
+  description?: string;
+  thumbnail_url?: string;
+  video_url?: string;
+  sermon_date: string;
+  duration_minutes?: number;
+}
 interface Props { sermons?: Sermon[]; }
 const { sermons: propSermons = [] } = Astro.props;
-// Fall back to static data if no dynamic sermons yet
+
 const sermons = propSermons.length > 0 ? propSermons : [
   {
-    series: "Kingdom Systems",
-    title: "Excellence as Worship",
-    speaker: "Pastor Elias Thorne",
-    date: "March 15, 2026"
+    id: '1',
+    series: 'Kingdom Systems',
+    title: 'Excellence as Worship',
+    speaker: 'Pastor Elias Thorne',
+    sermon_date: 'March 15, 2026',
+    duration_minutes: 42,
+    thumbnail_url: '',
+    video_url: '#',
   },
   {
-    series: "Kingdom Systems",
-    title: "Infrastructure of Faith",
-    speaker: "Pastor Elias Thorne",
-    date: "March 8, 2026"
+    id: '2',
+    series: 'Kingdom Systems',
+    title: 'Infrastructure of Faith',
+    speaker: 'Pastor Elias Thorne',
+    sermon_date: 'March 8, 2026',
+    duration_minutes: 38,
+    thumbnail_url: '',
+    video_url: '#',
   },
   {
-    series: "Favor",
-    title: "Systems Reflect Favor",
-    speaker: "Sarah Voss Thorne",
-    date: "March 1, 2026"
-  }
+    id: '3',
+    series: 'Favor',
+    title: 'Systems Reflect Favor',
+    speaker: 'Sarah Voss Thorne',
+    sermon_date: 'March 1, 2026',
+    duration_minutes: 35,
+    thumbnail_url: '',
+    video_url: '#',
+  },
 ];
 
-const tabs = ["Live Stream", "Sermons", "Stories"];
+const seriesColorMap: Record<string, string> = {
+  'Kingdom Systems': 'bg-light_green/15 text-light_green',
+  'Favor': 'bg-light_caramel/15 text-light_caramel',
+  'default': 'bg-white/10 text-white/80',
+};
+
+function getSeriesColor(series?: string): string {
+  if (!series) return seriesColorMap['default'];
+  return seriesColorMap[series] || seriesColorMap['default'];
+}
 ---
 
-<section class="bg-axon-light py-24">
+<section class="bg-surface-subtle py-20 md:py-28 lg:py-32" id="watch">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-12">
-      <h2 class="text-4xl md:text-5xl font-bold text-axon-primary mb-4">Watch & Listen</h2>
-      <p class="text-xl text-axon-muted max-w-2xl mx-auto">
+
+    <!-- Section header -->
+    <div class="text-center mb-14">
+      <p class="text-xs font-semibold tracking-widest uppercase text-prussian_blue-600 mb-4">Messages &amp; Media</p>
+      <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold text-prussian_blue tracking-tight leading-tight mb-4">
+        Watch &amp; Listen
+      </h2>
+      <p class="text-lg text-grey-300 max-w-2xl mx-auto leading-relaxed">
         Catch up on messages, watch live services, and hear stories of life transformation.
       </p>
     </div>
 
-    <div class="flex justify-center gap-2 mb-12">
-      {tabs.map((tab, index) => (
-        <button
-          class={`px-6 py-2 rounded-full text-sm font-medium transition-colors ${
-            index === 0
-              ? "bg-axon-dark text-axon-inverse"
-              : "bg-axon-gray text-axon-muted hover:bg-gray-200"
-          }`}
-        >
-          {tab}
-        </button>
-      ))}
-    </div>
+    <!-- Livestream + feature panel -->
+    <div class="grid lg:grid-cols-2 gap-10 mb-16 items-center">
 
-    <div class="grid lg:grid-cols-2 gap-12 mb-16">
-      <div>
-        <div class="bg-axon-dark rounded-xl aspect-video flex items-center justify-center relative">
-          <button class="w-20 h-20 bg-white rounded-full flex items-center justify-center hover:scale-105 transition-transform">
-            <svg class="w-8 h-8 text-axon-dark ml-1" fill="currentColor" viewBox="0 0 24 24">
+      <!-- Video thumbnail -->
+      <div class="relative group">
+        <div class="bg-prussian_blue rounded-2xl aspect-video flex items-center justify-center overflow-hidden shadow-xl">
+          <!-- Dot grid overlay -->
+          <div class="absolute inset-0 opacity-[0.06]" style="background-image: radial-gradient(circle at 1px 1px, #86efac 1px, transparent 0); background-size: 28px 28px;"></div>
+          <!-- Play button -->
+          <a
+            href="https://www.youtube.com/@axonchurch"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Watch Axon Church live on YouTube"
+            class="relative z-10 w-20 h-20 bg-light_green rounded-full flex items-center justify-center hover:scale-110 focus:outline-none focus:ring-4 focus:ring-light_green focus:ring-offset-4 focus:ring-offset-prussian_blue transition-transform duration-200 shadow-lg"
+          >
+            <svg class="w-8 h-8 text-prussian_blue ml-1" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M8 5v14l11-7z" />
             </svg>
-          </button>
+          </a>
+          <!-- Live badge -->
+          <div class="absolute top-4 left-4 flex items-center gap-1.5 bg-bubblegum_pink text-white text-xs font-bold px-3 py-1 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+            LIVE
+          </div>
         </div>
-        <p class="text-sm font-medium text-axon-muted text-center mt-4">
-          Live Every Sunday 9:00 AM & 11:00 AM
+        <p class="text-sm font-medium text-grey-300 text-center mt-4">
+          Live Every Sunday · 9:00 AM &amp; 11:00 AM
         </p>
       </div>
 
-      <div class="flex flex-col justify-center">
-        <h3 class="text-xl font-bold text-axon-primary mb-6">Can't Make It In Person?</h3>
-        <ul class="space-y-4 mb-8">
-          <li class="flex gap-3">
-            <span class="text-axon-accent-blue font-bold">→</span>
-            <span class="text-axon-muted">
-              Experience Axon Church from anywhere. Our livestream includes full worship, the message, and interactive elements.
-            </span>
-          </li>
-          <li class="flex gap-3">
-            <span class="text-axon-accent-blue font-bold">→</span>
-            <span class="text-axon-muted">High-quality video and audio</span>
-          </li>
-          <li class="flex gap-3">
-            <span class="text-axon-accent-blue font-bold">→</span>
-            <span class="text-axon-muted">Live prayer requests and chat</span>
-          </li>
-          <li class="flex gap-3">
-            <span class="text-axon-accent-blue font-bold">→</span>
-            <span class="text-axon-muted">Digital sermon notes and resources</span>
-          </li>
-          <li class="flex gap-3">
-            <span class="text-axon-accent-blue font-bold">→</span>
-            <span class="text-axon-muted">On-demand replays available after service</span>
-          </li>
+      <!-- Feature copy -->
+      <div>
+        <h3 class="text-2xl font-bold text-prussian_blue mb-6">Can't Make It In Person?</h3>
+        <ul class="space-y-4 mb-8" aria-label="Livestream features">
+          {[
+            'Experience Axon Church from anywhere — full worship, the message, and interactive elements.',
+            'High-quality video and audio, optimized for any device.',
+            'Live prayer requests and chat with the Axon community.',
+            'Digital sermon notes and resources available during service.',
+            'On-demand replays available immediately after service.',
+          ].map((item) => (
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-light_green-200 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+              </svg>
+              <span class="text-sm text-grey-300 leading-relaxed">{item}</span>
+            </li>
+          ))}
         </ul>
-        <div>
-          <a
-            href="#"
-            class="inline-block bg-axon-dark text-axon-inverse px-8 py-3 rounded font-medium hover:bg-opacity-90 transition-colors"
-          >
-            Watch Now
-          </a>
-        </div>
+        <a
+          href="/watch"
+          class="inline-flex items-center justify-center gap-2 px-8 py-3.5 min-h-[44px] bg-prussian_blue text-white font-semibold rounded-lg hover:bg-prussian_blue-600 focus:outline-none focus:ring-2 focus:ring-prussian_blue focus:ring-offset-2 transition-colors duration-150"
+        >
+          Watch Now
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+          </svg>
+        </a>
       </div>
     </div>
 
+    <!-- Sermon cards -->
     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
       {sermons.map((sermon) => (
-        <article class="bg-axon-gray rounded-xl overflow-hidden">
-          <div class="bg-axon-dark aspect-video flex items-center justify-center">
-            <svg class="w-12 h-12 text-white opacity-50" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M8 5v14l11-7z" />
-            </svg>
+        <article class="bg-white border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col">
+          <!-- Thumbnail -->
+          <div class="bg-prussian_blue aspect-video flex items-center justify-center relative overflow-hidden">
+            {sermon.thumbnail_url ? (
+              <img
+                src={sermon.thumbnail_url}
+                alt={`${sermon.title} sermon thumbnail`}
+                class="w-full h-full object-cover"
+                loading="lazy"
+              />
+            ) : (
+              <>
+                <div class="absolute inset-0 opacity-[0.05]" style="background-image: radial-gradient(circle at 1px 1px, #86efac 1px, transparent 0); background-size: 24px 24px;"></div>
+                <svg class="w-12 h-12 text-white/30 relative z-10" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </>
+            )}
+            {sermon.duration_minutes && (
+              <div class="absolute bottom-2 right-2 bg-prussian_blue/80 text-white text-xs font-medium px-2 py-0.5 rounded">
+                {sermon.duration_minutes} min
+              </div>
+            )}
           </div>
-          <div class="p-6">
-            <span class="inline-block bg-blue-100 text-axon-accent-blue text-xs font-medium px-3 py-1 rounded mb-3">
-              {sermon.series}
-            </span>
-            <h4 class="text-base font-bold text-axon-primary mb-2">{sermon.title}</h4>
-            <p class="text-sm text-axon-muted mb-4">
-              {sermon.speaker} • {sermon.date}
+
+          <!-- Content -->
+          <div class="p-6 flex flex-col flex-1">
+            {sermon.series && (
+              <span class={`inline-block text-xs font-semibold px-3 py-1 rounded-full mb-3 ${getSeriesColor(sermon.series)}`}>
+                {sermon.series}
+              </span>
+            )}
+            <h4 class="text-base font-bold text-prussian_blue mb-2 leading-snug">{sermon.title}</h4>
+            <p class="text-sm text-grey-300 mb-5 flex-1">
+              {sermon.speaker} · {typeof sermon.sermon_date === 'string' && sermon.sermon_date.includes('-')
+                ? new Date(sermon.sermon_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+                : sermon.sermon_date}
             </p>
             <a
-              href="#"
-              class="text-sm font-semibold text-axon-accent-blue hover:underline inline-flex items-center gap-1"
+              href={sermon.video_url || '/watch'}
+              class="text-sm font-semibold text-prussian_blue-600 hover:text-prussian_blue inline-flex items-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-prussian_blue focus:ring-offset-2 rounded"
+              aria-label={`Watch ${sermon.title} by ${sermon.speaker}`}
             >
               Watch Now
-              <span>→</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
             </a>
           </div>
         </article>
       ))}
     </div>
+
+    <!-- View all sermons CTA -->
+    <div class="text-center mt-10">
+      <a
+        href="/watch"
+        class="inline-flex items-center justify-center gap-2 px-8 py-3.5 min-h-[44px] border-2 border-prussian_blue text-prussian_blue font-semibold rounded-lg hover:bg-prussian_blue hover:text-white transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-prussian_blue focus:ring-offset-2"
+      >
+        View All Messages
+      </a>
+    </div>
+
   </div>
 </section>
