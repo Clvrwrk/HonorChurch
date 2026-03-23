@@ -1,21 +1,42 @@
 /**
  * GHL Webhook Receiver — POST /api/ghl-webhook
  *
- * Receives webhook events from GHL when custom object records are
- * created or updated, then syncs the changes back to Supabase.
+ * Handles two types of incoming calls:
  *
- * GHL Webhook Setup (in GHL Settings → Integrations → Webhooks):
- *   URL:    https://axonchurch.com/api/ghl-webhook
- *   Events: CustomObject.Create, CustomObject.Update
+ * 1. GHL Workflow "Custom Webhook" action (hourly or event-triggered)
+ *    Payload: { id, name, email, phone, ...contact fields, event_id?, action? }
+ *    Used for: contact-level event registration, attendee tracking, sync triggers
  *
- * Supported Objects:
- *   custom_objects.events              → Supabase events table
- *   custom_objects.ministries          → Supabase ministries table
- *   custom_objects.volunteer_positions → Supabase volunteer_positions table
+ * 2. GHL Custom Object sync (CustomObject.Create / CustomObject.Update)
+ *    Payload: { type, objectKey, record: { id, properties: {...} } }
+ *    Used for: syncing event/ministry/volunteer data back to Supabase
  *
- * Field Mapping:
- *   GHL event_supabase_id / ministry_supabase_id / volunteer_position_supabase_id
- *   → used to find the matching Supabase row and update it
+ * GHL Workflow Setup:
+ *   Action: Custom Webhook
+ *   URL: https://axonchurch.com/api/ghl-webhook
+ *   Method: POST
+ *   Content-Type: application/json
+ *   Raw Body (Custom Values):
+ *   {
+ *     "action": "{{workflow.action}}",
+ *     "id": "{{contact.id}}",
+ *     "name": "{{contact.name}}",
+ *     "email": "{{contact.email}}",
+ *     "phone": "{{contact.phone}}",
+ *     "event_id": "{{custom_objects.events.event_id}}",
+ *     "event_name": "{{custom_objects.events.event_name}}",
+ *     "event_supabase_id": "{{custom_objects.events.event_supabase_id}}",
+ *     "tags": "{{contact.tags}}"
+ *   }
+ *
+ * Supported Actions:
+ *   - "register"        : RSVP / register contact for an event
+ *   - "checkin"         : Mark contact as checked in
+ *   - "sync_event"      : Sync a GHL event record to Supabase
+ *   - "sync_ministry"   : Sync a GHL ministry record to Supabase
+ *   - "sync_volunteer"  : Sync a GHL volunteer position to Supabase
+ *   - "sync_all"        : Trigger full Supabase → GHL sync
+ *   - (none/omitted)    : Auto-detect from payload shape
  */
 
 import type { APIRoute } from 'astro';
@@ -42,6 +63,9 @@ const EVENT_FIELD_MAP: Record<string, string> = {
   'custom_objects.events.event_cost_to_attendees': 'price',
   'custom_objects.events.event_share_url':        'share_url',
   'custom_objects.events.event_featured_image_url': 'image_url',
+  'custom_objects.events.max_registrations_allowed': 'max_registrations',
+  'custom_objects.events.volunteers_needed':      'volunteers_needed',
+  'custom_objects.events.event_leader_full_name': 'leader_name',
 };
 
 const MINISTRY_FIELD_MAP: Record<string, string> = {
@@ -74,7 +98,7 @@ const VOLUNTEER_FIELD_MAP: Record<string, string> = {
   'custom_objects.volunteer_positions.gap_status':            'gap_status',
 };
 
-// ─── Helper: map GHL properties to Supabase update object ────────────────────
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function mapProperties(
   ghlProperties: Record<string, unknown>,
@@ -89,8 +113,6 @@ function mapProperties(
   return update;
 }
 
-// ─── Helper: extract director fields from GHL ministry properties ─────────────
-
 function extractDirector(props: Record<string, unknown>): Record<string, string> {
   return {
     name:  String(props['custom_objects.ministries.director_name'] || ''),
@@ -101,7 +123,294 @@ function extractDirector(props: Record<string, unknown>): Record<string, string>
   };
 }
 
-// ─── API Route ────────────────────────────────────────────────────────────────
+/** Generate a URL-safe slug from a string */
+function slugify(str: string): string {
+  return str.toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .trim();
+}
+
+/** Generate an event tag from the event name (e.g. "Easter Celebration 2026" → "event-easter-celebration-2026") */
+function generateEventTag(eventName: string): string {
+  return `event-${slugify(eventName)}`;
+}
+
+// ─── Handler: Event Registration (RSVP) ──────────────────────────────────────
+
+async function handleEventRegistration(
+  payload: Record<string, unknown>,
+  supabase: ReturnType<typeof createClient>
+): Promise<Response> {
+  const contactId    = String(payload.id || payload.contact_id || '');
+  const firstName    = String(payload.first_name || (String(payload.name || '')).split(' ')[0] || '');
+  const lastName     = String(payload.last_name || (String(payload.name || '')).split(' ').slice(1).join(' ') || '');
+  const email        = String(payload.email || '');
+  const phone        = String(payload.phone || '');
+  const eventAxcId   = String(payload.event_id || '');
+  const eventSupaId  = String(payload.event_supabase_id || '');
+  const guestCount   = parseInt(String(payload.guest_count || '1'), 10) || 1;
+
+  if (!email && !phone) {
+    return new Response(JSON.stringify({ error: 'No email or phone provided for registration' }), { status: 400 });
+  }
+
+  // Find the event in Supabase
+  let eventQuery = supabase.from('events').select('id, title, event_tag, total_registrations, slug, axc_event_id');
+  if (eventSupaId) {
+    eventQuery = eventQuery.eq('id', eventSupaId);
+  } else if (eventAxcId) {
+    eventQuery = eventQuery.eq('axc_event_id', eventAxcId);
+  } else {
+    return new Response(JSON.stringify({ error: 'No event_id or event_supabase_id provided' }), { status: 400 });
+  }
+
+  const { data: events, error: eventError } = await eventQuery.limit(1);
+  if (eventError || !events || events.length === 0) {
+    return new Response(JSON.stringify({ error: `Event not found: ${eventAxcId || eventSupaId}` }), { status: 404 });
+  }
+
+  const event = events[0] as Record<string, unknown>;
+  const eventId = String(event.id);
+  const eventTitle = String(event.title || '');
+  const eventTag = String(event.event_tag || generateEventTag(eventTitle));
+  const currentRegistrations = parseInt(String(event.total_registrations || '0'), 10);
+
+  // Upsert the registration into event_checkins (match by email + event_id)
+  const checkinData = {
+    church_id: '00000000-0000-0000-0000-000000000001', // axon-church UUID
+    event_id: eventId,
+    ghl_contact_id: contactId,
+    first_name: firstName,
+    last_name: lastName,
+    email: email,
+    phone: phone,
+    rsvp_status: 'registered',
+    guest_count: guestCount,
+    ghl_tag: eventTag,
+    checked_in: false,
+    created_at: new Date().toISOString(),
+  };
+
+  // Check if already registered
+  const { data: existing } = await supabase
+    .from('event_checkins')
+    .select('id')
+    .eq('event_id', eventId)
+    .eq('email', email)
+    .limit(1);
+
+  let checkinResult;
+  if (existing && existing.length > 0) {
+    // Update existing registration
+    checkinResult = await supabase
+      .from('event_checkins')
+      .update({ guest_count: guestCount, rsvp_status: 'registered', ghl_tag: eventTag })
+      .eq('event_id', eventId)
+      .eq('email', email);
+  } else {
+    // New registration
+    checkinResult = await supabase.from('event_checkins').insert(checkinData);
+
+    // Increment total_registrations on the event
+    await supabase
+      .from('events')
+      .update({
+        total_registrations: currentRegistrations + guestCount,
+        event_tag: eventTag,
+      })
+      .eq('id', eventId);
+  }
+
+  if (checkinResult.error) {
+    console.error('[GHL Webhook] Registration error:', checkinResult.error.message);
+    return new Response(JSON.stringify({ error: checkinResult.error.message }), { status: 500 });
+  }
+
+  console.log(`[GHL Webhook] Registered ${email} for event ${eventAxcId || eventId} (tag: ${eventTag})`);
+
+  return new Response(JSON.stringify({
+    success: true,
+    action: 'register',
+    event_id: eventAxcId || eventId,
+    event_title: eventTitle,
+    event_tag: eventTag,
+    contact_id: contactId,
+    email: email,
+    guest_count: guestCount,
+    total_registrations: currentRegistrations + (existing?.length ? 0 : guestCount),
+  }), { status: 200 });
+}
+
+// ─── Handler: Check-in ────────────────────────────────────────────────────────
+
+async function handleCheckin(
+  payload: Record<string, unknown>,
+  supabase: ReturnType<typeof createClient>
+): Promise<Response> {
+  const email      = String(payload.email || '');
+  const eventAxcId = String(payload.event_id || '');
+  const eventSupaId = String(payload.event_supabase_id || '');
+
+  if (!email) {
+    return new Response(JSON.stringify({ error: 'No email provided for check-in' }), { status: 400 });
+  }
+
+  // Find the event
+  let eventQuery = supabase.from('events').select('id, title, total_attendees');
+  if (eventSupaId) {
+    eventQuery = eventQuery.eq('id', eventSupaId);
+  } else if (eventAxcId) {
+    eventQuery = eventQuery.eq('axc_event_id', eventAxcId);
+  } else {
+    return new Response(JSON.stringify({ error: 'No event_id provided for check-in' }), { status: 400 });
+  }
+
+  const { data: events } = await eventQuery.limit(1);
+  if (!events || events.length === 0) {
+    return new Response(JSON.stringify({ error: 'Event not found' }), { status: 404 });
+  }
+
+  const event = events[0] as Record<string, unknown>;
+  const eventId = String(event.id);
+  const currentAttendees = parseInt(String(event.total_attendees || '0'), 10);
+
+  // Mark as checked in
+  const { data: checkin } = await supabase
+    .from('event_checkins')
+    .update({ checked_in: true, check_in_time: new Date().toISOString(), rsvp_status: 'attended' })
+    .eq('event_id', eventId)
+    .eq('email', email)
+    .select('guest_count')
+    .limit(1);
+
+  const guestCount = checkin && checkin.length > 0 ? parseInt(String((checkin[0] as Record<string, unknown>).guest_count || '1'), 10) : 1;
+
+  // Increment total_attendees
+  await supabase
+    .from('events')
+    .update({ total_attendees: currentAttendees + guestCount })
+    .eq('id', eventId);
+
+  console.log(`[GHL Webhook] Checked in ${email} for event ${eventAxcId || eventId}`);
+
+  return new Response(JSON.stringify({
+    success: true,
+    action: 'checkin',
+    event_id: eventAxcId || eventId,
+    email: email,
+    total_attendees: currentAttendees + guestCount,
+  }), { status: 200 });
+}
+
+// ─── Handler: Custom Object Sync ─────────────────────────────────────────────
+
+async function handleObjectSync(
+  payload: Record<string, unknown>,
+  supabase: ReturnType<typeof createClient>
+): Promise<Response> {
+  const objectKey   = String(payload.objectKey || payload.object_key || '');
+  const record      = (payload.record || payload.data || {}) as Record<string, unknown>;
+  const ghlRecordId = String(record.id || '');
+  const properties  = (record.properties || record.fields || {}) as Record<string, unknown>;
+
+  // ── EVENTS ────────────────────────────────────────────────────────────────
+  if (objectKey === 'custom_objects.events') {
+    const supabaseId = String(properties['custom_objects.events.event_supabase_id'] || '');
+    const axcId      = String(properties['custom_objects.events.event_id'] || '');
+
+    const updates = mapProperties(properties, EVENT_FIELD_MAP);
+    updates.ghl_record_id = ghlRecordId;
+
+    // Auto-generate event_tag if event name is present
+    if (updates.title) {
+      updates.event_tag = generateEventTag(String(updates.title));
+    }
+
+    let result;
+    if (supabaseId) {
+      result = await supabase.from('events').update(updates).eq('id', supabaseId);
+    } else if (axcId) {
+      result = await supabase.from('events').update(updates).eq('axc_event_id', axcId);
+    } else {
+      result = await supabase.from('events').insert({
+        ...updates,
+        ghl_record_id: ghlRecordId,
+        is_active: true,
+        church_id: '00000000-0000-0000-0000-000000000001',
+      });
+    }
+
+    if (result.error) {
+      return new Response(JSON.stringify({ error: result.error.message }), { status: 500 });
+    }
+    return new Response(JSON.stringify({ success: true, object: 'event', axc_id: axcId }), { status: 200 });
+  }
+
+  // ── MINISTRIES ────────────────────────────────────────────────────────────
+  if (objectKey === 'custom_objects.ministries') {
+    const supabaseId = String(properties['custom_objects.ministries.ministry_supabase_id'] || '');
+    const axcId      = String(properties['custom_objects.ministries.ministry_id'] || '');
+
+    const updates = mapProperties(properties, MINISTRY_FIELD_MAP);
+    updates.ghl_record_id = ghlRecordId;
+
+    const directorUpdate = extractDirector(properties);
+    if (Object.values(directorUpdate).some(v => v)) {
+      updates.director = directorUpdate;
+    }
+
+    let result;
+    if (supabaseId) {
+      result = await supabase.from('ministries').update(updates).eq('id', supabaseId);
+    } else if (axcId) {
+      result = await supabase.from('ministries').update(updates).eq('axc_ministry_id', axcId);
+    } else {
+      result = await supabase.from('ministries').insert({
+        ...updates,
+        ghl_record_id: ghlRecordId,
+        is_active: true,
+        church_id: '00000000-0000-0000-0000-000000000001',
+      });
+    }
+
+    if (result.error) {
+      return new Response(JSON.stringify({ error: result.error.message }), { status: 500 });
+    }
+    return new Response(JSON.stringify({ success: true, object: 'ministry', axc_id: axcId }), { status: 200 });
+  }
+
+  // ── VOLUNTEER POSITIONS ───────────────────────────────────────────────────
+  if (objectKey === 'custom_objects.volunteer_positions') {
+    const supabaseId = String(properties['custom_objects.volunteer_positions.volunteer_position_supabase_id'] || '');
+    const axcId      = String(properties['custom_objects.volunteer_positions.volunteer_position_id'] || '');
+
+    const updates = mapProperties(properties, VOLUNTEER_FIELD_MAP);
+    updates.ghl_record_id = ghlRecordId;
+
+    let result;
+    if (supabaseId) {
+      result = await supabase.from('volunteer_positions').update(updates).eq('id', supabaseId);
+    } else if (axcId) {
+      result = await supabase.from('volunteer_positions').update(updates).eq('axc_volunteer_id', axcId);
+    } else {
+      result = await supabase.from('volunteer_positions').insert({
+        ...updates,
+        ghl_record_id: ghlRecordId,
+      });
+    }
+
+    if (result.error) {
+      return new Response(JSON.stringify({ error: result.error.message }), { status: 500 });
+    }
+    return new Response(JSON.stringify({ success: true, object: 'volunteer_position', axc_id: axcId }), { status: 200 });
+  }
+
+  return new Response(JSON.stringify({ skipped: true, reason: `Unknown object: ${objectKey}` }), { status: 200 });
+}
+
+// ─── Main API Route ───────────────────────────────────────────────────────────
 
 export const POST: APIRoute = async ({ request }) => {
   let payload: Record<string, unknown>;
@@ -109,11 +418,10 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     payload = await request.json();
   } catch {
-    return new Response(JSON.stringify({ error: 'Invalid JSON' }), { status: 400 });
+    return new Response(JSON.stringify({ error: 'Invalid JSON body' }), { status: 400 });
   }
 
-  // Log the incoming webhook for debugging
-  console.log('[GHL Webhook] Received:', JSON.stringify(payload).slice(0, 500));
+  console.log('[GHL Webhook] Received:', JSON.stringify(payload).slice(0, 600));
 
   const supabase = createClient(
     import.meta.env.PUBLIC_SUPABASE_URL,
@@ -121,121 +429,49 @@ export const POST: APIRoute = async ({ request }) => {
   );
 
   try {
-    // GHL webhook payload structure:
-    // { type: "CustomObject.Create" | "CustomObject.Update", objectKey: "custom_objects.events", record: { id, properties: {...} } }
-    const eventType   = String(payload.type || '');
-    const objectKey   = String(payload.objectKey || payload.object_key || '');
-    const record      = (payload.record || payload.data || {}) as Record<string, unknown>;
-    const ghlRecordId = String(record.id || '');
-    const properties  = (record.properties || record.fields || {}) as Record<string, unknown>;
+    // ── Determine the action ──────────────────────────────────────────────────
+    const action    = String(payload.action || '').toLowerCase();
+    const eventType = String(payload.type || '');
 
-    if (!eventType.startsWith('CustomObject')) {
-      return new Response(JSON.stringify({ skipped: true, reason: 'Not a CustomObject event' }), { status: 200 });
+    // 1. Explicit action from GHL workflow
+    if (action === 'register') {
+      return await handleEventRegistration(payload, supabase);
     }
 
-    // ── EVENTS ──────────────────────────────────────────────────────────────
-    if (objectKey === 'custom_objects.events') {
-      const supabaseId = String(properties['custom_objects.events.event_supabase_id'] || '');
-      const axcId      = String(properties['custom_objects.events.event_id'] || '');
-
-      const updates = mapProperties(properties, EVENT_FIELD_MAP);
-      updates.ghl_record_id = ghlRecordId;
-
-      let result;
-      if (supabaseId) {
-        result = await supabase.from('events').update(updates).eq('id', supabaseId);
-      } else if (axcId) {
-        result = await supabase.from('events').update(updates).eq('axc_event_id', axcId);
-      } else {
-        // New record from GHL — insert into Supabase
-        const newRecord = {
-          ...updates,
-          ghl_record_id: ghlRecordId,
-          is_active: true,
-          church_id: 'axon-church',
-        };
-        result = await supabase.from('events').insert(newRecord);
-      }
-
-      if (result.error) {
-        console.error('[GHL Webhook] Event sync error:', result.error.message);
-        return new Response(JSON.stringify({ error: result.error.message }), { status: 500 });
-      }
-
-      console.log(`[GHL Webhook] Event synced: ${axcId || supabaseId} (${eventType})`);
-      return new Response(JSON.stringify({ success: true, object: 'event', action: eventType }), { status: 200 });
+    if (action === 'checkin') {
+      return await handleCheckin(payload, supabase);
     }
 
-    // ── MINISTRIES ──────────────────────────────────────────────────────────
-    if (objectKey === 'custom_objects.ministries') {
-      const supabaseId = String(properties['custom_objects.ministries.ministry_supabase_id'] || '');
-      const axcId      = String(properties['custom_objects.ministries.ministry_id'] || '');
-
-      const updates = mapProperties(properties, MINISTRY_FIELD_MAP);
-      updates.ghl_record_id = ghlRecordId;
-
-      // Merge director fields into JSONB
-      const directorUpdate = extractDirector(properties);
-      if (Object.values(directorUpdate).some(v => v)) {
-        updates.director = directorUpdate;
-      }
-
-      let result;
-      if (supabaseId) {
-        result = await supabase.from('ministries').update(updates).eq('id', supabaseId);
-      } else if (axcId) {
-        result = await supabase.from('ministries').update(updates).eq('axc_ministry_id', axcId);
-      } else {
-        const newRecord = {
-          ...updates,
-          ghl_record_id: ghlRecordId,
-          is_active: true,
-          church_id: 'axon-church',
-        };
-        result = await supabase.from('ministries').insert(newRecord);
-      }
-
-      if (result.error) {
-        console.error('[GHL Webhook] Ministry sync error:', result.error.message);
-        return new Response(JSON.stringify({ error: result.error.message }), { status: 500 });
-      }
-
-      console.log(`[GHL Webhook] Ministry synced: ${axcId || supabaseId} (${eventType})`);
-      return new Response(JSON.stringify({ success: true, object: 'ministry', action: eventType }), { status: 200 });
+    if (action === 'sync_all') {
+      // Trigger the ghl-sync endpoint internally
+      const syncUrl = new URL('/api/ghl-sync?type=all', import.meta.env.PUBLIC_SITE_URL || 'https://axonchurch.com');
+      const syncResp = await fetch(syncUrl.toString(), {
+        method: 'POST',
+        headers: { 'X-Sync-Secret': import.meta.env.SYNC_SECRET || 'axon-sync-2026' },
+      });
+      const syncData = await syncResp.json() as Record<string, unknown>;
+      return new Response(JSON.stringify({ success: true, action: 'sync_all', result: syncData }), { status: 200 });
     }
 
-    // ── VOLUNTEER POSITIONS ──────────────────────────────────────────────────
-    if (objectKey === 'custom_objects.volunteer_positions') {
-      const supabaseId = String(properties['custom_objects.volunteer_positions.volunteer_position_supabase_id'] || '');
-      const axcId      = String(properties['custom_objects.volunteer_positions.volunteer_position_id'] || '');
-
-      const updates = mapProperties(properties, VOLUNTEER_FIELD_MAP);
-      updates.ghl_record_id = ghlRecordId;
-
-      let result;
-      if (supabaseId) {
-        result = await supabase.from('volunteer_positions').update(updates).eq('id', supabaseId);
-      } else if (axcId) {
-        result = await supabase.from('volunteer_positions').update(updates).eq('axc_volunteer_id', axcId);
-      } else {
-        const newRecord = {
-          ...updates,
-          ghl_record_id: ghlRecordId,
-        };
-        result = await supabase.from('volunteer_positions').insert(newRecord);
-      }
-
-      if (result.error) {
-        console.error('[GHL Webhook] Volunteer sync error:', result.error.message);
-        return new Response(JSON.stringify({ error: result.error.message }), { status: 500 });
-      }
-
-      console.log(`[GHL Webhook] Volunteer position synced: ${axcId || supabaseId} (${eventType})`);
-      return new Response(JSON.stringify({ success: true, object: 'volunteer_position', action: eventType }), { status: 200 });
+    // 2. GHL Custom Object webhook (CustomObject.Create / CustomObject.Update)
+    if (eventType.startsWith('CustomObject') || payload.objectKey || payload.object_key) {
+      return await handleObjectSync(payload, supabase);
     }
 
-    // Unknown object — acknowledge but skip
-    return new Response(JSON.stringify({ skipped: true, reason: `Unknown object: ${objectKey}` }), { status: 200 });
+    // 3. Contact-level payload from GHL workflow (no explicit action)
+    //    If it has an event_id, treat as registration
+    if (payload.event_id || payload.event_supabase_id) {
+      return await handleEventRegistration(payload, supabase);
+    }
+
+    // 4. Unknown payload — log and acknowledge
+    console.log('[GHL Webhook] Unrecognized payload shape, acknowledging');
+    return new Response(JSON.stringify({
+      received: true,
+      message: 'Payload received but no matching action found. Add "action" field to your GHL workflow webhook body.',
+      supported_actions: ['register', 'checkin', 'sync_all'],
+      payload_keys: Object.keys(payload),
+    }), { status: 200 });
 
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
@@ -244,16 +480,31 @@ export const POST: APIRoute = async ({ request }) => {
   }
 };
 
-// GET endpoint for webhook verification (some platforms send a GET to verify the URL)
+// GET — health check and documentation
 export const GET: APIRoute = async () => {
   return new Response(JSON.stringify({
     status: 'GHL Webhook receiver ready',
+    version: '2.0',
     endpoint: 'POST /api/ghl-webhook',
-    supported_events: ['CustomObject.Create', 'CustomObject.Update'],
+    supported_actions: {
+      register: 'RSVP a contact for an event (requires: email/phone, event_id)',
+      checkin: 'Mark a contact as checked in (requires: email, event_id)',
+      sync_all: 'Trigger full Supabase → GHL sync',
+    },
     supported_objects: [
       'custom_objects.events',
       'custom_objects.ministries',
       'custom_objects.volunteer_positions',
     ],
+    ghl_workflow_body_template: {
+      action: 'register',
+      id: '{{contact.id}}',
+      name: '{{contact.name}}',
+      email: '{{contact.email}}',
+      phone: '{{contact.phone}}',
+      event_id: '{{custom_objects.events.event_id}}',
+      event_supabase_id: '{{custom_objects.events.event_supabase_id}}',
+      guest_count: '1',
+    },
   }), { status: 200 });
 };
