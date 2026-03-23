@@ -53,7 +53,8 @@ const volunteerRoles: any[]      = ministry.volunteer_roles  || [];
 const resources: any[]           = ministry.resources        || [];
 const director                   = ministry.director         || null;
 const impactStory                = ministry.impact_story     || null;
-const primaryCta                 = ministry.primary_cta      || { text: 'Get Connected', action: '/plan-your-visit' };
+const rawCta                     = ministry.primary_cta      || {};
+const primaryCta                 = { text: rawCta.text || 'Get Connected', action: rawCta.action || rawCta.url || '/plan-your-visit' };
 
 const pageTitle = `${ministry.name} — Axon Church`;
 const pageDesc  = ministry.tagline || ministry.description || '';
@@ -446,7 +447,7 @@ const pageDesc  = ministry.tagline || ministry.description || '';
               </div>
               {director.bio && <p class="text-sm text-[#4a4949] leading-relaxed mb-4">{director.bio}</p>}
               <a
-                href="/contact"
+                href={director.email ? `mailto:${director.email}` : 'mailto:admin@axonchurch.com'}
                 class="flex items-center justify-center gap-2 w-full min-h-[44px] border border-gray-300 rounded-full text-sm font-semibold text-[#0f172a] hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
@@ -472,7 +473,7 @@ const pageDesc  = ministry.tagline || ministry.description || '';
                 Plan Your First Visit
               </a>
               <a
-                href="https://app.axon.church"
+                href="https://portal.axon.church/communities/groups/axon-church/home"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="flex items-center justify-center w-full min-h-[44px] rounded-full border border-gray-300 text-[#0f172a] font-semibold text-sm hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]"
