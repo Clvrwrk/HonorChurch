@@ -12,7 +12,10 @@ import Footer from '../components/sections/Footer.astro';
   schemaType="AboutPage"
   schemaName="About Axon Church"
   ogImage="/images/og-default.png"
->
+
+  schema="AboutPage"
+  keywords="about axon church, axon church leadership, axon church mission, buckeye arizona church, church beliefs"
+  ogImage="/og-image.png">
   <Navigation />
   <Breadcrumb
     items={[
@@ -42,7 +45,7 @@ import Footer from '../components/sections/Footer.astro';
         <div class="grid md:grid-cols-3 gap-8 mb-20">
           <!-- Mission -->
           <div class="bg-surface-subtle rounded-2xl p-8 border border-prussian_blue/8 hover:shadow-lg transition-shadow">
-            <div class="w-14 h-14 bg-axon-accent-blue/10 rounded-full flex items-center justify-center mb-6">
+            <div class="w-14 h-14 bg-prussian_blue/10 rounded-full flex items-center justify-center mb-6">
               <svg class="w-7 h-7 text-light_caramel" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
               </svg>
@@ -55,7 +58,7 @@ import Footer from '../components/sections/Footer.astro';
 
           <!-- Values -->
           <div class="bg-surface-subtle rounded-2xl p-8 border border-prussian_blue/8 hover:shadow-lg transition-shadow">
-            <div class="w-14 h-14 bg-axon-accent-green/10 rounded-full flex items-center justify-center mb-6">
+            <div class="w-14 h-14 bg-light_green/10 rounded-full flex items-center justify-center mb-6">
               <svg class="w-7 h-7 text-light_green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
               </svg>
@@ -93,7 +96,7 @@ import Footer from '../components/sections/Footer.astro';
               { title: 'Excellence', text: "Quality infrastructure reflects God's favor and prepares us for growth." },
             ].map(belief => (
               <div class="flex items-start gap-4">
-                <div class="w-2.5 h-2.5 bg-axon-accent-green rounded-full mt-2 flex-shrink-0"></div>
+                <div class="w-2.5 h-2.5 bg-light_green rounded-full mt-2 flex-shrink-0"></div>
                 <div>
                   <h4 class="font-bold text-prussian_blue mb-1">{belief.title}</h4>
                   <p class="text-prussian_blue/70 text-sm leading-relaxed">{belief.text}</p>
@@ -111,7 +114,7 @@ import Footer from '../components/sections/Footer.astro';
             <!-- Pastor Elias Thorne -->
             <div class="bg-white rounded-2xl p-8 shadow-lg border border-prussian_blue/8">
               <div class="flex flex-col items-center text-center mb-6">
-                <div class="w-28 h-28 bg-gradient-to-br from-axon-accent-blue to-blue-700 rounded-full flex items-center justify-center text-white text-3xl font-bold mb-4 shadow-lg">
+                <div class="w-28 h-28 bg-gradient-to-br from-prussian_blue to-blue-700 rounded-full flex items-center justify-center text-white text-3xl font-bold mb-4 shadow-lg">
                   ET
                 </div>
                 <h3 class="text-2xl font-bold text-prussian_blue mb-1">Elias Thorne</h3>
@@ -124,7 +127,7 @@ import Footer from '../components/sections/Footer.astro';
                     After his tech exit, Elias realized that most churches were operating with a "Scarcity Mindset" because their tech was 20 years old. He founded Axon to show that God's favor requires high-level infrastructure.
                   </p>
                 </div>
-                <blockquote class="bg-axon-accent-blue/8 p-4 rounded-xl border-l-4 border-axon-accent-blue">
+                <blockquote class="bg-prussian_blue/8 p-4 rounded-xl border-l-4 border-prussian_blue">
                   <p class="text-prussian_blue text-sm italic">
                     "You can't pray for a 1,000-person harvest if your check-in system breaks at 100."
                   </p>
@@ -135,7 +138,7 @@ import Footer from '../components/sections/Footer.astro';
             <!-- Sarah Voss Thorne -->
             <div class="bg-white rounded-2xl p-8 shadow-lg border border-prussian_blue/8">
               <div class="flex flex-col items-center text-center mb-6">
-                <div class="w-28 h-28 bg-gradient-to-br from-axon-accent-green to-green-600 rounded-full flex items-center justify-center text-white text-3xl font-bold mb-4 shadow-lg">
+                <div class="w-28 h-28 bg-gradient-to-br from-light_green to-green-600 rounded-full flex items-center justify-center text-white text-3xl font-bold mb-4 shadow-lg">
                   SV
                 </div>
                 <h3 class="text-2xl font-bold text-prussian_blue mb-1">Sarah Voss Thorne</h3>
@@ -148,7 +151,7 @@ import Footer from '../components/sections/Footer.astro';
                     Sarah focuses on the "First Impression of Favor." She believes that the way a visitor is greeted digitally reflects the excellence of the King.
                   </p>
                 </div>
-                <div class="bg-axon-accent-green/8 p-4 rounded-xl border-l-4 border-axon-accent-green">
+                <div class="bg-light_green/8 p-4 rounded-xl border-l-4 border-light_green">
                   <p class="text-prussian_blue text-sm">
                     <strong>Key Metric:</strong> She tracks "Retention ROI"—the speed at which a visitor moves from an "Initial Impulse" to a "Kingdom Investor."
                   </p>
@@ -166,7 +169,7 @@ import Footer from '../components/sections/Footer.astro';
       <div class="max-w-3xl mx-auto px-6">
         <h2 class="text-3xl lg:text-4xl font-bold text-white mb-4">Ready to Be Part of the Story?</h2>
         <p class="text-white/80 text-lg mb-8">We'd love to meet you. Plan your first visit and experience Axon Church for yourself.</p>
-        <a href="/plan-your-visit" class="inline-flex items-center gap-2 bg-axon-accent-green text-prussian_blue font-bold px-8 py-4 rounded-full hover:bg-axon-accent-green/90 transition-colors text-lg">
+        <a href="/plan-your-visit" class="inline-flex items-center gap-2 bg-light_green text-prussian_blue font-bold px-8 py-4 rounded-full hover:bg-light_green/90 transition-colors text-lg focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2">
           Plan Your Visit
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>

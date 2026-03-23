@@ -80,7 +80,9 @@ const pageDesc  = event.subtitle || event.description || '';
   schemaType="Event"
   schemaName={pageTitle}
   ogImage={event.image_url || '/images/og-default.png'}
->
+
+  schema="Event"
+  ogImage="/og-image.png">
   <Navigation church={church} />
   <Breadcrumb
     items={[

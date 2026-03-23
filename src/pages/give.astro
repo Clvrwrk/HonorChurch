@@ -58,8 +58,8 @@ const fallbackImpactStats = [
 ];
 
 const budgetAllocation = [
-  { category: 'Ministry Programs', percentage: 45, color: 'bg-axon-accent-green' },
-  { category: 'Staff & Leadership', percentage: 30, color: 'bg-axon-accent-blue' },
+  { category: 'Ministry Programs', percentage: 45, color: 'bg-light_green' },
+  { category: 'Staff & Leadership', percentage: 30, color: 'bg-prussian_blue' },
   { category: 'Facilities & Operations', percentage: 15, color: 'bg-purple-500' },
   { category: 'Missions & Outreach', percentage: 10, color: 'bg-amber-500' },
 ];
@@ -88,7 +88,10 @@ const impactStats = liveImpactStats.length > 0
   schemaType="WebPage"
   schemaName="Give — Axon Church"
   ogImage="/images/og-default.png"
->
+
+  schema="WebPage"
+  keywords="give to axon church, church giving, online tithing, buckeye church donation, planning center giving"
+  ogImage="/og-image.png">
   <Navigation />
   <Breadcrumb
     items={[
@@ -110,7 +113,7 @@ const impactStats = liveImpactStats.length > 0
           Your generosity fuels the mission. Every gift helps us reach more people, serve our community, and build God's kingdom in Buckeye and beyond.
         </p>
         <a href="https://app.axon.church/give" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 mt-8 bg-axon-accent-green text-prussian_blue font-bold px-10 py-4 rounded-full hover:bg-axon-accent-green/90 transition-colors text-lg shadow-lg">
+          class="inline-flex items-center gap-2 mt-8 bg-light_green text-prussian_blue font-bold px-10 py-4 rounded-full hover:bg-light_green/90 transition-colors text-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2">
           Give Now
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
@@ -129,7 +132,7 @@ const impactStats = liveImpactStats.length > 0
         <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           {givingOptions.map(opt => (
             <div class={`rounded-2xl p-7 border transition-shadow hover:shadow-xl ${opt.primary ? 'bg-prussian_blue text-white border-prussian_blue' : 'bg-white border-prussian_blue/8'}`}>
-              <div class={`w-12 h-12 rounded-full flex items-center justify-center mb-5 ${opt.primary ? 'bg-white/10' : 'bg-axon-accent-green/10'}`}>
+              <div class={`w-12 h-12 rounded-full flex items-center justify-center mb-5 ${opt.primary ? 'bg-white/10' : 'bg-light_green/10'}`}>
                 <svg class={`w-6 h-6 ${opt.primary ? 'text-light_green' : 'text-light_green'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   {opt.icon === 'credit-card' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>}
                   {opt.icon === 'phone' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>}
@@ -192,7 +195,7 @@ const impactStats = liveImpactStats.length > 0
         <!-- Security & Trust -->
         <div class="grid md:grid-cols-2 gap-6">
           <div class="bg-surface-subtle rounded-2xl p-7 border border-prussian_blue/8">
-            <div class="w-12 h-12 bg-axon-accent-blue/10 rounded-full flex items-center justify-center mb-4">
+            <div class="w-12 h-12 bg-prussian_blue/10 rounded-full flex items-center justify-center mb-4">
               <svg class="w-6 h-6 text-light_caramel" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
               </svg>
@@ -207,7 +210,7 @@ const impactStats = liveImpactStats.length > 0
           </div>
 
           <div class="bg-surface-subtle rounded-2xl p-7 border border-prussian_blue/8">
-            <div class="w-12 h-12 bg-axon-accent-green/10 rounded-full flex items-center justify-center mb-4">
+            <div class="w-12 h-12 bg-light_green/10 rounded-full flex items-center justify-center mb-4">
               <svg class="w-6 h-6 text-light_green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
               </svg>

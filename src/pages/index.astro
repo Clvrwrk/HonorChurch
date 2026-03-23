@@ -70,7 +70,10 @@ const fullAddress = `${church.address_street}, ${church.address_city}, ${church.
 <Layout
   title={`${church.name} — ${church.tagline || 'Welcome'}`}
   description={church.description || `Welcome to ${church.name}`}
->
+
+  schema="WebSite"
+  keywords="axon church, buckeye arizona church, sunday service, christian church buckeye az, axon church buckeye"
+  ogImage="/og-image.png">
   <AnnouncementBar text={announcementText} />
   <Navigation
     churchName={church.name}

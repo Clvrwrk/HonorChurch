@@ -63,7 +63,9 @@ const pageDesc  = `See the full impact report for ${event.title}.`;
   schemaType="WebPage"
   schemaName={pageTitle}
   ogImage={event.image_url || '/images/og-default.png'}
->
+
+  schema="WebPage"
+  ogImage="/og-image.png">
   <Navigation church={church} />
   <Breadcrumb
     items={[

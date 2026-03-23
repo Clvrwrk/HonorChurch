@@ -116,7 +116,10 @@ const testimonials = [
   schemaType="CollectionPage"
   schemaName="Watch Sermons — Axon Church"
   ogImage="/images/og-default.png"
->
+
+  schema="WebPage"
+  keywords="axon church sermons, watch online, church messages, sunday sermons buckeye az, livestream church"
+  ogImage="/og-image.png">
   <Navigation />
   <Breadcrumb
     items={[
@@ -149,7 +152,7 @@ const testimonials = [
               role="tab"
               data-tab={tab}
               aria-selected={i === 0}
-              class={`watch-tab px-5 py-4 text-sm font-semibold border-b-2 transition-colors ${i === 0 ? 'border-axon-accent-green text-prussian_blue' : 'border-transparent text-prussian_blue/50 hover:text-prussian_blue'}`}
+              class={`watch-tab px-5 py-4 text-sm font-semibold border-b-2 transition-colors ${i === 0 ? 'border-light_green text-prussian_blue' : 'border-transparent text-prussian_blue/50 hover:text-prussian_blue'}`}
             >
               {tab === 'livestream' ? 'Live Stream' : tab === 'sermons' ? 'Sermons' : 'Stories'}
             </button>
@@ -171,7 +174,7 @@ const testimonials = [
             <p class="text-white/70 text-lg mb-8">9:00 AM & 11:00 AM MST</p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center">
               <a href="https://app.axon.church" target="_blank" rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 bg-axon-accent-green text-prussian_blue font-bold px-8 py-3 rounded-full hover:bg-axon-accent-green/90 transition-colors min-h-[44px]">
+                class="inline-flex items-center gap-2 bg-light_green text-prussian_blue font-bold px-8 py-3 rounded-full hover:bg-light_green/90 transition-colors min-h-[44px] focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2">
                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                 Watch on App
               </a>
@@ -210,7 +213,7 @@ const testimonials = [
             <p class="text-prussian_blue/60 mt-1">Kingdom Systems Series · 2025–2026</p>
           </div>
           <a href="https://app.axon.church" target="_blank" rel="noopener noreferrer"
-            class="hidden sm:inline-flex items-center gap-2 bg-prussian_blue text-white font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-prussian_blue/90 transition-colors min-h-[44px]">
+            class="hidden sm:inline-flex items-center gap-2 bg-prussian_blue text-white font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-prussian_blue/90 transition-colors min-h-[44px] focus:outline-none focus:ring-2 focus:ring-prussian_blue focus:ring-offset-2">
             View All on App
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
           </a>
@@ -226,7 +229,7 @@ const testimonials = [
                   </div>
                 </div>
                 <div class="absolute top-3 left-3">
-                  <span class="bg-axon-accent-blue text-white text-xs font-bold px-3 py-1 rounded-full">{sermon.series}</span>
+                  <span class="bg-prussian_blue text-white text-xs font-bold px-3 py-1 rounded-full">{sermon.series}</span>
                 </div>
                 <div class="absolute bottom-3 right-3">
                   <span class="bg-black/60 text-white text-xs px-2 py-1 rounded">{sermon.duration}</span>
@@ -242,7 +245,7 @@ const testimonials = [
         </div>
         <div class="text-center mt-10">
           <a href="https://app.axon.church" target="_blank" rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 bg-prussian_blue text-white font-bold px-8 py-4 rounded-full hover:bg-prussian_blue/90 transition-colors">
+            class="inline-flex items-center gap-2 bg-prussian_blue text-white font-bold px-8 py-4 rounded-full hover:bg-prussian_blue/90 transition-colors focus:outline-none focus:ring-2 focus:ring-prussian_blue focus:ring-offset-2">
             View All Sermons on App
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
           </a>
@@ -265,7 +268,7 @@ const testimonials = [
               </svg>
               <p class="text-prussian_blue/80 text-sm leading-relaxed mb-6 italic">"{t.text}"</p>
               <div class="flex items-center gap-3">
-                <div class={`w-11 h-11 rounded-full flex items-center justify-center text-white text-sm font-bold ${t.color === 'blue' ? 'bg-axon-accent-blue' : t.color === 'green' ? 'bg-axon-accent-green' : 'bg-purple-600'}`}>
+                <div class={`w-11 h-11 rounded-full flex items-center justify-center text-white text-sm font-bold ${t.color === 'blue' ? 'bg-prussian_blue' : t.color === 'green' ? 'bg-light_green' : 'bg-purple-600'}`}>
                   {t.initials}
                 </div>
                 <div>
@@ -303,11 +306,11 @@ const testimonials = [
       const target = tab.dataset.tab!;
 
       tabs.forEach(t => {
-        t.classList.remove('border-axon-accent-green', 'text-prussian_blue');
+        t.classList.remove('border-light_green', 'text-prussian_blue');
         t.classList.add('border-transparent', 'text-prussian_blue/50');
         t.setAttribute('aria-selected', 'false');
       });
-      tab.classList.add('border-axon-accent-green', 'text-prussian_blue');
+      tab.classList.add('border-light_green', 'text-prussian_blue');
       tab.classList.remove('border-transparent', 'text-prussian_blue/50');
       tab.setAttribute('aria-selected', 'true');
 

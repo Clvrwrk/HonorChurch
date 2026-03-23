@@ -3,14 +3,21 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
 import node from '@astrojs/node';
+import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
+  site: 'https://axonchurch.com',
   // SSR mode enables dynamic Supabase data fetching at request time
   output: 'server',
   adapter: node({
     mode: 'standalone'
   }),
-  integrations: [react()],
+  integrations: [
+    react(),
+    sitemap({
+      filter: (page) => !page.includes('/api/') && !page.includes('/admin'),
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
     server: {
