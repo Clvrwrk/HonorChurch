@@ -1,0 +1,609 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navigation from '../../components/sections/Navigation.astro';
+import Footer from '../../components/sections/Footer.astro';
+import { supabase } from '../../lib/supabase';
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+
+// Fetch the event from Supabase
+const { data: event, error } = await supabase
+  .from('events')
+  .select('*')
+  .eq('slug', slug)
+  .single();
+
+if (error || !event) {
+  return Astro.redirect('/events');
+}
+
+// If event is post-event (completed), redirect to the impact page
+if (event.phase === 'post-event') {
+  return Astro.redirect(`/events/${slug}/impact`);
+}
+
+// Fetch the church for nav/footer data
+const { data: church } = await supabase
+  .from('churches')
+  .select('*')
+  .eq('slug', 'axon-church')
+  .single();
+
+// Phase flags
+const isPreEvent   = event.phase === 'pre-event'    || !event.phase;
+const isDuringEvent = event.phase === 'during-event';
+
+// Days until event
+const daysUntil = (() => {
+  if (!event.start_date) return null;
+  const diff = new Date(event.start_date).getTime() - Date.now();
+  return Math.ceil(diff / (1000 * 60 * 60 * 24));
+})();
+
+// Fundraising progress
+const progress = (event.has_fundraising && event.fundraising_goal && event.current_funds)
+  ? Math.min(Math.round((event.current_funds / event.fundraising_goal) * 100), 100)
+  : 0;
+
+// Colour map
+const colorMap: Record<string, string> = {
+  green:   '#86efac',
+  caramel: '#fdba74',
+  pink:    '#ff5d73',
+  blue:    '#86efac',
+};
+const accentColor = colorMap[event.color || 'green'] || '#86efac';
+const accentOnDark = event.color === 'pink' ? 'text-white' : 'text-[#0f172a]';
+
+// Parse JSONB fields
+const budgetBreakdown: any[] = event.budget_breakdown || [];
+const impactTiers: any[]     = event.impact_tiers     || [];
+const donors: any[]          = event.donors            || [];
+const liveUpdates: any[]     = event.live_updates      || [];
+const registration           = event.registration      || null;
+const leader                 = event.leader            || null;
+
+const formatDate = (d: string) => d ? new Date(d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : '';
+const formatCurrency = (n: number) => n != null ? `$${n.toLocaleString()}` : '';
+
+const pageTitle = `${event.title} — Axon Church`;
+const pageDesc  = event.subtitle || event.description || '';
+---
+
+<Layout title={pageTitle} description={pageDesc}>
+  <Navigation church={church} />
+
+  <!-- Back bar -->
+  <div class="bg-white border-b border-gray-200 sticky top-[64px] z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <a href="/events" class="inline-flex items-center gap-2 text-sm font-medium text-[#4a4949] hover:text-[#0f172a] transition-colors min-h-[44px]">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Back to Events
+      </a>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <section class="relative h-[480px] lg:h-[580px] bg-[#0f172a] overflow-hidden">
+    {event.hero_image && (
+      <img
+        src={event.hero_image}
+        alt={event.title}
+        class="absolute inset-0 w-full h-full object-cover opacity-25"
+        loading="eager"
+      />
+    )}
+    <div class="absolute inset-0 opacity-10" style="background-image:radial-gradient(circle,#86efac 1px,transparent 1px);background-size:24px 24px;"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-[#0f172a] via-[#0f172a]/60 to-transparent"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex flex-col justify-center text-white">
+      <div class="flex items-center gap-3 mb-5 flex-wrap">
+        {isPreEvent && daysUntil !== null && daysUntil > 0 && (
+          <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-bold" style={`background-color:${accentColor};color:${event.color === 'pink' ? '#fff' : '#0f172a'}`}>
+            {daysUntil} Days Until Event
+          </span>
+        )}
+        {isPreEvent && daysUntil !== null && daysUntil <= 0 && (
+          <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-bold bg-[#fdba74] text-[#0f172a]">
+            Starting Soon
+          </span>
+        )}
+        {isDuringEvent && (
+          <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold bg-[#ff5d73] text-white animate-pulse">
+            <span class="w-2 h-2 rounded-full bg-white"></span>
+            Happening Now!
+          </span>
+        )}
+        {event.category && (
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-white/80 uppercase tracking-wider">
+            {event.category}
+          </span>
+        )}
+      </div>
+
+      <h1 class="text-4xl lg:text-6xl font-extrabold mb-4 leading-tight">{event.title}</h1>
+      {event.subtitle && (
+        <p class="text-xl lg:text-2xl text-white/80 mb-8 max-w-3xl leading-relaxed">{event.subtitle}</p>
+      )}
+
+      <div class="flex flex-wrap gap-4">
+        {isPreEvent && event.has_fundraising && (
+          <button
+            id="donate-btn"
+            class="inline-flex items-center justify-center min-h-[48px] px-8 rounded-full font-bold text-base transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0f172a]"
+            style={`background-color:${accentColor};color:${event.color === 'pink' ? '#fff' : '#0f172a'};`}
+          >
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Donate Now
+          </button>
+        )}
+        {isPreEvent && registration?.isRequired && (
+          <button
+            id="register-btn"
+            class="inline-flex items-center justify-center min-h-[48px] px-8 rounded-full border border-white/30 text-white font-semibold text-base hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#0f172a]"
+          >
+            Register Today
+          </button>
+        )}
+        {isDuringEvent && (
+          <button
+            onclick="document.getElementById('live-feed')?.scrollIntoView({behavior:'smooth'})"
+            class="inline-flex items-center justify-center min-h-[48px] px-8 rounded-full font-bold text-base transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0f172a]"
+            style={`background-color:${accentColor};color:${event.color === 'pink' ? '#fff' : '#0f172a'};`}
+          >
+            View Live Updates
+          </button>
+        )}
+        <button
+          id="share-btn"
+          class="inline-flex items-center justify-center gap-2 min-h-[48px] px-8 rounded-full border border-white/30 text-white font-semibold text-base hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#0f172a]"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+          Share
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Event info bar -->
+  <section class="bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-[#86efac]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <div>
+            <div class="font-semibold text-[#0f172a] text-sm uppercase tracking-wide">When</div>
+            <div class="text-[#4a4949]">
+              {formatDate(event.start_date)}
+              {event.end_date && ` – ${formatDate(event.end_date)}`}
+            </div>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-[#86efac]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <div>
+            <div class="font-semibold text-[#0f172a] text-sm uppercase tracking-wide">Where</div>
+            <div class="text-[#4a4949]">{event.venue || event.location}</div>
+          </div>
+        </div>
+        {leader && (
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-[#86efac]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            <div>
+              <div class="font-semibold text-[#0f172a] text-sm uppercase tracking-wide">Leader</div>
+              <div class="text-[#4a4949]">{leader.name}</div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Main content -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+    <div class="grid lg:grid-cols-3 gap-10">
+
+      <!-- Main column -->
+      <div class="lg:col-span-2 space-y-14">
+
+        <!-- PRE-EVENT: Fundraising module -->
+        {isPreEvent && event.has_fundraising && event.fundraising_goal && (
+          <section id="donate">
+            <div class="border rounded-2xl overflow-hidden shadow-lg" style={`border-color:${accentColor}40`}>
+              <div class="px-6 py-5 border-b" style={`background:linear-gradient(135deg,${accentColor}15,${accentColor}08);border-color:${accentColor}20`}>
+                <h2 class="text-2xl font-bold text-[#0f172a]">Support This Event</h2>
+              </div>
+              <div class="p-6">
+                <!-- Progress -->
+                <div class="mb-6">
+                  <div class="flex justify-between items-baseline mb-2">
+                    <div>
+                      <span class="text-4xl font-bold text-[#0f172a]">{formatCurrency(event.current_funds || 0)}</span>
+                      <span class="text-[#4a4949] ml-2">raised of {formatCurrency(event.fundraising_goal)} goal</span>
+                    </div>
+                    <span class="text-2xl font-bold" style={`color:${accentColor}`}>{progress}%</span>
+                  </div>
+                  <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                    <div class="h-3 rounded-full transition-all duration-500" style={`width:${progress}%;background-color:${accentColor}`}></div>
+                  </div>
+                  <p class="text-sm text-[#4a4949] mt-2">
+                    {formatCurrency((event.fundraising_goal || 0) - (event.current_funds || 0))} remaining
+                  </p>
+                </div>
+
+                <!-- Impact tiers -->
+                {impactTiers.length > 0 && (
+                  <div class="space-y-3 mb-6">
+                    <h4 class="font-semibold text-[#0f172a]">Choose Your Impact</h4>
+                    {impactTiers.map((tier: any) => (
+                      <button
+                        class="w-full text-left border border-gray-200 rounded-xl p-4 hover:border-[#86efac] transition-colors group focus:outline-none focus:ring-2 focus:ring-[#86efac]"
+                        data-amount={tier.amount}
+                        onclick="document.getElementById('donate-modal')?.classList.remove('hidden')"
+                      >
+                        <div class="flex items-center justify-between">
+                          <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                              <span class="text-xl font-bold" style={`color:${accentColor}`}>{formatCurrency(tier.amount)}</span>
+                              <span class="font-semibold text-[#0f172a]">{tier.title}</span>
+                            </div>
+                            <p class="text-sm text-[#4a4949]">{tier.description}</p>
+                          </div>
+                          <span class="inline-flex items-center justify-center min-h-[36px] px-4 rounded-full bg-[#0f172a] text-white text-sm font-semibold group-hover:bg-[#0f172a]/80 transition-colors">Give</span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <button
+                  id="donate-custom-btn"
+                  class="w-full inline-flex items-center justify-center min-h-[48px] rounded-full font-bold text-base transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2"
+                  style={`background-color:${accentColor};color:${event.color === 'pink' ? '#fff' : '#0f172a'}`}
+                  onclick="document.getElementById('donate-modal')?.classList.remove('hidden')"
+                >
+                  <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  Donate Custom Amount
+                </button>
+
+                <!-- Trust signals -->
+                <div class="mt-6 pt-6 border-t border-gray-200">
+                  <div class="flex items-center justify-center gap-6 text-sm text-[#4a4949]">
+                    <div class="flex items-center gap-2">
+                      <svg class="w-4 h-4 text-[#86efac]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                      Secure Payment via Planning Center
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <svg class="w-4 h-4 text-[#86efac]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                      Tax Deductible
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent donors -->
+            {donors.length > 0 && (
+              <div class="mt-6">
+                <h4 class="font-semibold text-[#0f172a] mb-4">Recent Supporters</h4>
+                <div class="space-y-3" id="donor-list">
+                  {donors.slice(0, 5).map((d: any) => (
+                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+                      <div class="w-10 h-10 rounded-full bg-[#0f172a]/10 flex items-center justify-center flex-shrink-0">
+                        <span class="text-sm font-bold text-[#0f172a]">{d.name?.charAt(0) || '?'}</span>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="font-semibold text-[#0f172a] text-sm">{d.name || 'Anonymous'}</div>
+                        {d.message && <div class="text-xs text-[#4a4949] truncate">{d.message}</div>}
+                      </div>
+                      <div class="font-bold text-sm" style={`color:${accentColor}`}>{formatCurrency(d.amount)}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
+        <!-- PRE-EVENT: Budget transparency -->
+        {isPreEvent && budgetBreakdown.length > 0 && (
+          <section>
+            <h2 class="text-3xl font-bold text-[#0f172a] mb-6">Where Your Money Goes</h2>
+            <div class="border border-gray-200 rounded-2xl p-6">
+              <div class="space-y-5">
+                {budgetBreakdown.map((item: any) => (
+                  <div>
+                    <div class="flex justify-between items-center mb-2">
+                      <span class="font-semibold text-[#0f172a]">{item.category}</span>
+                      <span class="font-semibold" style={`color:${accentColor}`}>{formatCurrency(item.amount)} ({item.percentage}%)</span>
+                    </div>
+                    {item.description && <p class="text-sm text-[#4a4949] mb-2">{item.description}</p>}
+                    <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                      <div class="h-2 rounded-full" style={`width:${item.percentage}%;background-color:${accentColor}`}></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <!-- DURING-EVENT: Live updates feed -->
+        {isDuringEvent && liveUpdates.length > 0 && (
+          <section id="live-feed">
+            <div class="flex items-center gap-3 mb-6">
+              <span class="w-3 h-3 rounded-full bg-[#ff5d73] animate-pulse"></span>
+              <h2 class="text-3xl font-bold text-[#0f172a]">Live Updates</h2>
+            </div>
+            <div class="space-y-4">
+              {liveUpdates.map((update: any) => (
+                <div class="border-l-4 border-[#86efac] pl-5 py-3">
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wide text-[#4a4949]">
+                      {update.timestamp ? new Date(update.timestamp).toLocaleString() : ''}
+                    </span>
+                    {update.type && (
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[#86efac]/20 text-[#0f172a]">
+                        {update.type}
+                      </span>
+                    )}
+                  </div>
+                  <p class="text-[#0f172a] font-semibold mb-1">{update.title}</p>
+                  <p class="text-[#4a4949]">{update.content}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <!-- The Story (all phases) -->
+        <section>
+          <h2 class="text-3xl font-bold text-[#0f172a] mb-6">About This Event</h2>
+          <div class="prose prose-lg max-w-none">
+            <p class="text-[#4a4949] leading-relaxed mb-4">{event.story || event.description}</p>
+            {event.detailed_description && (
+              <p class="text-[#4a4949] leading-relaxed mb-4">{event.detailed_description}</p>
+            )}
+            {event.need && (
+              <div class="bg-[#86efac]/10 border-l-4 rounded-r-xl p-5" style={`border-color:${accentColor}`}>
+                <p class="text-[#0f172a] leading-relaxed font-semibold">{event.need}</p>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="lg:col-span-1">
+        <div class="sticky top-28 space-y-6">
+
+          <!-- Leader card -->
+          {leader && (
+            <div class="border border-gray-200 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-[#0f172a] mb-4">Event Leader</h3>
+              {leader.imageUrl && (
+                <img src={leader.imageUrl} alt={leader.name} class="w-20 h-20 rounded-full object-cover mx-auto mb-4" loading="lazy" />
+              )}
+              {!leader.imageUrl && (
+                <div class="w-20 h-20 rounded-full bg-[#0f172a]/10 flex items-center justify-center mx-auto mb-4">
+                  <span class="text-2xl font-bold text-[#0f172a]">{leader.name?.charAt(0)}</span>
+                </div>
+              )}
+              <div class="text-center mb-4">
+                <div class="font-semibold text-[#0f172a]">{leader.name}</div>
+                <div class="text-sm text-[#4a4949]">{leader.title}</div>
+              </div>
+              {leader.bio && <p class="text-sm text-[#4a4949] leading-relaxed mb-4">{leader.bio}</p>}
+              {leader.contactEnabled && (
+                <a href="/contact" class="flex items-center justify-center gap-2 w-full min-h-[44px] border border-gray-300 rounded-full text-sm font-semibold text-[#0f172a] hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]">
+                  Contact {leader.name?.split(' ')[0]}
+                </a>
+              )}
+            </div>
+          )}
+
+          <!-- Registration card -->
+          {registration && isPreEvent && (
+            <div class="rounded-2xl p-6" style={`background:${accentColor}10;border:1px solid ${accentColor}30`}>
+              <h3 class="text-lg font-bold text-[#0f172a] mb-4">Registration</h3>
+              {registration.capacity && registration.currentRegistrations !== undefined && (
+                <div class="mb-4">
+                  <div class="flex justify-between text-sm mb-2">
+                    <span class="text-[#4a4949]">Spots Filled</span>
+                    <span class="font-semibold text-[#0f172a]">{registration.currentRegistrations} / {registration.capacity}</span>
+                  </div>
+                  <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                    <div class="h-2 rounded-full" style={`width:${Math.round((registration.currentRegistrations / registration.capacity) * 100)}%;background-color:${accentColor}`}></div>
+                  </div>
+                </div>
+              )}
+              {registration.cost !== undefined && (
+                <div class="flex justify-between items-center mb-4">
+                  <span class="text-[#4a4949]">Cost</span>
+                  <span class="text-2xl font-bold text-[#0f172a]">{registration.cost === 0 ? 'FREE' : formatCurrency(registration.cost)}</span>
+                </div>
+              )}
+              {registration.deadline && (
+                <div class="text-sm mb-4">
+                  <span class="text-[#4a4949]">Deadline: </span>
+                  <span class="font-semibold text-[#0f172a]">{formatDate(registration.deadline)}</span>
+                </div>
+              )}
+              {registration.includesText && (
+                <p class="text-sm text-[#4a4949] mb-4">{registration.includesText}</p>
+              )}
+              <button
+                id="register-sidebar-btn"
+                class="w-full inline-flex items-center justify-center min-h-[48px] rounded-full font-bold text-base transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2"
+                style={`background-color:${accentColor};color:${event.color === 'pink' ? '#fff' : '#0f172a'}`}
+                onclick="document.getElementById('register-modal')?.classList.remove('hidden')"
+              >
+                {registration.isRequired ? 'Register Now' : 'RSVP'}
+              </button>
+            </div>
+          )}
+
+          <!-- Quick actions -->
+          <div class="border border-gray-200 rounded-2xl p-6">
+            <h3 class="text-lg font-bold text-[#0f172a] mb-4">Quick Actions</h3>
+            <div class="space-y-3">
+              <button
+                id="cal-btn"
+                class="flex items-center justify-center gap-2 w-full min-h-[44px] border border-gray-300 rounded-full text-sm font-semibold text-[#0f172a] hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                Add to Calendar
+              </button>
+              <button
+                id="share-sidebar-btn"
+                class="flex items-center justify-center gap-2 w-full min-h-[44px] border border-gray-300 rounded-full text-sm font-semibold text-[#0f172a] hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                Share Event
+              </button>
+              <a href="https://app.axon.church" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 w-full min-h-[44px] border border-gray-300 rounded-full text-sm font-semibold text-[#0f172a] hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]">
+                View on Church App
+              </a>
+            </div>
+          </div>
+
+          <!-- Questions -->
+          <div class="border border-gray-200 rounded-2xl p-6">
+            <h3 class="text-lg font-bold text-[#0f172a] mb-2">Questions?</h3>
+            <p class="text-sm text-[#4a4949] mb-4">Have questions about this event? We're here to help!</p>
+            <a href="/contact" class="flex items-center justify-center w-full min-h-[44px] border border-gray-300 rounded-full text-sm font-semibold text-[#0f172a] hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]">
+              Contact Us
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donate modal (Planning Center redirect) -->
+  <div id="donate-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="donate-modal-title">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8">
+      <h2 id="donate-modal-title" class="text-2xl font-bold text-[#0f172a] mb-2">Make a Donation</h2>
+      <p class="text-[#4a4949] mb-6">You'll be redirected to Planning Center to complete your secure, tax-deductible donation.</p>
+      <div class="space-y-3">
+        <a
+          href={`https://giving.planningcenteronline.com/funds/${event.slug || ''}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center justify-center w-full min-h-[48px] rounded-full font-bold text-base transition-colors focus:outline-none focus:ring-2"
+          style={`background-color:${accentColor};color:${event.color === 'pink' ? '#fff' : '#0f172a'}`}
+        >
+          Continue to Planning Center →
+        </a>
+        <button
+          onclick="document.getElementById('donate-modal')?.classList.add('hidden')"
+          class="w-full min-h-[44px] rounded-full border border-gray-300 text-[#0f172a] font-semibold text-sm hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Register modal -->
+  <div id="register-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="register-modal-title">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8">
+      <h2 id="register-modal-title" class="text-2xl font-bold text-[#0f172a] mb-2">Register for {event.title}</h2>
+      <p class="text-[#4a4949] mb-6">Complete your registration below. You'll receive a confirmation email.</p>
+      <form id="register-form" class="space-y-4" novalidate>
+        <div>
+          <label for="reg-name" class="block text-sm font-semibold text-[#0f172a] mb-1">Full Name</label>
+          <input id="reg-name" name="name" type="text" required autocomplete="name" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#86efac]" />
+        </div>
+        <div>
+          <label for="reg-email" class="block text-sm font-semibold text-[#0f172a] mb-1">Email</label>
+          <input id="reg-email" name="email" type="email" required autocomplete="email" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#86efac]" />
+        </div>
+        <div>
+          <label for="reg-phone" class="block text-sm font-semibold text-[#0f172a] mb-1">Phone (optional)</label>
+          <input id="reg-phone" name="phone" type="tel" autocomplete="tel" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#86efac]" />
+        </div>
+        <div id="reg-status" role="alert" class="hidden text-sm font-semibold"></div>
+        <button type="submit" class="w-full inline-flex items-center justify-center min-h-[48px] rounded-full font-bold text-base transition-colors focus:outline-none focus:ring-2" style={`background-color:${accentColor};color:${event.color === 'pink' ? '#fff' : '#0f172a'}`}>
+          Complete Registration
+        </button>
+        <button type="button" onclick="document.getElementById('register-modal')?.classList.add('hidden')" class="w-full min-h-[44px] rounded-full border border-gray-300 text-[#0f172a] font-semibold text-sm hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]">
+          Cancel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <Footer church={church} />
+</Layout>
+
+<script define:vars={{ eventSlug: slug, eventTitle: event.title }}>
+  // Share button
+  document.querySelectorAll('#share-btn, #share-sidebar-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      if (navigator.share) {
+        await navigator.share({ title: eventTitle, url: window.location.href });
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        btn.textContent = 'Link Copied!';
+        setTimeout(() => btn.textContent = 'Share', 2000);
+      }
+    });
+  });
+
+  // Add to calendar (ICS)
+  document.getElementById('cal-btn')?.addEventListener('click', () => {
+    window.open(`/api/calendar?slug=${eventSlug}`, '_blank');
+  });
+
+  // Close modals on backdrop click
+  ['donate-modal', 'register-modal'].forEach(id => {
+    document.getElementById(id)?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
+    });
+  });
+
+  // Registration form submit → GHL via /api/event-register
+  document.getElementById('register-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const status = document.getElementById('reg-status');
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = 'Submitting…';
+    status.classList.add('hidden');
+    try {
+      const res = await fetch('/api/event-register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          eventSlug,
+          name: form.querySelector('#reg-name').value,
+          email: form.querySelector('#reg-email').value,
+          phone: form.querySelector('#reg-phone').value,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        status.textContent = '✓ You\'re registered! Check your email for confirmation.';
+        status.className = 'text-sm font-semibold text-green-700';
+        status.classList.remove('hidden');
+        form.reset();
+        setTimeout(() => document.getElementById('register-modal')?.classList.add('hidden'), 3000);
+      } else {
+        throw new Error(data.error || 'Registration failed');
+      }
+    } catch (err) {
+      status.textContent = `Error: ${err.message}`;
+      status.className = 'text-sm font-semibold text-red-600';
+      status.classList.remove('hidden');
+      btn.disabled = false;
+      btn.textContent = 'Complete Registration';
+    }
+  });
+</script>

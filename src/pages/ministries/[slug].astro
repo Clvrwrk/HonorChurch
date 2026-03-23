@@ -1,0 +1,529 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navigation from '../../components/sections/Navigation.astro';
+import Footer from '../../components/sections/Footer.astro';
+import { supabase } from '../../lib/supabase';
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+
+// Fetch the ministry from Supabase
+const { data: ministry, error } = await supabase
+  .from('ministries')
+  .select('*')
+  .eq('slug', slug)
+  .single();
+
+if (error || !ministry) {
+  return Astro.redirect('/ministries');
+}
+
+// Fetch the church for nav/footer data
+const { data: church } = await supabase
+  .from('churches')
+  .select('*')
+  .eq('slug', 'axon-church')
+  .single();
+
+// Colour → CSS token map (WCAG-safe on dark backgrounds per design system)
+const colorMap: Record<string, { accent: string; badge: string; badgeText: string; border: string; iconBg: string }> = {
+  green:   { accent: '#86efac', badge: 'bg-[#86efac]', badgeText: 'text-[#0f172a]', border: 'border-[#86efac]/30', iconBg: 'bg-[#86efac]/20' },
+  caramel: { accent: '#fdba74', badge: 'bg-[#fdba74]', badgeText: 'text-[#0f172a]', border: 'border-[#fdba74]/30', iconBg: 'bg-[#fdba74]/20' },
+  pink:    { accent: '#ff5d73', badge: 'bg-[#ff5d73]', badgeText: 'text-white',      border: 'border-[#ff5d73]/30', iconBg: 'bg-[#ff5d73]/20' },
+  blue:    { accent: '#86efac', badge: 'bg-[#86efac]', badgeText: 'text-[#0f172a]', border: 'border-[#86efac]/30', iconBg: 'bg-[#86efac]/20' },
+};
+const c = colorMap[ministry.color || 'green'] || colorMap.green;
+
+// Status → badge colour
+const statusColor: Record<string, string> = {
+  'Open for Enrollment':  'bg-[#86efac] text-[#0f172a]',
+  'Drop-ins Welcome':     'bg-[#fdba74] text-[#0f172a]',
+  'By Appointment':       'bg-white/20 text-white',
+  'Registration Required':'bg-[#ff5d73] text-white',
+};
+const statusBadge = statusColor[ministry.status] || 'bg-white/20 text-white';
+
+// Parse JSONB fields (Supabase returns them already parsed)
+const features: string[]         = ministry.features        || [];
+const safetyProtocols: string[]  = ministry.safety_protocols || [];
+const upcomingEvents: any[]      = ministry.upcoming_events  || [];
+const volunteerRoles: any[]      = ministry.volunteer_roles  || [];
+const resources: any[]           = ministry.resources        || [];
+const director                   = ministry.director         || null;
+const impactStory                = ministry.impact_story     || null;
+const primaryCta                 = ministry.primary_cta      || { text: 'Get Connected', action: '/plan-your-visit' };
+
+const pageTitle = `${ministry.name} — Axon Church`;
+const pageDesc  = ministry.tagline || ministry.description || '';
+---
+
+<Layout title={pageTitle} description={pageDesc}>
+  <Navigation church={church} />
+
+  <!-- Back bar -->
+  <div class="bg-white border-b border-gray-200 sticky top-[64px] z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <a href="/ministries" class="inline-flex items-center gap-2 text-sm font-medium text-[#4a4949] hover:text-[#0f172a] transition-colors min-h-[44px]">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Back to Ministries
+      </a>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <section class="relative h-[420px] lg:h-[520px] bg-[#0f172a] overflow-hidden">
+    {ministry.hero_image && (
+      <img
+        src={ministry.hero_image}
+        alt={ministry.name}
+        class="absolute inset-0 w-full h-full object-cover opacity-25"
+        loading="eager"
+      />
+    )}
+    <!-- dot-grid overlay -->
+    <div class="absolute inset-0 opacity-10" style="background-image:radial-gradient(circle,#86efac 1px,transparent 1px);background-size:24px 24px;"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-[#0f172a] via-[#0f172a]/60 to-transparent"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex flex-col justify-center text-white">
+      <!-- Status badge -->
+      <div class="flex items-center gap-3 mb-5 flex-wrap">
+        <span class={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold ${statusBadge}`}>
+          {ministry.status}
+        </span>
+        {ministry.category && (
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-white/80 uppercase tracking-wider">
+            {ministry.category.replace(/-/g, ' ')}
+          </span>
+        )}
+      </div>
+
+      <h1 class="text-4xl lg:text-6xl font-extrabold mb-4 leading-tight">
+        {ministry.name}
+      </h1>
+      {ministry.tagline && (
+        <p class="text-xl lg:text-2xl text-white/80 mb-8 max-w-3xl leading-relaxed">
+          {ministry.tagline}
+        </p>
+      )}
+
+      <div class="flex flex-wrap gap-4">
+        <a
+          href={primaryCta.action}
+          class="inline-flex items-center justify-center min-h-[48px] px-8 rounded-full bg-[#86efac] text-[#0f172a] font-bold text-base hover:bg-[#86efac]/90 transition-colors focus:outline-none focus:ring-2 focus:ring-[#86efac] focus:ring-offset-2 focus:ring-offset-[#0f172a]"
+        >
+          {primaryCta.text}
+        </a>
+        {director && (
+          <a
+            href="#director"
+            class="inline-flex items-center justify-center min-h-[48px] px-8 rounded-full border border-white/30 text-white font-semibold text-base hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#0f172a]"
+          >
+            Contact Director
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Logistics bar -->
+  <section class="bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {ministry.meeting_time && (
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-[#86efac]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <div>
+              <div class="font-semibold text-[#0f172a] text-sm uppercase tracking-wide">When</div>
+              <div class="text-[#4a4949]">{ministry.meeting_time}</div>
+            </div>
+          </div>
+        )}
+        {ministry.location && (
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-[#86efac]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <div>
+              <div class="font-semibold text-[#0f172a] text-sm uppercase tracking-wide">Where</div>
+              <div class="text-[#4a4949]">{ministry.location}</div>
+            </div>
+          </div>
+        )}
+        {ministry.target_audience && (
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-[#86efac]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <div>
+              <div class="font-semibold text-[#0f172a] text-sm uppercase tracking-wide">Who</div>
+              <div class="text-[#4a4949]">{ministry.target_audience}</div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Main content -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+    <div class="grid lg:grid-cols-3 gap-10">
+
+      <!-- Left: main column -->
+      <div class="lg:col-span-2 space-y-14">
+
+        <!-- What to Expect -->
+        <section>
+          <h2 class="text-3xl font-bold text-[#0f172a] mb-6">What to Expect</h2>
+          <p class="text-[#4a4949] text-lg leading-relaxed mb-4">{ministry.description}</p>
+          {ministry.detailed_description && (
+            <p class="text-[#4a4949] text-lg leading-relaxed">{ministry.detailed_description}</p>
+          )}
+
+          {features.length > 0 && (
+            <div class="mt-8 grid md:grid-cols-2 gap-4">
+              {features.map((f: string) => (
+                <div class="flex items-start gap-3">
+                  <svg class="w-5 h-5 text-[#86efac] mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  <span class="text-[#4a4949]">{f}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <!-- Safety & Security -->
+        {safetyProtocols.length > 0 && (
+          <section>
+            <h3 class="text-2xl font-bold text-[#0f172a] mb-4">Safety &amp; Security</h3>
+            <div class="bg-[#86efac]/10 border border-[#86efac]/30 rounded-2xl p-6">
+              <p class="text-[#4a4949] mb-4">Your safety and the safety of those you love is our top priority. Here's how we ensure a secure environment:</p>
+              <ul class="space-y-3">
+                {safetyProtocols.map((p: string) => (
+                  <li class="flex items-start gap-3">
+                    <svg class="w-5 h-5 text-[#86efac] mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="text-[#4a4949]">{p}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
+        <!-- Impact Story -->
+        {impactStory && (
+          <section>
+            <h3 class="text-2xl font-bold text-[#0f172a] mb-4">Story of Impact</h3>
+            <div class="bg-gradient-to-br from-[#0f172a]/5 to-[#0f172a]/10 border border-[#0f172a]/10 rounded-2xl p-8">
+              <div class="text-6xl text-[#0f172a]/15 font-serif leading-none mb-4">"</div>
+              <p class="text-lg italic text-[#0f172a] mb-6 leading-relaxed">{impactStory.quote}</p>
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-[#0f172a]/10 rounded-full flex items-center justify-center flex-shrink-0">
+                  <span class="text-xl font-bold text-[#0f172a]">{impactStory.author?.charAt(0)}</span>
+                </div>
+                <div>
+                  <div class="font-semibold text-[#0f172a]">{impactStory.author}</div>
+                  {impactStory.role && <div class="text-sm text-[#4a4949]">{impactStory.role}</div>}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        <!-- Tabbed engagement: Events / Volunteer / Resources -->
+        {(upcomingEvents.length > 0 || volunteerRoles.length > 0 || resources.length > 0) && (
+          <section>
+            <div class="border-b border-gray-200 mb-6">
+              <div class="flex gap-0 -mb-px" role="tablist" id="ministry-tabs">
+                {upcomingEvents.length > 0 && (
+                  <button
+                    role="tab"
+                    aria-selected="true"
+                    aria-controls="tab-events"
+                    id="tab-btn-events"
+                    class="tab-btn px-5 py-3 text-sm font-semibold border-b-2 border-[#86efac] text-[#0f172a] focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#86efac] min-h-[44px]"
+                  >
+                    Upcoming Events
+                  </button>
+                )}
+                {volunteerRoles.length > 0 && (
+                  <button
+                    role="tab"
+                    aria-selected={upcomingEvents.length === 0 ? 'true' : 'false'}
+                    aria-controls="tab-volunteer"
+                    id="tab-btn-volunteer"
+                    class={`tab-btn px-5 py-3 text-sm font-semibold border-b-2 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#86efac] min-h-[44px] ${upcomingEvents.length === 0 ? 'border-[#86efac] text-[#0f172a]' : 'border-transparent text-[#4a4949] hover:text-[#0f172a]'}`}
+                  >
+                    Get Involved
+                  </button>
+                )}
+                {resources.length > 0 && (
+                  <button
+                    role="tab"
+                    aria-selected={upcomingEvents.length === 0 && volunteerRoles.length === 0 ? 'true' : 'false'}
+                    aria-controls="tab-resources"
+                    id="tab-btn-resources"
+                    class={`tab-btn px-5 py-3 text-sm font-semibold border-b-2 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#86efac] min-h-[44px] ${upcomingEvents.length === 0 && volunteerRoles.length === 0 ? 'border-[#86efac] text-[#0f172a]' : 'border-transparent text-[#4a4949] hover:text-[#0f172a]'}`}
+                  >
+                    Resources
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <!-- Events tab panel -->
+            {upcomingEvents.length > 0 && (
+              <div role="tabpanel" id="tab-events" aria-labelledby="tab-btn-events" class="tab-panel space-y-4">
+                {upcomingEvents.map((ev: any) => (
+                  <div class="border border-gray-200 rounded-2xl p-6 hover:shadow-md transition-shadow">
+                    <h4 class="text-xl font-bold text-[#0f172a] mb-2">{ev.title}</h4>
+                    <div class="flex flex-wrap gap-4 text-sm text-[#4a4949] mb-3">
+                      {ev.date && (
+                        <span class="flex items-center gap-1">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                          {new Date(ev.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+                        </span>
+                      )}
+                      {ev.time && (
+                        <span class="flex items-center gap-1">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                          {ev.time}
+                        </span>
+                      )}
+                      {ev.location && (
+                        <span class="flex items-center gap-1">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+                          {ev.location}
+                        </span>
+                      )}
+                    </div>
+                    {ev.description && <p class="text-[#4a4949]">{ev.description}</p>}
+                    <button class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#0f172a] border border-gray-300 rounded-full px-4 py-2 hover:bg-gray-50 transition-colors min-h-[44px]">
+                      Add to Calendar
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <!-- Volunteer tab panel -->
+            {volunteerRoles.length > 0 && (
+              <div role="tabpanel" id="tab-volunteer" aria-labelledby="tab-btn-volunteer" class={`tab-panel ${upcomingEvents.length > 0 ? 'hidden' : ''}`}>
+                <div class="mb-6">
+                  <h3 class="text-xl font-bold text-[#0f172a] mb-2">Volunteer Opportunities</h3>
+                  <p class="text-[#4a4949]">Every role makes an impact. Find where you can serve and make a difference.</p>
+                </div>
+                <div class="space-y-3" id="volunteer-accordion">
+                  {volunteerRoles.map((role: any, i: number) => (
+                    <div class="border border-gray-200 rounded-2xl overflow-hidden">
+                      <button
+                        class="w-full flex items-start justify-between gap-4 p-5 text-left hover:bg-gray-50 transition-colors min-h-[56px] accordion-trigger"
+                        aria-expanded="false"
+                        aria-controls={`volunteer-panel-${i}`}
+                      >
+                        <div>
+                          <div class="font-semibold text-[#0f172a]">{role.title}</div>
+                          {role.timeCommitment && <div class="text-sm text-[#4a4949]">{role.timeCommitment}</div>}
+                        </div>
+                        <svg class="w-5 h-5 text-[#4a4949] flex-shrink-0 mt-0.5 accordion-icon transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                      </button>
+                      <div id={`volunteer-panel-${i}`} class="accordion-panel hidden px-5 pb-5">
+                        <p class="text-[#4a4949] mb-4">{role.description}</p>
+                        {role.requirements && role.requirements.length > 0 && (
+                          <div class="mb-4">
+                            <div class="font-semibold text-[#0f172a] mb-2">Requirements:</div>
+                            <ul class="space-y-1">
+                              {role.requirements.map((req: string) => (
+                                <li class="flex items-start gap-2 text-sm text-[#4a4949]">
+                                  <svg class="w-4 h-4 text-[#86efac] mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                  {req}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                        <a href="/plan-your-visit" class="inline-flex items-center justify-center min-h-[44px] px-6 rounded-full bg-[#0f172a] text-white font-semibold text-sm hover:bg-[#0f172a]/90 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]">
+                          Apply to Serve
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <!-- Resources tab panel -->
+            {resources.length > 0 && (
+              <div role="tabpanel" id="tab-resources" aria-labelledby="tab-btn-resources" class={`tab-panel ${upcomingEvents.length === 0 && volunteerRoles.length === 0 ? '' : 'hidden'}`}>
+                <div class="grid gap-4">
+                  {resources.map((r: any) => (
+                    <a
+                      href={r.url || '#'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="flex items-start gap-4 border border-gray-200 rounded-2xl p-5 hover:shadow-md transition-shadow group"
+                      aria-label={`${r.type === 'pdf' ? 'Download' : r.type === 'video' ? 'Watch' : 'Visit'}: ${r.title}`}
+                    >
+                      <div class="w-12 h-12 bg-[#86efac]/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                        {r.type === 'pdf' && (
+                          <svg class="w-6 h-6 text-[#0f172a]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        )}
+                        {r.type === 'video' && (
+                          <svg class="w-6 h-6 text-[#0f172a]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        )}
+                        {r.type === 'link' && (
+                          <svg class="w-6 h-6 text-[#0f172a]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        )}
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <h4 class="font-semibold text-[#0f172a] mb-1 group-hover:text-[#86efac] transition-colors">{r.title}</h4>
+                        {r.description && <p class="text-sm text-[#4a4949] mb-2">{r.description}</p>}
+                        <span class="text-sm font-semibold text-[#0f172a]">
+                          {r.type === 'pdf' ? 'Download PDF →' : r.type === 'video' ? 'Watch Video →' : 'Visit Link →'}
+                        </span>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
+
+      <!-- Right: sticky sidebar -->
+      <div class="lg:col-span-1">
+        <div class="sticky top-28 space-y-6">
+
+          <!-- Director card -->
+          {director && (
+            <div id="director" class="border border-gray-200 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-[#0f172a] mb-4">Meet the Director</h3>
+              {director.imageUrl && (
+                <img
+                  src={director.imageUrl}
+                  alt={director.name}
+                  class="w-20 h-20 rounded-full object-cover mx-auto mb-4"
+                  loading="lazy"
+                />
+              )}
+              {!director.imageUrl && (
+                <div class="w-20 h-20 rounded-full bg-[#0f172a]/10 flex items-center justify-center mx-auto mb-4">
+                  <span class="text-2xl font-bold text-[#0f172a]">{director.name?.charAt(0)}</span>
+                </div>
+              )}
+              <div class="text-center mb-4">
+                <div class="font-semibold text-[#0f172a]">{director.name}</div>
+                <div class="text-sm text-[#4a4949]">{director.title}</div>
+              </div>
+              {director.bio && <p class="text-sm text-[#4a4949] leading-relaxed mb-4">{director.bio}</p>}
+              <a
+                href="/contact"
+                class="flex items-center justify-center gap-2 w-full min-h-[44px] border border-gray-300 rounded-full text-sm font-semibold text-[#0f172a] hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                Contact {director.name?.split(' ')[0]}
+              </a>
+            </div>
+          )}
+
+          <!-- Quick actions -->
+          <div class="bg-[#86efac]/10 border border-[#86efac]/30 rounded-2xl p-6">
+            <h3 class="text-lg font-bold text-[#0f172a] mb-4">Quick Actions</h3>
+            <div class="space-y-3">
+              <a
+                href={primaryCta.action}
+                class="flex items-center justify-center w-full min-h-[44px] rounded-full bg-[#0f172a] text-white font-semibold text-sm hover:bg-[#0f172a]/90 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]"
+              >
+                {primaryCta.text}
+              </a>
+              <a
+                href="/plan-your-visit"
+                class="flex items-center justify-center w-full min-h-[44px] rounded-full border border-gray-300 text-[#0f172a] font-semibold text-sm hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]"
+              >
+                Plan Your First Visit
+              </a>
+              <a
+                href="https://app.axon.church"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center justify-center w-full min-h-[44px] rounded-full border border-gray-300 text-[#0f172a] font-semibold text-sm hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]"
+              >
+                View on Church App
+              </a>
+            </div>
+          </div>
+
+          <!-- Contact info -->
+          <div class="border border-gray-200 rounded-2xl p-6">
+            <h3 class="text-lg font-bold text-[#0f172a] mb-4">Questions?</h3>
+            <div class="space-y-3 text-sm">
+              <a href="tel:+16235551234" class="flex items-center gap-3 text-[#4a4949] hover:text-[#0f172a] transition-colors min-h-[44px]">
+                <svg class="w-4 h-4 text-[#86efac] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                (623) 555-1234
+              </a>
+              <a href="mailto:hello@axonchurch.com" class="flex items-center gap-3 text-[#4a4949] hover:text-[#0f172a] transition-colors min-h-[44px]">
+                <svg class="w-4 h-4 text-[#86efac] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                hello@axonchurch.com
+              </a>
+              <div class="flex items-start gap-3 text-[#4a4949]">
+                <svg class="w-4 h-4 text-[#86efac] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+                <span>7589 Miller Rd<br/>Buckeye, AZ 85326</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <Footer church={church} />
+</Layout>
+
+<script>
+  // Tab switching
+  const tabBtns = document.querySelectorAll<HTMLButtonElement>('.tab-btn');
+  const tabPanels = document.querySelectorAll<HTMLElement>('.tab-panel');
+
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('aria-controls');
+      tabBtns.forEach(b => {
+        b.setAttribute('aria-selected', 'false');
+        b.classList.remove('border-[#86efac]', 'text-[#0f172a]');
+        b.classList.add('border-transparent', 'text-[#4a4949]');
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.classList.add('border-[#86efac]', 'text-[#0f172a]');
+      btn.classList.remove('border-transparent', 'text-[#4a4949]');
+      tabPanels.forEach(panel => {
+        panel.id === target ? panel.classList.remove('hidden') : panel.classList.add('hidden');
+      });
+    });
+  });
+
+  // Accordion for volunteer roles
+  document.querySelectorAll<HTMLButtonElement>('.accordion-trigger').forEach(trigger => {
+    trigger.addEventListener('click', () => {
+      const panelId = trigger.getAttribute('aria-controls')!;
+      const panel = document.getElementById(panelId)!;
+      const icon = trigger.querySelector<SVGElement>('.accordion-icon')!;
+      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+      trigger.setAttribute('aria-expanded', String(!isOpen));
+      panel.classList.toggle('hidden', isOpen);
+      icon.style.transform = isOpen ? '' : 'rotate(180deg)';
+    });
+  });
+</script>

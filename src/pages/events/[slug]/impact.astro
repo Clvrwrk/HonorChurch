@@ -1,0 +1,370 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Navigation from '../../../components/sections/Navigation.astro';
+import Footer from '../../../components/sections/Footer.astro';
+import { supabase } from '../../../lib/supabase';
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+
+// Fetch the completed event from Supabase
+// Supabase is the single source of truth — GHL event custom object data is synced here
+const { data: event, error } = await supabase
+  .from('events')
+  .select('*')
+  .eq('slug', slug)
+  .single();
+
+if (error || !event) {
+  return Astro.redirect('/events');
+}
+
+// Only show impact page for completed events
+if (event.phase !== 'post-event') {
+  return Astro.redirect(`/events/${slug}`);
+}
+
+// Fetch the church for nav/footer data
+const { data: church } = await supabase
+  .from('churches')
+  .select('*')
+  .eq('slug', 'axon-church')
+  .single();
+
+// Parse JSONB fields (synced from GHL event custom object)
+const finalKPIs: any[]        = event.final_kpis          || [];
+const successStories: any[]   = event.success_stories      || [];
+const photoGallery: string[]  = event.photo_gallery        || [];
+const finalBudgetReport       = event.final_budget_report  || null;
+const leader                  = event.leader               || null;
+
+const formatCurrency = (n: number) => n != null ? `$${n.toLocaleString()}` : '';
+const formatDate     = (d: string) => d ? new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+
+// Colour map
+const colorMap: Record<string, string> = {
+  green:   '#86efac',
+  caramel: '#fdba74',
+  pink:    '#ff5d73',
+  blue:    '#86efac',
+};
+const accentColor = colorMap[event.color || 'green'] || '#86efac';
+
+const pageTitle = `${event.title}: Mission Accomplished — Axon Church`;
+const pageDesc  = `See the full impact report for ${event.title}.`;
+---
+
+<Layout title={pageTitle} description={pageDesc}>
+  <Navigation church={church} />
+
+  <!-- Back bar -->
+  <div class="bg-white border-b border-gray-200 sticky top-[64px] z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <a href="/events" class="inline-flex items-center gap-2 text-sm font-medium text-[#4a4949] hover:text-[#0f172a] transition-colors min-h-[44px]">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Back to Events
+      </a>
+    </div>
+  </div>
+
+  <!-- Hero: Mission Accomplished -->
+  <section class="relative h-[480px] lg:h-[560px] bg-[#0f172a] overflow-hidden">
+    {event.hero_image && (
+      <img
+        src={event.hero_image}
+        alt={event.title}
+        class="absolute inset-0 w-full h-full object-cover opacity-20"
+        loading="eager"
+      />
+    )}
+    {event.highlight_video && (
+      <div class="absolute inset-0 flex items-center justify-center">
+        <div class="text-center text-white/30">
+          <svg class="w-32 h-32 mx-auto" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </div>
+      </div>
+    )}
+    <div class="absolute inset-0 opacity-10" style="background-image:radial-gradient(circle,#86efac 1px,transparent 1px);background-size:24px 24px;"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-[#0f172a] via-[#0f172a]/60 to-transparent"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex flex-col justify-center text-white">
+      <div class="flex items-center gap-3 mb-5 flex-wrap">
+        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold bg-[#86efac] text-[#0f172a]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Event Complete
+        </span>
+        {event.category && (
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-white/80 uppercase tracking-wider">
+            {event.category}
+          </span>
+        )}
+      </div>
+
+      <h1 class="text-4xl lg:text-6xl font-extrabold mb-4 leading-tight">
+        {event.title}: Mission Accomplished
+      </h1>
+      {event.subtitle && (
+        <p class="text-xl lg:text-2xl text-white/80 mb-8 max-w-3xl leading-relaxed">{event.subtitle}</p>
+      )}
+
+      <div class="flex flex-wrap gap-4">
+        <button
+          onclick="document.getElementById('impact')?.scrollIntoView({behavior:'smooth'})"
+          class="inline-flex items-center justify-center min-h-[48px] px-8 rounded-full bg-[#86efac] text-[#0f172a] font-bold text-base hover:bg-[#86efac]/90 transition-colors focus:outline-none focus:ring-2 focus:ring-[#86efac] focus:ring-offset-2 focus:ring-offset-[#0f172a]"
+        >
+          See the Impact
+        </button>
+        <button
+          id="share-btn"
+          class="inline-flex items-center justify-center gap-2 min-h-[48px] px-8 rounded-full border border-white/30 text-white font-semibold text-base hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#0f172a]"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+          Share Impact Report
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Event summary bar -->
+  <section class="bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-[#86efac]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <div>
+            <div class="font-semibold text-[#0f172a] text-sm uppercase tracking-wide">Date</div>
+            <div class="text-[#4a4949]">
+              {formatDate(event.start_date)}
+              {event.end_date && ` – ${formatDate(event.end_date)}`}
+            </div>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-[#86efac]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <div>
+            <div class="font-semibold text-[#0f172a] text-sm uppercase tracking-wide">Location</div>
+            <div class="text-[#4a4949]">{event.venue || event.location}</div>
+          </div>
+        </div>
+        {leader && (
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-[#86efac]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            <div>
+              <div class="font-semibold text-[#0f172a] text-sm uppercase tracking-wide">Led by</div>
+              <div class="text-[#4a4949]">{leader.name}</div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Main content -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+    <div class="grid lg:grid-cols-3 gap-10">
+
+      <!-- Main column -->
+      <div class="lg:col-span-2 space-y-16">
+
+        <!-- KPI Dashboard — data synced from GHL event custom object -->
+        {finalKPIs.length > 0 && (
+          <section id="impact">
+            <div class="flex items-center gap-3 mb-6">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#86efac]/20 text-[#0f172a]">Impact Report</span>
+            </div>
+            <h2 class="text-3xl font-bold text-[#0f172a] mb-8">By the Numbers</h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {finalKPIs.map((kpi: any) => (
+                <div class="text-center border border-gray-200 rounded-2xl p-6 hover:shadow-md transition-shadow">
+                  <div class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4" style={`background-color:${accentColor}20`}>
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" style={`color:${accentColor}`}>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                    </svg>
+                  </div>
+                  <div class="text-4xl font-extrabold text-[#0f172a] mb-1">
+                    {kpi.value}{kpi.unit || ''}
+                  </div>
+                  <div class="text-sm text-[#4a4949]">{kpi.label}</div>
+                  {kpi.description && <div class="text-xs text-[#4a4949]/70 mt-1">{kpi.description}</div>}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <!-- Success Stories -->
+        {successStories.length > 0 && (
+          <section>
+            <h2 class="text-3xl font-bold text-[#0f172a] mb-8">Stories of Impact</h2>
+            <div class="space-y-8">
+              {successStories.map((story: any) => (
+                <div class="border border-gray-200 rounded-2xl overflow-hidden hover:shadow-md transition-shadow">
+                  {story.imageUrl && (
+                    <div class="h-64 overflow-hidden">
+                      <img src={story.imageUrl} alt={story.title} class="w-full h-full object-cover" loading="lazy" />
+                    </div>
+                  )}
+                  <div class="p-6">
+                    <h3 class="text-2xl font-bold text-[#0f172a] mb-3">{story.title}</h3>
+                    <p class="text-[#4a4949] leading-relaxed mb-4">{story.content}</p>
+                    {story.author && (
+                      <p class="text-sm font-semibold" style={`color:${accentColor}`}>— {story.author}</p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <!-- Photo Gallery -->
+        {photoGallery.length > 0 && (
+          <section>
+            <h2 class="text-3xl font-bold text-[#0f172a] mb-8">Photo Gallery</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {photoGallery.map((photo: string, i: number) => (
+                <div class="aspect-square overflow-hidden rounded-2xl">
+                  <img
+                    src={photo}
+                    alt={`${event.title} — photo ${i + 1}`}
+                    class="w-full h-full object-cover hover:scale-105 transition-transform duration-300 cursor-pointer"
+                    loading="lazy"
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <!-- Final Budget Report — synced from GHL event custom object -->
+        {finalBudgetReport && (
+          <section>
+            <h2 class="text-3xl font-bold text-[#0f172a] mb-8">Final Financial Report</h2>
+            <div class="border border-gray-200 rounded-2xl p-6">
+              <div class="grid grid-cols-3 gap-6 mb-6 pb-6 border-b border-gray-200">
+                <div class="text-center">
+                  <div class="text-sm text-[#4a4949] mb-1">Budgeted</div>
+                  <div class="text-2xl font-bold text-[#0f172a]">{formatCurrency(finalBudgetReport.budgeted)}</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-sm text-[#4a4949] mb-1">Actual Spend</div>
+                  <div class="text-2xl font-bold" style={`color:${accentColor}`}>{formatCurrency(finalBudgetReport.actualSpend)}</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-sm text-[#4a4949] mb-1">
+                    {finalBudgetReport.actualSpend <= finalBudgetReport.budgeted ? 'Under Budget' : 'Over Budget'}
+                  </div>
+                  <div class={`text-2xl font-bold ${finalBudgetReport.actualSpend <= finalBudgetReport.budgeted ? 'text-green-600' : 'text-red-600'}`}>
+                    {formatCurrency(Math.abs(finalBudgetReport.budgeted - finalBudgetReport.actualSpend))}
+                  </div>
+                </div>
+              </div>
+              {finalBudgetReport.breakdown && finalBudgetReport.breakdown.length > 0 && (
+                <div class="space-y-3">
+                  {finalBudgetReport.breakdown.map((item: any) => (
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100 last:border-0">
+                      <span class="text-[#4a4949]">{item.category}</span>
+                      <span class="font-semibold text-[#0f172a]">{formatCurrency(item.amount)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        <!-- The Story -->
+        <section>
+          <h2 class="text-3xl font-bold text-[#0f172a] mb-6">The Story</h2>
+          <div class="prose prose-lg max-w-none">
+            <p class="text-[#4a4949] leading-relaxed mb-4">{event.story || event.description}</p>
+            {event.detailed_description && (
+              <p class="text-[#4a4949] leading-relaxed">{event.detailed_description}</p>
+            )}
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Sidebar -->
+      <div class="lg:col-span-1">
+        <div class="sticky top-28 space-y-6">
+
+          <!-- Leader card -->
+          {leader && (
+            <div class="border border-gray-200 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-[#0f172a] mb-4">Event Leader</h3>
+              {leader.imageUrl && (
+                <img src={leader.imageUrl} alt={leader.name} class="w-20 h-20 rounded-full object-cover mx-auto mb-4" loading="lazy" />
+              )}
+              {!leader.imageUrl && (
+                <div class="w-20 h-20 rounded-full bg-[#0f172a]/10 flex items-center justify-center mx-auto mb-4">
+                  <span class="text-2xl font-bold text-[#0f172a]">{leader.name?.charAt(0)}</span>
+                </div>
+              )}
+              <div class="text-center mb-4">
+                <div class="font-semibold text-[#0f172a]">{leader.name}</div>
+                <div class="text-sm text-[#4a4949]">{leader.title}</div>
+              </div>
+              {leader.bio && <p class="text-sm text-[#4a4949] leading-relaxed">{leader.bio}</p>}
+            </div>
+          )}
+
+          <!-- Data source note -->
+          <div class="bg-[#0f172a]/5 border border-[#0f172a]/10 rounded-2xl p-5">
+            <div class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-[#86efac] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              <div>
+                <div class="font-semibold text-[#0f172a] text-sm mb-1">Verified Impact Data</div>
+                <p class="text-xs text-[#4a4949]">All KPIs and financial data are synced in real-time from our GHL Events custom object into Supabase — the single source of truth for all church data.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Next event CTA -->
+          <div class="bg-[#0f172a] rounded-2xl p-6 text-white">
+            <h3 class="text-lg font-bold mb-2">Join Us Next Time</h3>
+            <p class="text-white/70 text-sm mb-4">See what's coming up and be part of the next chapter.</p>
+            <a href="/events" class="flex items-center justify-center w-full min-h-[44px] rounded-full bg-[#86efac] text-[#0f172a] font-bold text-sm hover:bg-[#86efac]/90 transition-colors focus:outline-none focus:ring-2 focus:ring-[#86efac]">
+              View Upcoming Events
+            </a>
+          </div>
+
+          <!-- Share -->
+          <div class="border border-gray-200 rounded-2xl p-6">
+            <h3 class="text-lg font-bold text-[#0f172a] mb-4">Share This Report</h3>
+            <div class="space-y-3">
+              <button id="share-sidebar-btn" class="flex items-center justify-center gap-2 w-full min-h-[44px] border border-gray-300 rounded-full text-sm font-semibold text-[#0f172a] hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                Copy Link
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <Footer church={church} />
+</Layout>
+
+<script define:vars={{ eventTitle: event.title }}>
+  document.querySelectorAll('#share-btn, #share-sidebar-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      if (navigator.share) {
+        await navigator.share({ title: `${eventTitle}: Mission Accomplished`, url: window.location.href });
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        const original = btn.textContent;
+        btn.textContent = '✓ Link Copied!';
+        setTimeout(() => btn.textContent = original, 2000);
+      }
+    });
+  });
+</script>

@@ -1,0 +1,387 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navigation from '../components/sections/Navigation.astro';
+import Footer from '../components/sections/Footer.astro';
+import { supabase } from '../lib/supabase';
+
+const { data: church } = await supabase
+  .from('churches')
+  .select('*')
+  .eq('slug', 'axon-church')
+  .single();
+
+const colors = [
+  { name: 'Prussian Blue', description: 'The Foundation — Primary brand color', hex: '#0f172a', rgb: 'RGB(15, 23, 42)', cmyk: 'CMYK(64, 45, 0, 84)', textClass: 'text-white' },
+  { name: 'Light Green',   description: 'The Life — Secondary accent, growth',  hex: '#86efac', rgb: 'RGB(134, 239, 172)', cmyk: 'CMYK(44, 0, 28, 6)', textClass: 'text-[#0f172a]' },
+  { name: 'Light Caramel', description: 'The Warmth — Tertiary accent, welcoming', hex: '#fdba74', rgb: 'RGB(253, 186, 116)', cmyk: 'CMYK(0, 26, 54, 1)', textClass: 'text-[#0f172a]' },
+  { name: 'Bubblegum Pink', description: 'The Energy — CTAs and highlights', hex: '#ff5d73', rgb: 'RGB(255, 93, 115)', cmyk: 'CMYK(0, 64, 55, 0)', textClass: 'text-white' },
+  { name: 'Grey',          description: 'The Anchor — Primary text and structure', hex: '#7c7a7a', rgb: 'RGB(124, 122, 122)', cmyk: 'CMYK(0, 2, 2, 51)', textClass: 'text-white' },
+];
+
+const boilerplates = {
+  short: "Axon Church is a non-denominational community in Buckeye, Arizona, where excellence in systems reflects God's favor and prepares us for kingdom impact.",
+  medium: "Axon Church is a vibrant, non-denominational church located at 7589 Miller Rd in Buckeye, Arizona. Led by Pastor Elias Thorne and Director of Ministries Sarah Voss Thorne, Axon Church believes that operational excellence and intentional systems are not just organizational tools — they're reflections of God's favor and preparation for greater kingdom impact. With Sunday services at 9:00 AM and 11:00 AM, Axon Church offers contemporary worship, relevant biblical teaching, and comprehensive ministries for all ages.",
+  mission: "At Axon Church, we believe that excellence in systems is a reflection of God's favor and a preparation for kingdom impact. We are committed to creating an environment where every individual can encounter God, grow in faith, and deploy their gifts for His glory. Through intentional design, operational precision, and Spirit-led ministry, we equip our community to live out the Gospel with clarity, power, and effectiveness.",
+};
+
+const logoRules = [
+  "Do not stretch, distort, or alter the proportions of the logo",
+  "Do not change the color of the logo unless using approved variations",
+  "Do not add effects (drop shadows, gradients, outlines, etc.)",
+  "Maintain clear space equal to the height of the 'A' in Axon around all sides",
+  "Minimum display size: 120px wide for digital, 1 inch for print",
+  "Use the SVG format for web and digital applications",
+  "Use the PNG format with transparent background for presentations",
+];
+---
+
+<Layout title="Press Kit & Brand Guidelines — Axon Church" description="Everything you need to represent Axon Church with excellence. Logos, colors, copy, and linking guidelines for sponsors, partners, and media.">
+  <Navigation church={church} />
+
+  <!-- Hero -->
+  <section class="bg-[#0f172a] pt-24 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10" style="background-image:radial-gradient(circle,#86efac 1px,transparent 1px);background-size:24px 24px;"></div>
+    <div class="relative z-10 max-w-4xl mx-auto text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 mb-6">
+        <svg class="w-4 h-4 text-[#86efac]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        <span class="text-sm font-semibold text-white tracking-tight">Brand Resources</span>
+      </div>
+      <h1 class="text-5xl lg:text-7xl font-extrabold text-white mb-6 leading-tight">
+        Press Kit &amp; <span class="text-[#86efac]">Brand Guidelines</span>
+      </h1>
+      <p class="text-xl text-white/70 max-w-3xl mx-auto leading-relaxed mb-10">
+        Everything you need to represent Axon Church with excellence. Logos, colors, copy, and linking guidelines for sponsors, partners, and media.
+      </p>
+      <button
+        id="download-all-btn"
+        class="inline-flex items-center justify-center gap-3 min-h-[56px] px-10 rounded-2xl bg-[#86efac] text-[#0f172a] font-bold text-lg hover:bg-[#86efac]/90 transition-colors focus:outline-none focus:ring-2 focus:ring-[#86efac] focus:ring-offset-2 focus:ring-offset-[#0f172a]"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        Download All Assets (.zip)
+      </button>
+      <p class="text-sm text-white/40 mt-4">All assets provided under Creative Commons — Attribution Required</p>
+    </div>
+  </section>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-20">
+
+    <!-- Logo Suite -->
+    <section>
+      <div class="flex items-center gap-3 mb-8">
+        <div class="w-12 h-12 rounded-2xl bg-[#0f172a]/10 flex items-center justify-center">
+          <svg class="w-6 h-6 text-[#0f172a]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        </div>
+        <div>
+          <h2 class="text-3xl font-bold text-[#0f172a]">Logo Suite</h2>
+          <p class="text-[#4a4949]">Primary brand mark and variations</p>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6 mb-8">
+        <!-- Light bg -->
+        <div class="relative border-2 border-gray-200 rounded-2xl overflow-hidden">
+          <div class="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-full bg-white/90 border border-gray-200 text-xs font-semibold text-[#0f172a]">Light Background</div>
+          <div class="p-12 bg-white flex items-center justify-center min-h-[240px]">
+            <div class="text-center">
+              <div class="text-6xl font-extrabold text-[#0f172a] mb-2 tracking-tight">AXON</div>
+              <div class="text-sm text-[#7c7a7a] tracking-[0.3em] uppercase">CHURCH</div>
+            </div>
+          </div>
+        </div>
+        <!-- Dark bg -->
+        <div class="relative border-2 border-gray-200 rounded-2xl overflow-hidden">
+          <div class="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-full bg-white/90 border border-gray-200 text-xs font-semibold text-[#0f172a]">Dark Background</div>
+          <div class="p-12 bg-[#0f172a] flex items-center justify-center min-h-[240px]">
+            <div class="text-center">
+              <div class="text-6xl font-extrabold text-white mb-2 tracking-tight">AXON</div>
+              <div class="text-sm text-[#86efac] tracking-[0.3em] uppercase">CHURCH</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Download buttons -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+        {['SVG (Web)', 'PNG (Hi-Res)', 'PNG (Dark)', 'AI / EPS'].map(fmt => (
+          <button class="logo-download-btn flex items-center justify-center gap-2 min-h-[48px] border border-gray-300 rounded-xl text-sm font-semibold text-[#0f172a] hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]" data-format={fmt}>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            {fmt}
+          </button>
+        ))}
+      </div>
+
+      <!-- Logo rules -->
+      <div class="bg-[#0f172a]/5 border border-[#0f172a]/10 rounded-2xl p-6">
+        <h3 class="font-bold text-[#0f172a] mb-4 flex items-center gap-2">
+          <svg class="w-5 h-5 text-[#ff5d73]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          Logo Usage Rules
+        </h3>
+        <ul class="space-y-2">
+          {logoRules.map(rule => (
+            <li class="flex items-start gap-3 text-sm text-[#4a4949]">
+              <svg class="w-4 h-4 text-[#ff5d73] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              {rule}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Color Identity -->
+    <section>
+      <div class="flex items-center gap-3 mb-8">
+        <div class="w-12 h-12 rounded-2xl bg-[#0f172a]/10 flex items-center justify-center">
+          <svg class="w-6 h-6 text-[#0f172a]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+        </div>
+        <div>
+          <h2 class="text-3xl font-bold text-[#0f172a]">Color Identity</h2>
+          <p class="text-[#4a4949]">Official brand palette with WCAG-verified contrast ratios</p>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {colors.map(color => (
+          <div class="border border-gray-200 rounded-2xl overflow-hidden hover:shadow-md transition-shadow">
+            <div class="h-28 flex items-center justify-center" style={`background-color:${color.hex}`}>
+              <span class={`text-2xl font-extrabold tracking-tight ${color.textClass}`}>{color.name}</span>
+            </div>
+            <div class="p-5">
+              <p class="text-sm text-[#4a4949] mb-4">{color.description}</p>
+              <div class="space-y-2">
+                {[
+                  { label: 'HEX', value: color.hex },
+                  { label: 'RGB', value: color.rgb },
+                  { label: 'CMYK', value: color.cmyk },
+                ].map(({ label, value }) => (
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-[#4a4949] uppercase tracking-wide w-12">{label}</span>
+                    <code class="text-xs font-mono text-[#0f172a] bg-gray-100 px-2 py-0.5 rounded flex-1 mx-2">{value}</code>
+                    <button
+                      class="copy-btn inline-flex items-center justify-center w-7 h-7 rounded-lg hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]"
+                      data-copy={value}
+                      aria-label={`Copy ${label} value`}
+                    >
+                      <svg class="w-3.5 h-3.5 text-[#4a4949]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Typography -->
+    <section>
+      <div class="flex items-center gap-3 mb-8">
+        <div class="w-12 h-12 rounded-2xl bg-[#0f172a]/10 flex items-center justify-center">
+          <svg class="w-6 h-6 text-[#0f172a]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
+        </div>
+        <div>
+          <h2 class="text-3xl font-bold text-[#0f172a]">Typography</h2>
+          <p class="text-[#4a4949]">Official typeface system</p>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="border border-gray-200 rounded-2xl p-8">
+          <div class="text-xs font-semibold text-[#4a4949] uppercase tracking-wider mb-4">Primary — Inter</div>
+          <div class="text-5xl font-extrabold text-[#0f172a] mb-2" style="font-family:'Inter',sans-serif">Aa</div>
+          <div class="text-lg text-[#0f172a] mb-4" style="font-family:'Inter',sans-serif">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br/>abcdefghijklmnopqrstuvwxyz<br/>0123456789</div>
+          <div class="text-sm text-[#4a4949]">Weights: 400 (Regular), 600 (Semibold), 700 (Bold), 800 (Extrabold)</div>
+          <a href="https://fonts.google.com/specimen/Inter" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-3 text-sm font-semibold text-[#0f172a] hover:underline">
+            Google Fonts →
+          </a>
+        </div>
+        <div class="border border-gray-200 rounded-2xl p-8">
+          <div class="text-xs font-semibold text-[#4a4949] uppercase tracking-wider mb-4">Heading Scale</div>
+          <div class="space-y-3">
+            {[
+              { size: 'H1', class: 'text-4xl font-extrabold', spec: '36px / 800' },
+              { size: 'H2', class: 'text-3xl font-bold', spec: '30px / 700' },
+              { size: 'H3', class: 'text-2xl font-bold', spec: '24px / 700' },
+              { size: 'Body', class: 'text-base', spec: '16px / 400' },
+              { size: 'Small', class: 'text-sm', spec: '14px / 400' },
+            ].map(({ size, class: cls, spec }) => (
+              <div class="flex items-baseline justify-between">
+                <span class={`${cls} text-[#0f172a]`}>{size}</span>
+                <span class="text-xs text-[#4a4949] font-mono">{spec}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Boilerplate Copy -->
+    <section>
+      <div class="flex items-center gap-3 mb-8">
+        <div class="w-12 h-12 rounded-2xl bg-[#0f172a]/10 flex items-center justify-center">
+          <svg class="w-6 h-6 text-[#0f172a]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        </div>
+        <div>
+          <h2 class="text-3xl font-bold text-[#0f172a]">Boilerplate Copy</h2>
+          <p class="text-[#4a4949]">Approved descriptions for press, media, and partnerships</p>
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        {[
+          { label: 'Short (1 sentence)', key: 'short', text: boilerplates.short },
+          { label: 'Medium (2–3 sentences)', key: 'medium', text: boilerplates.medium },
+          { label: 'Mission Statement', key: 'mission', text: boilerplates.mission },
+        ].map(({ label, key, text }) => (
+          <div class="border border-gray-200 rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm font-semibold text-[#0f172a] uppercase tracking-wide">{label}</span>
+              <button
+                class="copy-btn inline-flex items-center gap-2 min-h-[36px] px-4 rounded-full border border-gray-300 text-sm font-semibold text-[#0f172a] hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]"
+                data-copy={text}
+                aria-label={`Copy ${label}`}
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                Copy
+              </button>
+            </div>
+            <p class="text-[#4a4949] leading-relaxed">{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Linking Instructions -->
+    <section>
+      <div class="flex items-center gap-3 mb-8">
+        <div class="w-12 h-12 rounded-2xl bg-[#0f172a]/10 flex items-center justify-center">
+          <svg class="w-6 h-6 text-[#0f172a]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+        </div>
+        <div>
+          <h2 class="text-3xl font-bold text-[#0f172a]">Linking Guidelines</h2>
+          <p class="text-[#4a4949]">How to reference and link to Axon Church online</p>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="border border-gray-200 rounded-2xl p-6">
+          <h3 class="font-bold text-[#0f172a] mb-4">Preferred URL &amp; Anchor</h3>
+          <div class="space-y-4">
+            <div>
+              <div class="text-xs font-semibold text-[#4a4949] uppercase tracking-wide mb-2">Preferred URL</div>
+              <div class="flex items-center gap-2">
+                <code class="text-sm font-mono text-[#0f172a] bg-gray-100 px-3 py-2 rounded-lg flex-1">https://axonchurch.com</code>
+                <button class="copy-btn inline-flex items-center justify-center w-9 h-9 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]" data-copy="https://axonchurch.com" aria-label="Copy URL">
+                  <svg class="w-4 h-4 text-[#4a4949]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                </button>
+              </div>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-[#4a4949] uppercase tracking-wide mb-2">Preferred Anchor Text</div>
+              <code class="text-sm font-mono text-[#0f172a] bg-gray-100 px-3 py-2 rounded-lg block">Axon Church</code>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-[#4a4949] uppercase tracking-wide mb-2">Alternate Anchors</div>
+              <ul class="space-y-1">
+                {['Axon Church - Buckeye, AZ', 'Community Church in Buckeye', 'Axon Church Arizona'].map(a => (
+                  <li class="text-sm text-[#4a4949] flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5 text-[#86efac] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4"/></svg>
+                    {a}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="border border-gray-200 rounded-2xl p-6">
+          <h3 class="font-bold text-[#0f172a] mb-4">HTML Example</h3>
+          <div class="bg-[#0f172a] rounded-xl p-4 mb-4">
+            <code class="text-sm font-mono text-[#86efac] break-all">
+              {'<a href="https://axonchurch.com" rel="nofollow noopener">Axon Church</a>'}
+            </code>
+          </div>
+          <button
+            class="copy-btn flex items-center justify-center gap-2 w-full min-h-[44px] border border-gray-300 rounded-full text-sm font-semibold text-[#0f172a] hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f172a]"
+            data-copy={'<a href="https://axonchurch.com" rel="nofollow noopener">Axon Church</a>'}
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            Copy HTML
+          </button>
+
+          <div class="mt-6 pt-6 border-t border-gray-200">
+            <h4 class="font-semibold text-[#0f172a] mb-3 text-sm">Contact for Media Inquiries</h4>
+            <div class="space-y-2 text-sm text-[#4a4949]">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-[#86efac]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                <a href="mailto:media@axonchurch.com" class="hover:text-[#0f172a] transition-colors">media@axonchurch.com</a>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-[#86efac]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                <a href="tel:+16235551234" class="hover:text-[#0f172a] transition-colors">(623) 555-1234</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Toast notification -->
+  <div id="copy-toast" class="fixed bottom-6 right-6 z-50 hidden">
+    <div class="flex items-center gap-3 bg-[#0f172a] text-white px-5 py-3 rounded-2xl shadow-2xl">
+      <svg class="w-5 h-5 text-[#86efac]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span class="text-sm font-semibold">Copied to clipboard!</span>
+    </div>
+  </div>
+
+  <Footer church={church} />
+</Layout>
+
+<script>
+  const toast = document.getElementById('copy-toast')!;
+  let toastTimer: ReturnType<typeof setTimeout>;
+
+  const showToast = () => {
+    toast.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.add('hidden'), 2000);
+  };
+
+  const copyText = async (text: string) => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showToast();
+    } catch (err) {
+      console.error('Copy failed', err);
+    }
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const text = btn.dataset.copy || '';
+      copyText(text);
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.logo-download-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      alert(`Logo download (${btn.dataset.format}) — asset delivery to be configured in Supabase Storage.`);
+    });
+  });
+
+  document.getElementById('download-all-btn')?.addEventListener('click', () => {
+    alert('Full brand asset ZIP download — to be configured with Supabase Storage bucket.');
+  });
+</script>
