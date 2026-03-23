@@ -129,6 +129,25 @@ function extractDirector(props: Record<string, unknown>): Record<string, string>
   };
 }
 
+/**
+ * Strip unresolved GHL template placeholders like {{custom_objects.events.event_id}}.
+ * When GHL runs a test without a selected contact/object, it sends the raw
+ * template string as the value. Passing those into Supabase causes type errors
+ * (e.g. "invalid input syntax for type uuid"). This function replaces any
+ * value that is ONLY a {{...}} placeholder with null so it is safely ignored.
+ */
+function sanitizePayload(payload: Record<string, unknown>): Record<string, unknown> {
+  const clean: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(payload)) {
+    if (typeof v === 'string' && /^\{\{.*\}\}$/.test(v.trim())) {
+      clean[k] = null; // unresolved placeholder → treat as empty
+    } else {
+      clean[k] = v;
+    }
+  }
+  return clean;
+}
+
 /** Generate a URL-safe slug from a string */
 function slugify(str: string): string {
   return str.toLowerCase()
@@ -326,8 +345,18 @@ async function handleObjectSync(
     const supabaseId = String(properties['custom_objects.events.event_supabase_id'] || '');
     const axcId      = String(properties['custom_objects.events.event_id'] || '');
 
+    // If both IDs are empty (e.g. GHL test with no member selected), skip DB write
+    if (!supabaseId && !axcId) {
+      console.log('[GHL Webhook] sync_event: no event_id or event_supabase_id — skipping (likely a GHL test with no member selected)');
+      return new Response(JSON.stringify({ success: true, skipped: true, reason: 'No event ID provided — GHL test payload with unresolved placeholders' }), { status: 200 });
+    }
+
     const updates = mapProperties(properties, EVENT_FIELD_MAP);
-    updates.ghl_record_id = ghlRecordId;
+    // Remove null/empty values so we don't overwrite real data with blanks
+    for (const key of Object.keys(updates)) {
+      if (updates[key] === null || updates[key] === '') delete updates[key];
+    }
+    if (ghlRecordId) updates.ghl_record_id = ghlRecordId;
 
     // Auto-generate event_tag if event name is present
     if (updates.title) {
@@ -337,15 +366,8 @@ async function handleObjectSync(
     let result;
     if (supabaseId) {
       result = await supabase.from('events').update(updates).eq('id', supabaseId);
-    } else if (axcId) {
-      result = await supabase.from('events').update(updates).eq('axc_event_id', axcId);
     } else {
-      result = await supabase.from('events').insert({
-        ...updates,
-        church_id: '4e64839b-385b-4789-b2a2-25df9ac8d7cd',
-        ghl_record_id: ghlRecordId,
-        is_active: true,
-      });
+      result = await supabase.from('events').update(updates).eq('axc_event_id', axcId);
     }
 
     if (result.error) {
@@ -359,8 +381,15 @@ async function handleObjectSync(
     const supabaseId = String(properties['custom_objects.ministries.ministry_supabase_id'] || '');
     const axcId      = String(properties['custom_objects.ministries.ministry_id'] || '');
 
+    if (!supabaseId && !axcId) {
+      return new Response(JSON.stringify({ success: true, skipped: true, reason: 'No ministry ID — GHL test payload' }), { status: 200 });
+    }
+
     const updates = mapProperties(properties, MINISTRY_FIELD_MAP);
-    updates.ghl_record_id = ghlRecordId;
+    for (const key of Object.keys(updates)) {
+      if (updates[key] === null || updates[key] === '') delete updates[key];
+    }
+    if (ghlRecordId) updates.ghl_record_id = ghlRecordId;
 
     const directorUpdate = extractDirector(properties);
     if (Object.values(directorUpdate).some(v => v)) {
@@ -370,15 +399,8 @@ async function handleObjectSync(
     let result;
     if (supabaseId) {
       result = await supabase.from('ministries').update(updates).eq('id', supabaseId);
-    } else if (axcId) {
-      result = await supabase.from('ministries').update(updates).eq('axc_ministry_id', axcId);
     } else {
-      result = await supabase.from('ministries').insert({
-        ...updates,
-        ghl_record_id: ghlRecordId,
-        is_active: true,
-        church_id: '4e64839b-385b-4789-b2a2-25df9ac8d7cd',
-      });
+      result = await supabase.from('ministries').update(updates).eq('axc_ministry_id', axcId);
     }
 
     if (result.error) {
@@ -392,19 +414,21 @@ async function handleObjectSync(
     const supabaseId = String(properties['custom_objects.volunteer_positions.volunteer_position_supabase_id'] || '');
     const axcId      = String(properties['custom_objects.volunteer_positions.volunteer_position_id'] || '');
 
+    if (!supabaseId && !axcId) {
+      return new Response(JSON.stringify({ success: true, skipped: true, reason: 'No volunteer ID — GHL test payload' }), { status: 200 });
+    }
+
     const updates = mapProperties(properties, VOLUNTEER_FIELD_MAP);
-    updates.ghl_record_id = ghlRecordId;
+    for (const key of Object.keys(updates)) {
+      if (updates[key] === null || updates[key] === '') delete updates[key];
+    }
+    if (ghlRecordId) updates.ghl_record_id = ghlRecordId;
 
     let result;
     if (supabaseId) {
       result = await supabase.from('volunteer_positions').update(updates).eq('id', supabaseId);
-    } else if (axcId) {
-      result = await supabase.from('volunteer_positions').update(updates).eq('axc_volunteer_id', axcId);
     } else {
-      result = await supabase.from('volunteer_positions').insert({
-        ...updates,
-        ghl_record_id: ghlRecordId,
-      });
+      result = await supabase.from('volunteer_positions').update(updates).eq('axc_volunteer_id', axcId);
     }
 
     if (result.error) {
@@ -450,35 +474,37 @@ export const POST: APIRoute = async ({ request }) => {
 
     // ── sync_event: GHL Workflow fires with all event fields in flat payload ──
     if (action === 'sync_event') {
-      // Build a properties map from the flat payload using GHL unique key names
+      const clean = sanitizePayload(payload);
       const properties: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(payload)) {
+      for (const [k, v] of Object.entries(clean)) {
         if (k !== 'action') properties[k] = v;
       }
       return await handleObjectSync(
-        { objectKey: 'custom_objects.events', record: { id: String(payload['event_id'] || ''), properties } },
+        { objectKey: 'custom_objects.events', record: { id: String(clean['event_id'] || ''), properties } },
         supabase
       );
     }
 
     if (action === 'sync_ministry') {
+      const clean = sanitizePayload(payload);
       const properties: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(payload)) {
+      for (const [k, v] of Object.entries(clean)) {
         if (k !== 'action') properties[k] = v;
       }
       return await handleObjectSync(
-        { objectKey: 'custom_objects.ministries', record: { id: String(payload['ministry_id'] || ''), properties } },
+        { objectKey: 'custom_objects.ministries', record: { id: String(clean['ministry_id'] || ''), properties } },
         supabase
       );
     }
 
     if (action === 'sync_volunteer') {
+      const clean = sanitizePayload(payload);
       const properties: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(payload)) {
+      for (const [k, v] of Object.entries(clean)) {
         if (k !== 'action') properties[k] = v;
       }
       return await handleObjectSync(
-        { objectKey: 'custom_objects.volunteer_positions', record: { id: String(payload['volunteer_position_id'] || ''), properties } },
+        { objectKey: 'custom_objects.volunteer_positions', record: { id: String(clean['volunteer_position_id'] || ''), properties } },
         supabase
       );
     }
