@@ -66,6 +66,12 @@ const EVENT_FIELD_MAP: Record<string, string> = {
   'custom_objects.events.max_registrations_allowed': 'max_registrations',
   'custom_objects.events.volunteers_needed':      'volunteers_needed',
   'custom_objects.events.event_leader_full_name': 'leader_name',
+  'custom_objects.events.event_supabase_id':       'id',
+  'custom_objects.events.volunteer_status':        'volunteer_status',
+  'custom_objects.events.donantion_link':          'donation_link',
+  'custom_objects.events.donation_tiers':          'donation_tiers',
+  'custom_objects.events.allocation_segment':      'allocation_segment',
+  'custom_objects.events.current_registrations':   'total_registrations',
 };
 
 const MINISTRY_FIELD_MAP: Record<string, string> = {
@@ -440,6 +446,41 @@ export const POST: APIRoute = async ({ request }) => {
 
     if (action === 'checkin') {
       return await handleCheckin(payload, supabase);
+    }
+
+    // ── sync_event: GHL Workflow fires with all event fields in flat payload ──
+    if (action === 'sync_event') {
+      // Build a properties map from the flat payload using GHL unique key names
+      const properties: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(payload)) {
+        if (k !== 'action') properties[k] = v;
+      }
+      return await handleObjectSync(
+        { objectKey: 'custom_objects.events', record: { id: String(payload['event_id'] || ''), properties } },
+        supabase
+      );
+    }
+
+    if (action === 'sync_ministry') {
+      const properties: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(payload)) {
+        if (k !== 'action') properties[k] = v;
+      }
+      return await handleObjectSync(
+        { objectKey: 'custom_objects.ministries', record: { id: String(payload['ministry_id'] || ''), properties } },
+        supabase
+      );
+    }
+
+    if (action === 'sync_volunteer') {
+      const properties: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(payload)) {
+        if (k !== 'action') properties[k] = v;
+      }
+      return await handleObjectSync(
+        { objectKey: 'custom_objects.volunteer_positions', record: { id: String(payload['volunteer_position_id'] || ''), properties } },
+        supabase
+      );
     }
 
     if (action === 'sync_all') {
