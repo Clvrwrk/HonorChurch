@@ -2,8 +2,15 @@
 import Layout from '../layouts/Layout.astro';
 import Navigation from '../components/sections/Navigation.astro';
 import Footer from '../components/sections/Footer.astro';
+import { getChurch, getSermons, getSiteSettings } from '../lib/supabase';
 
-const sermons = [
+const church = await getChurch('axon-church');
+const churchId = church?.id || '';
+const settings = await getSiteSettings(churchId);
+const liveSermons = await getSermons(churchId, 12);
+
+// Fallback static data only if Supabase returns nothing
+const fallbackSermons = [
   {
     id: 1,
     title: 'Infrastructure for Impact',
@@ -59,6 +66,19 @@ const sermons = [
     duration: '44 min',
   },
 ];
+
+const sermons = liveSermons.length > 0
+  ? liveSermons.map((s, i) => ({
+      id: i + 1,
+      title: s.title,
+      speaker: s.speaker,
+      date: new Date(s.sermon_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+      series: s.series || 'Axon Church',
+      image: s.thumbnail_url || 'https://images.unsplash.com/photo-1492552181161-62217fc3076d?w=800&q=80',
+      duration: s.duration_minutes ? `${s.duration_minutes} min` : '',
+      video_url: s.video_url || null,
+    }))
+  : fallbackSermons;
 
 const testimonials = [
   {

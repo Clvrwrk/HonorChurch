@@ -125,6 +125,15 @@ export function getMinistryForAge(age: number): string {
   return 'Adult Ministry';
 }
 
+export function getGeneration(birthYear: number): string {
+  if (birthYear >= 1928 && birthYear <= 1945) return 'Silent Gen 1928-1945';
+  if (birthYear >= 1946 && birthYear <= 1964) return 'Boomer 1946-1964';
+  if (birthYear >= 1965 && birthYear <= 1980) return 'Gen X 1965-1980';
+  if (birthYear >= 1981 && birthYear <= 1996) return 'Millennial (Y) 1981-1996';
+  if (birthYear >= 1997 && birthYear <= 2012) return 'Gen Z 1997-2012';
+  return 'Gen Alpha 2013-2025+';
+}
+
 export function getAgeClassification(age: number): string {
   if (age <= 2)  return 'Infant 0-2';
   if (age <= 10) return 'Child 3-10';

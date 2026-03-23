@@ -2,117 +2,46 @@
 import Layout from '../layouts/Layout.astro';
 import Navigation from '../components/sections/Navigation.astro';
 import Footer from '../components/sections/Footer.astro';
+import { getChurch, getMinistries } from '../lib/supabase';
 
-const nextSteps = [
-  {
-    id: 'baptism',
-    name: 'Baptism',
-    tagline: 'A public declaration of your faith in Jesus',
-    description: "Baptism is a beautiful step of obedience that shows the world you are a follower of Jesus Christ. It's an outward expression of an inward change.",
-    meetingTime: 'Monthly — First Sunday of the month',
-    status: 'Open for Enrollment',
-    color: 'blue',
-    cta: 'Schedule Your Baptism',
-  },
-  {
-    id: 'membership',
-    name: 'Church Membership',
-    tagline: 'Become part of the Axon family',
-    description: "Membership at Axon means you're all in—committed to our mission, connected to our community, and contributing to our impact.",
-    meetingTime: 'Monthly Discovery Class — 2nd Sunday',
-    status: 'Open for Enrollment',
-    color: 'green',
-    cta: 'Start Membership Process',
-  },
-  {
-    id: 'discovery',
-    name: 'Discovery Class',
-    tagline: "Learn about Axon's story, beliefs, and how to get connected",
-    description: "Discovery Class is your gateway to understanding Axon Church. In one 90-minute session, you'll learn our story, explore our beliefs, and discover how you can take your next steps.",
-    meetingTime: 'Monthly — 2nd Sunday at 12:30 PM',
-    status: 'Open for Enrollment',
-    color: 'purple',
-    cta: 'Register for Next Class',
-  },
-];
+const church = await getChurch('axon-church');
+const churchId = church?.id || '';
+const liveMinistries = await getMinistries(churchId);
 
-const ageGroups = [
-  {
-    id: 'axon-kids',
-    name: 'Axon Kids',
-    tagline: 'A place where the Bible comes alive for children',
-    description: 'Birth through 5th Grade. Sundays 9:00 AM & 11:00 AM in the Kids Wing.',
-    features: ['Age-appropriate classrooms', 'Interactive Bible lessons', 'Live worship for kids', 'Small group environments', 'Special events and VBS'],
-    image: 'https://images.unsplash.com/photo-1565425518476-3229123699c5?w=800&q=80',
-    color: 'blue',
-  },
-  {
-    id: 'axon-youth',
-    name: 'Axon Youth',
-    tagline: "Building authentic faith and community during life's biggest transitions",
-    description: '6th through 12th Grade. Wednesdays 6:30 PM & Sundays 11:00 AM in the Youth Center.',
-    features: ['Wednesday night gatherings', 'Small groups by grade level', 'Summer camps and retreats', 'Leadership development', 'Mission trips'],
-    image: 'https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=800&q=80',
-    color: 'purple',
-  },
-  {
-    id: 'young-adults',
-    name: 'Young Adults',
-    tagline: 'Navigating faith, career, and relationships together',
-    description: 'Ages 18–30. Fridays 7:00 PM at the Coffee House (Building C).',
-    features: ['Weekly gatherings with teaching', 'Social events and outdoor adventures', 'Career and calling workshops', 'Mentorship opportunities'],
-    image: 'https://images.unsplash.com/photo-1758275557348-23950a3ddeae?w=800&q=80',
-    color: 'green',
-  },
-  {
-    id: 'adults-seniors',
-    name: 'Adults & Seniors',
-    tagline: 'Deepening faith through biblical teaching and meaningful fellowship',
-    description: 'Adults of all ages and life stages. Various times throughout the week at multiple locations.',
-    features: ['Life stage specific groups', 'Marriage enrichment classes', "Men's and women's Bible studies", 'Prayer ministries', 'Senior activities'],
-    image: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=800&q=80',
-    color: 'orange',
-  },
-];
+// Group live ministries by category
+const liveNextSteps = liveMinistries.filter(m => m.category === 'next-steps');
+const liveAgeGroups = liveMinistries.filter(m => m.category === 'age-groups');
+const liveServe = liveMinistries.filter(m => m.category === 'serve');
+const liveLifeGroups = liveMinistries.filter(m => m.category === 'life-groups');
 
-const serveOpportunities = [
-  {
-    name: 'Outreach & Missions',
-    tagline: "Serving locally and globally to share God's love",
-    icon: 'globe',
-    color: 'blue',
-  },
-  {
-    name: 'Worship Team',
-    tagline: 'Use your musical gifts to lead people into the presence of God',
-    icon: 'music',
-    color: 'purple',
-  },
-  {
-    name: 'Hospitality & Greeters',
-    tagline: 'Create the first impression of favor every Sunday',
-    icon: 'heart',
-    color: 'green',
-  },
-  {
-    name: 'Tech & Production',
-    tagline: 'Run lights, sound, and video to support every service',
-    icon: 'monitor',
-    color: 'slate',
-  },
-  {
-    name: 'Prayer Ministry',
-    tagline: 'Intercede for our church, city, and the nations',
-    icon: 'hands',
-    color: 'amber',
-  },
-  {
-    name: 'Kids & Youth Team',
-    tagline: 'Invest in the next generation by leading small groups or assisting in classrooms',
-    icon: 'users',
-    color: 'pink',
-  },
-];
+// Build display arrays from live data (with static fallback)
+const nextSteps = liveNextSteps.length > 0
+  ? liveNextSteps.map(m => ({ id: m.id, name: m.name, tagline: m.tagline || '', description: m.description || '', meetingTime: m.meeting_time || '', status: m.status || 'Open for Enrollment', color: m.color || 'blue', cta: m.cta_text || 'Learn More' }))
+  : [
+    { id: 'baptism', name: 'Baptism', tagline: 'A public declaration of your faith in Jesus', description: 'Baptism is a beautiful step of obedience that shows the world you are a follower of Jesus Christ.', meetingTime: 'Monthly — First Sunday', status: 'Open for Enrollment', color: 'blue', cta: 'Schedule Your Baptism' },
+    { id: 'membership', name: 'Church Membership', tagline: 'Become part of the Axon family', description: 'Membership at Axon means you are all in—committed to our mission, connected to our community.', meetingTime: 'Monthly Discovery Class — 2nd Sunday', status: 'Open for Enrollment', color: 'green', cta: 'Start Membership Process' },
+    { id: 'discovery', name: 'Discovery Class', tagline: 'Learn about Axon Church story, beliefs, and how to get connected', description: 'Our Discovery Class is the perfect first step for anyone wanting to understand who we are.', meetingTime: 'Monthly — 3rd Sunday after service', status: 'Open for Enrollment', color: 'purple', cta: 'Register for Discovery' },
+  ];
+
+const ageGroups = liveAgeGroups.length > 0
+  ? liveAgeGroups.map(m => ({ id: m.id, name: m.name, tagline: m.tagline || '', description: m.description || '', features: [] as string[], image: m.image_url || 'https://images.unsplash.com/photo-1565425518476-3229123699c5?w=800&q=80', color: m.color || 'blue' }))
+  : [
+    { id: 'axon-kids', name: 'Axon Kids', tagline: 'Where kids encounter God love', description: 'Birth through 5th Grade. Sundays 9:00 AM & 11:00 AM in the Kids Wing.', features: ['Age-appropriate classrooms', 'Interactive Bible lessons', 'Live worship for kids', 'Special events and VBS'] as string[], image: 'https://images.unsplash.com/photo-1565425518476-3229123699c5?w=800&q=80', color: 'blue' },
+    { id: 'axon-youth', name: 'Axon Youth', tagline: 'Middle and High School students on fire for God', description: '6th through 12th Grade. Fridays 6:30 PM.', features: ['Friday night gatherings', 'Small groups by grade level', 'Summer camps and retreats', 'Mission trips'] as string[], image: 'https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=800&q=80', color: 'purple' },
+    { id: 'young-adults', name: 'Young Adults', tagline: 'Navigating faith, career, and relationships together', description: 'Ages 18-30. Bi-weekly Thursdays 7 PM.', features: ['Weekly gatherings with teaching', 'Social events', 'Career and calling workshops'] as string[], image: 'https://images.unsplash.com/photo-1758275557348-23950a3ddeae?w=800&q=80', color: 'green' },
+    { id: 'adults-seniors', name: 'Adults & Seniors', tagline: 'Deepening faith through biblical teaching', description: 'Adults of all ages and life stages. Various times throughout the week.', features: ['Life stage specific groups', 'Marriage enrichment', 'Prayer ministries'] as string[], image: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=800&q=80', color: 'orange' },
+  ];
+
+const serveOpportunities = liveServe.length > 0
+  ? liveServe.map(m => ({ name: m.name, tagline: m.tagline || '', icon: 'globe', color: m.color || 'blue' }))
+  : [
+    { name: 'Outreach & Missions', tagline: 'Serving locally and globally to share God love', icon: 'globe', color: 'blue' },
+    { name: 'Worship Team', tagline: 'Use your musical gifts to lead people into the presence of God', icon: 'music', color: 'purple' },
+    { name: 'Hospitality & Greeters', tagline: 'Create the first impression of favor every Sunday', icon: 'heart', color: 'green' },
+    { name: 'Tech & Production', tagline: 'Run lights, sound, and video to support every service', icon: 'monitor', color: 'slate' },
+    { name: 'Prayer Ministry', tagline: 'Intercede for our church, city, and the nations', icon: 'hands', color: 'amber' },
+    { name: 'Kids & Youth Team', tagline: 'Invest in the next generation by leading small groups', icon: 'users', color: 'pink' },
+  ];
 ---
 
 <Layout title="Ministries | Axon Church" description="Find your place in the Axon family — next steps, age groups, small groups, and serving opportunities in Buckeye, AZ.">

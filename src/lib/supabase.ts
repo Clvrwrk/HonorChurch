@@ -235,3 +235,85 @@ export async function getSiteSettings(churchId: string): Promise<Record<string, 
   }
   return settings;
 }
+
+// ─── Ministry ─────────────────────────────────────────────────────────────────
+export interface Ministry {
+  id: string;
+  church_id: string;
+  name: string;
+  category: string;
+  tagline: string | null;
+  description: string | null;
+  meeting_time: string | null;
+  status: string | null;
+  cta_text: string | null;
+  cta_url: string | null;
+  image_url: string | null;
+  color: string | null;
+  sort_order: number;
+  is_active: boolean;
+  ghl_pipeline_stage: string | null;
+  pco_group_id: string | null;
+}
+
+export async function getMinistries(churchId: string): Promise<Ministry[]> {
+  const { data, error } = await supabase
+    .from('ministries')
+    .select('*')
+    .eq('church_id', churchId)
+    .eq('is_active', true)
+    .order('sort_order');
+  if (error) { console.error('getMinistries error:', error); return []; }
+  return (data || []) as Ministry[];
+}
+
+// ─── Households ───────────────────────────────────────────────────────────────
+export interface Household {
+  id: string;
+  church_id: string;
+  household_name: string;
+  ghl_company_id: string | null;
+  pco_household_id: string | null;
+  address_street: string | null;
+  address_city: string | null;
+  address_state: string | null;
+  address_zip: string | null;
+  created_at: string;
+}
+
+export async function getHousehold(churchId: string, householdName: string): Promise<Household | null> {
+  const { data, error } = await supabase
+    .from('households')
+    .select('*')
+    .eq('church_id', churchId)
+    .eq('household_name', householdName)
+    .maybeSingle();
+  if (error) { console.error('getHousehold error:', error); return null; }
+  return data as Household | null;
+}
+
+// ─── Prayer Requests ──────────────────────────────────────────────────────────
+export interface PrayerRequest {
+  id: string;
+  church_id: string;
+  ghl_contact_id: string | null;
+  first_name: string;
+  last_name: string | null;
+  email: string | null;
+  request: string;
+  is_private: boolean;
+  status: string;
+  created_at: string;
+}
+
+export async function getPrayerRequests(churchId: string, includePrivate = false): Promise<PrayerRequest[]> {
+  let query = supabase
+    .from('prayer_requests')
+    .select('*')
+    .eq('church_id', churchId)
+    .order('created_at', { ascending: false });
+  if (!includePrivate) query = query.eq('is_private', false);
+  const { data, error } = await query;
+  if (error) { console.error('getPrayerRequests error:', error); return []; }
+  return (data || []) as PrayerRequest[];
+}
