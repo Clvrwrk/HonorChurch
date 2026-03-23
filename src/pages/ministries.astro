@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Navigation from '../components/sections/Navigation.astro';
+import Breadcrumb from '../components/sections/Breadcrumb.astro';
 import Footer from '../components/sections/Footer.astro';
 import { getChurch, getMinistries } from '../lib/supabase';
 
@@ -88,6 +89,12 @@ function getColor(c: string) {
   ogImage="/images/og-default.png"
 >
   <Navigation church={church} />
+  <Breadcrumb
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Ministries' },
+    ]}
+  />
 
   <!-- ═══════════════════════════════════════════════════════════ -->
   <!-- HERO — Welcoming, left-aligned, with animated entrance     -->

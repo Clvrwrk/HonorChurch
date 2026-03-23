@@ -1,16 +1,31 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Navigation from '../components/sections/Navigation.astro';
+import Breadcrumb from '../components/sections/Breadcrumb.astro';
+import Footer from '../components/sections/Footer.astro';
 import PlanYourVisitPage from '../components/PlanYourVisitPage.tsx';
+import { getChurch } from '../lib/supabase';
+
+const church = await getChurch('axon-church');
 ---
 
 <Layout
   title="Plan Your Visit | Axon Church — First-Time Guest Guide, Buckeye AZ"
-  description="Planning your first visit to Axon Church? Here's everything you need to know — service times, what to expect, kids check-in, and how to let us know you're coming."
+  description="Planning your first visit to Axon Church in Buckeye, AZ? Here's everything you need to know — service times, what to expect, kids check-in, and how to let us know you're coming."
   keywords="plan your visit Axon Church, first time church visit Buckeye AZ, church service times, kids church check-in, new visitor church"
   schemaType="WebPage"
   schemaName="Plan Your Visit — Axon Church"
   ogImage="/images/og-default.png"
-  description="Plan your first visit to Axon Church in Buckeye, AZ. Get the VIP experience — reserved parking, personal greeter, and a warm welcome for your whole family."
 >
-  <PlanYourVisitPage client:load locationId="CyALeAwHJ8XOZYa39Hbf" churchSlug="axon-church" />
+  <Navigation />
+  <Breadcrumb
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Plan Your Visit' },
+    ]}
+  />
+  <main id="main-content">
+    <PlanYourVisitPage client:load locationId="CyALeAwHJ8XOZYa39Hbf" churchSlug="axon-church" />
+  </main>
+  <Footer church={church} />
 </Layout>
