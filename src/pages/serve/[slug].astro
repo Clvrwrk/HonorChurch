@@ -1,0 +1,543 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navigation from '../../components/sections/Navigation.astro';
+import Footer from '../../components/sections/Footer.astro';
+import Breadcrumb from '../../components/sections/Breadcrumb.astro';
+import { supabase } from '../../lib/supabase';
+
+const { slug } = Astro.params;
+
+// Fetch team data
+const { data: team } = await supabase
+  .from('volunteer_teams')
+  .select('*')
+  .eq('slug', slug)
+  .eq('active', true)
+  .single();
+
+if (!team) {
+  return Astro.redirect('/serve');
+}
+
+// Fetch roles for this team
+const { data: roles } = await supabase
+  .from('volunteer_roles')
+  .select('*')
+  .eq('team_id', team.id)
+  .eq('active', true)
+  .order('sort_order');
+
+// Fetch roster stats for this team
+const { data: roster } = await supabase
+  .from('volunteer_roster')
+  .select('squad, status, first_name, last_name')
+  .eq('team_id', team.id);
+
+const squadCounts = { A: 0, B: 0, C: 0, D: 0, Reserve: 0 };
+roster?.forEach(r => {
+  if (r.squad in squadCounts) squadCounts[r.squad as keyof typeof squadCounts]++;
+});
+
+const activeCount = roster?.filter(r => r.status === 'Active').length ?? 0;
+const spotsLeft = (team.target_headcount || 0) - (team.current_confirmed || 0);
+const fillPct = Math.min(100, Math.round(((team.current_confirmed || 0) / Math.max(1, team.target_headcount || 1)) * 100));
+
+const engagementConfig: Record<string, { label: string; color: string; bg: string; desc: string }> = {
+  Low: { label: 'Low Commitment', color: 'text-green-700', bg: 'bg-green-100', desc: '1-2 hrs/Sunday. Great for newcomers or those with busy schedules.' },
+  Medium: { label: 'Medium Commitment', color: 'text-amber-700', bg: 'bg-amber-100', desc: '2-3 hrs/Sunday. Includes some prep or training time.' },
+  High: { label: 'High Commitment', color: 'text-red-700', bg: 'bg-red-100', desc: '3+ hrs/Sunday plus weekly rehearsal or prep. For those ready to go deep.' },
+};
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Serve', href: '/serve' },
+  { label: team.name, href: `/serve/${slug}` },
+];
+
+const pageTitle = `${team.name} Volunteer Team | Serve at Axon Church`;
+const pageDesc = team.tagline || `Join the ${team.name} team at Axon Church in Buckeye, AZ. ${spotsLeft > 0 ? `${spotsLeft} open positions available.` : 'Fully staffed — join the reserve list.'}`;
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDesc}
+  keywords={`${team.name}, volunteer, serve, Axon Church, Buckeye AZ, church volunteer`}
+  ogImage="/og-image.png"
+  schema={{
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": pageTitle,
+    "description": pageDesc,
+    "url": `https://axonchurch.com/serve/${slug}`,
+    "isPartOf": { "@type": "WebSite", "url": "https://axonchurch.com" }
+  }}
+>
+  <Navigation currentPath={`/serve/${slug}`} />
+  <Breadcrumb items={breadcrumbs} variant="dark" />
+
+  <main id="main-content">
+
+    <!-- ── TEAM HERO ──────────────────────────────────────────────────────── -->
+    <section
+      class="relative bg-prussian_blue py-24 px-6 overflow-hidden"
+      aria-labelledby="team-hero-heading"
+    >
+      <!-- Dot grid -->
+      <div class="absolute inset-0 opacity-[0.06]" aria-hidden="true">
+        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="dots" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1.5" fill="white"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#dots)"/>
+        </svg>
+      </div>
+      <!-- Color orb using team color -->
+      <div class="absolute top-0 right-0 w-[500px] h-[500px] rounded-full opacity-15 blur-3xl"
+           style={`background: radial-gradient(circle, ${team.color} 0%, transparent 70%);`}
+           aria-hidden="true"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto">
+        <div class="flex flex-col lg:flex-row items-start lg:items-center gap-12">
+          <!-- Left: text -->
+          <div class="flex-1">
+            <div class="flex items-center gap-3 mb-6 hero-eyebrow opacity-0">
+              <span class="h-px w-12" style={`background: ${team.color}`} aria-hidden="true"></span>
+              <span class="text-sm font-semibold tracking-widest uppercase" style={`color: ${team.color}`}>
+                Volunteer Team
+              </span>
+            </div>
+
+            <div class="flex items-center gap-4 mb-4 hero-icon opacity-0">
+              <span class="text-6xl" aria-hidden="true">{team.icon}</span>
+            </div>
+
+            <h1
+              id="team-hero-heading"
+              class="text-5xl lg:text-6xl font-extrabold text-white leading-[1.05] mb-6 hero-headline opacity-0"
+            >
+              {team.name}
+            </h1>
+
+            <p class="text-xl text-white/70 leading-relaxed mb-8 max-w-2xl hero-sub opacity-0">
+              {team.tagline}
+            </p>
+
+            <!-- Status badges -->
+            <div class="flex flex-wrap gap-3 mb-8 hero-badges opacity-0">
+              {team.background_check_required && (
+                <span class="flex items-center gap-2 bg-amber-500/20 text-amber-300 border border-amber-500/30 px-4 py-2 rounded-full text-sm font-semibold">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                  </svg>
+                  Background Check Required
+                </span>
+              )}
+              <span class="flex items-center gap-2 bg-white/10 text-white/80 border border-white/20 px-4 py-2 rounded-full text-sm font-semibold">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                </svg>
+                Min Age: {team.min_age}+
+              </span>
+              {spotsLeft > 0 ? (
+                <span class="flex items-center gap-2 bg-green-500/20 text-green-300 border border-green-500/30 px-4 py-2 rounded-full text-sm font-semibold">
+                  <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse" aria-hidden="true"></span>
+                  {spotsLeft} Open {spotsLeft === 1 ? 'Position' : 'Positions'}
+                </span>
+              ) : (
+                <span class="flex items-center gap-2 bg-white/10 text-white/60 border border-white/20 px-4 py-2 rounded-full text-sm font-semibold">
+                  Fully Staffed — Reserve List Open
+                </span>
+              )}
+            </div>
+
+            <div class="flex flex-wrap gap-4 hero-cta opacity-0">
+              <a
+                href="#apply"
+                class="inline-flex items-center gap-2 font-bold px-8 py-4 rounded-full text-base hover:bg-white transition-all duration-200 min-h-[44px] focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-prussian_blue focus:outline-none"
+                style={`background: ${team.color}; color: #0f172a`}
+              >
+                Apply to This Team
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                </svg>
+              </a>
+              <a
+                href="/serve"
+                class="inline-flex items-center gap-2 border-2 border-white/30 text-white font-bold px-8 py-4 rounded-full text-base hover:border-white transition-all duration-200 min-h-[44px] focus:ring-2 focus:ring-white focus:outline-none"
+              >
+                ← All Teams
+              </a>
+            </div>
+          </div>
+
+          <!-- Right: stats card -->
+          <div class="lg:w-80 flex-shrink-0 hero-stats opacity-0">
+            <div class="bg-white/5 border border-white/10 rounded-3xl p-8 space-y-6">
+              <h2 class="text-white font-bold text-lg sr-only">Team Stats</h2>
+
+              <!-- Staffing progress -->
+              <div>
+                <div class="flex justify-between text-sm mb-2">
+                  <span class="text-white/60">Team Staffing</span>
+                  <span class="text-white font-semibold">{fillPct}%</span>
+                </div>
+                <div class="h-3 bg-white/10 rounded-full overflow-hidden"
+                     role="progressbar"
+                     aria-valuenow={team.current_confirmed}
+                     aria-valuemin={0}
+                     aria-valuemax={team.target_headcount}
+                     aria-label={`${team.name} is ${fillPct}% staffed`}>
+                  <div class="h-full rounded-full transition-all duration-1000"
+                       style={`width: ${fillPct}%; background: ${team.color}`}></div>
+                </div>
+                <div class="flex justify-between text-xs text-white/40 mt-1">
+                  <span>{team.current_confirmed} confirmed</span>
+                  <span>{team.target_headcount} needed</span>
+                </div>
+              </div>
+
+              <!-- Squad breakdown -->
+              <div>
+                <div class="text-white/60 text-sm mb-3">Squad Breakdown</div>
+                <div class="grid grid-cols-4 gap-2">
+                  {(['A','B','C','D'] as const).map(sq => (
+                    <div class="text-center">
+                      <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm mx-auto mb-1"
+                           style={`background: ${sq === 'A' || sq === 'C' ? team.color : 'rgba(255,255,255,0.1)'}; color: ${sq === 'A' || sq === 'C' ? '#0f172a' : 'rgba(255,255,255,0.6)'}`}
+                           aria-label={`Squad ${sq}: ${squadCounts[sq]} volunteers`}>
+                        {sq}
+                      </div>
+                      <div class="text-white/60 text-xs">{squadCounts[sq]}</div>
+                    </div>
+                  ))}
+                </div>
+                <p class="text-white/40 text-xs mt-3">Squads A & C serve weeks 1 & 3. Squads B & D serve weeks 2 & 4.</p>
+              </div>
+
+              <!-- Schedule -->
+              <div class="border-t border-white/10 pt-6">
+                <div class="text-white/60 text-sm mb-2">Schedule</div>
+                <p class="text-white text-sm leading-relaxed">{team.schedule_description}</p>
+              </div>
+
+              <!-- Commitment -->
+              <div class="border-t border-white/10 pt-6">
+                <div class="text-white/60 text-sm mb-2">Time Commitment</div>
+                <p class="text-white text-sm leading-relaxed">{team.commitment_description}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TEAM DESCRIPTION ───────────────────────────────────────────────── -->
+    <section class="bg-white py-16 px-6" aria-labelledby="team-desc-heading">
+      <div class="max-w-4xl mx-auto">
+        <h2 id="team-desc-heading" class="text-3xl font-extrabold text-prussian_blue mb-6">
+          About the {team.name} Team
+        </h2>
+        <p class="text-grey-300 text-lg leading-relaxed">{team.description}</p>
+      </div>
+    </section>
+
+    <!-- ── ROLES ──────────────────────────────────────────────────────────── -->
+    <section class="bg-surface-subtle py-20 px-6" aria-labelledby="roles-heading">
+      <div class="max-w-7xl mx-auto">
+        <div class="mb-12">
+          <span class="text-light_green text-sm font-semibold tracking-widest uppercase block mb-3">Open Positions</span>
+          <h2 id="roles-heading" class="text-4xl font-extrabold text-prussian_blue">
+            {roles?.length ?? 0} Roles on This Team
+          </h2>
+          <p class="text-grey-300 mt-3 max-w-2xl">
+            Each role has a different engagement level and time commitment. Find the one that fits your life and gifts.
+          </p>
+        </div>
+
+        <!-- Engagement legend -->
+        <div class="flex flex-wrap gap-4 mb-10" role="list" aria-label="Engagement level legend">
+          {Object.entries(engagementConfig).map(([level, cfg]) => (
+            <div role="listitem" class={`flex items-center gap-2 ${cfg.bg} ${cfg.color} px-4 py-2 rounded-full text-sm font-semibold`}>
+              <span aria-hidden="true">{level === 'Low' ? '🟢' : level === 'Medium' ? '🟡' : '🔴'}</span>
+              {cfg.label}: {cfg.desc}
+            </div>
+          ))}
+        </div>
+
+        <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {roles?.map((role, i) => {
+            const eng = engagementConfig[role.engagement_level] || engagementConfig.Medium;
+            const roleSpots = (role.target_headcount || 1) - (role.current_confirmed || 0);
+            return (
+              <div
+                class="role-card opacity-0 bg-white rounded-3xl p-8 border border-border hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                style={`transition-delay: ${i * 60}ms`}
+              >
+                <!-- Role header -->
+                <div class="flex items-start justify-between mb-4">
+                  <h3 class="text-lg font-bold text-prussian_blue leading-tight pr-4">{role.name}</h3>
+                  <span class={`flex-shrink-0 text-xs font-bold px-3 py-1 rounded-full ${eng.bg} ${eng.color}`}>
+                    {role.engagement_level}
+                  </span>
+                </div>
+
+                <!-- Description -->
+                <p class="text-grey-300 text-sm leading-relaxed mb-6">{role.description}</p>
+
+                <!-- Meta grid -->
+                <div class="space-y-3 text-sm">
+                  <div class="flex items-center gap-3">
+                    <svg class="w-4 h-4 text-grey-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="text-grey-300">{role.time_commitment}</span>
+                  </div>
+                  {role.min_age > 16 && (
+                    <div class="flex items-center gap-3">
+                      <svg class="w-4 h-4 text-grey-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                      </svg>
+                      <span class="text-grey-300">Age {role.min_age}+</span>
+                    </div>
+                  )}
+                  {role.background_check_required && (
+                    <div class="flex items-center gap-3">
+                      <svg class="w-4 h-4 text-amber-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                      </svg>
+                      <span class="text-amber-700 font-semibold">Background check required</span>
+                    </div>
+                  )}
+                </div>
+
+                <!-- Spots + CTA -->
+                <div class="mt-6 pt-6 border-t border-border flex items-center justify-between">
+                  <span class={`text-xs font-semibold px-3 py-1 rounded-full ${roleSpots > 0 ? 'bg-green-100 text-green-700' : 'bg-grey-100 text-grey-500'}`}>
+                    {roleSpots > 0 ? `${roleSpots} ${roleSpots === 1 ? 'spot' : 'spots'} open` : 'Reserve list'}
+                  </span>
+                  <a
+                    href={`#apply?role=${role.slug}`}
+                    class="text-sm font-bold flex items-center gap-1 hover:gap-2 transition-all duration-200 focus:ring-2 focus:ring-light_green focus:outline-none rounded"
+                    style={`color: ${team.color}`}
+                    aria-label={`Apply for ${role.name}`}
+                  >
+                    Apply
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TEAM LEAD ──────────────────────────────────────────────────────── -->
+    {team.team_lead && (
+      <section class="bg-prussian_blue py-20 px-6" aria-labelledby="team-lead-heading">
+        <div class="max-w-4xl mx-auto">
+          <div class="flex flex-col md:flex-row items-center gap-10">
+            <div class="w-32 h-32 rounded-full flex-shrink-0 flex items-center justify-center text-5xl"
+                 style={`background: ${team.color}20; border: 3px solid ${team.color}`}
+                 aria-hidden="true">
+              {team.icon}
+            </div>
+            <div>
+              <span class="text-sm font-semibold tracking-widest uppercase block mb-2" style={`color: ${team.color}`}>
+                Meet Your Team Lead
+              </span>
+              <h2 id="team-lead-heading" class="text-3xl font-extrabold text-white mb-1">{team.team_lead}</h2>
+              <p class="text-white/50 mb-4">{team.team_lead_title}</p>
+              <p class="text-white/70 leading-relaxed">{team.team_lead_bio}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- ── APPLY FORM ─────────────────────────────────────────────────────── -->
+    <section id="apply" class="bg-white py-20 px-6" aria-labelledby="apply-heading">
+      <div class="max-w-2xl mx-auto">
+        <div class="text-center mb-12">
+          <span class="text-sm font-semibold tracking-widest uppercase block mb-3" style={`color: ${team.color}`}>
+            {team.icon} {team.name}
+          </span>
+          <h2 id="apply-heading" class="text-4xl font-extrabold text-prussian_blue mb-4">
+            {spotsLeft > 0 ? 'Apply to Join This Team' : 'Join the Reserve List'}
+          </h2>
+          <p class="text-grey-300 text-lg">
+            {spotsLeft > 0
+              ? `There are ${spotsLeft} open positions on the ${team.name} team. A team leader will reach out within 48 hours.`
+              : `The ${team.name} team is currently fully staffed. Join the reserve list and we'll contact you when a spot opens.`}
+          </p>
+        </div>
+
+        <form
+          id="team-apply-form"
+          class="space-y-6 bg-surface-subtle rounded-3xl p-8 border border-border"
+          novalidate
+          aria-label={`Application form for ${team.name}`}
+        >
+          <input type="hidden" name="teamSlug" value={slug} />
+          <input type="hidden" name="teamName" value={team.name} />
+
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <label for="apply-first" class="block text-prussian_blue text-sm font-semibold mb-2">
+                First Name <span class="text-bubblegum_pink" aria-label="required">*</span>
+              </label>
+              <input type="text" id="apply-first" name="firstName" required autocomplete="given-name"
+                class="w-full bg-white border border-border text-prussian_blue placeholder-grey-300 rounded-xl px-4 py-3 focus:ring-2 focus:border-light_green focus:outline-none min-h-[44px]"
+                style="--tw-ring-color: var(--color-light_green)" placeholder="James" />
+            </div>
+            <div>
+              <label for="apply-last" class="block text-prussian_blue text-sm font-semibold mb-2">
+                Last Name <span class="text-bubblegum_pink" aria-label="required">*</span>
+              </label>
+              <input type="text" id="apply-last" name="lastName" required autocomplete="family-name"
+                class="w-full bg-white border border-border text-prussian_blue placeholder-grey-300 rounded-xl px-4 py-3 focus:ring-2 focus:border-light_green focus:outline-none min-h-[44px]"
+                placeholder="Smith" />
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <label for="apply-email" class="block text-prussian_blue text-sm font-semibold mb-2">
+                Email <span class="text-bubblegum_pink" aria-label="required">*</span>
+              </label>
+              <input type="email" id="apply-email" name="email" required autocomplete="email"
+                class="w-full bg-white border border-border text-prussian_blue placeholder-grey-300 rounded-xl px-4 py-3 focus:ring-2 focus:border-light_green focus:outline-none min-h-[44px]"
+                placeholder="james@email.com" />
+            </div>
+            <div>
+              <label for="apply-phone" class="block text-prussian_blue text-sm font-semibold mb-2">Phone</label>
+              <input type="tel" id="apply-phone" name="phone" autocomplete="tel"
+                class="w-full bg-white border border-border text-prussian_blue placeholder-grey-300 rounded-xl px-4 py-3 focus:ring-2 focus:border-light_green focus:outline-none min-h-[44px]"
+                placeholder="(623) 555-0100" />
+            </div>
+          </div>
+
+          <div>
+            <label for="apply-role" class="block text-prussian_blue text-sm font-semibold mb-2">
+              Which role interests you?
+            </label>
+            <select id="apply-role" name="roleSlug"
+              class="w-full bg-white border border-border text-prussian_blue rounded-xl px-4 py-3 focus:ring-2 focus:border-light_green focus:outline-none min-h-[44px] appearance-none">
+              <option value="">Any role — help me find my fit</option>
+              {roles?.map(role => (
+                <option value={role.slug}>{role.name} ({role.engagement_level} commitment)</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label for="apply-note" class="block text-prussian_blue text-sm font-semibold mb-2">
+              Tell us about yourself
+            </label>
+            <textarea id="apply-note" name="note" rows="3"
+              class="w-full bg-white border border-border text-prussian_blue placeholder-grey-300 rounded-xl px-4 py-3 focus:ring-2 focus:border-light_green focus:outline-none resize-none"
+              placeholder="Any relevant experience, gifts, or questions..."></textarea>
+          </div>
+
+          <div id="apply-status" role="alert" aria-live="polite" class="hidden text-sm font-semibold rounded-xl px-4 py-3"></div>
+
+          <button type="submit" id="apply-btn"
+            class="w-full font-bold py-4 px-8 rounded-full text-base hover:opacity-90 transition-all duration-200 min-h-[44px] focus:ring-2 focus:ring-offset-2 focus:outline-none flex items-center justify-center gap-2 text-prussian_blue"
+            style={`background: ${team.color}`}
+          >
+            <span id="apply-btn-text">{spotsLeft > 0 ? 'Apply to This Team' : 'Join the Reserve List'}</span>
+            <svg id="apply-spinner" class="hidden w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <Footer />
+</Layout>
+
+<script>
+  // Entrance animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target as HTMLElement;
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+        observer.unobserve(el);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll<HTMLElement>('.role-card').forEach((el, i) => {
+    el.style.transition = `opacity 0.5s ease ${i * 60}ms, transform 0.5s ease ${i * 60}ms`;
+    el.style.transform = 'translateY(20px)';
+    observer.observe(el);
+  });
+
+  // Hero stagger
+  document.querySelectorAll<HTMLElement>('.hero-eyebrow, .hero-icon, .hero-headline, .hero-sub, .hero-badges, .hero-cta, .hero-stats').forEach((el, i) => {
+    el.style.transition = `opacity 0.6s ease ${i * 100}ms, transform 0.6s ease ${i * 100}ms`;
+    el.style.transform = 'translateY(20px)';
+    setTimeout(() => {
+      el.style.opacity = '1';
+      el.style.transform = 'translateY(0)';
+    }, 100 + i * 100);
+  });
+
+  // Pre-select role from URL hash
+  const hash = window.location.hash;
+  if (hash.includes('role=')) {
+    const roleSlug = hash.split('role=')[1];
+    const select = document.getElementById('apply-role') as HTMLSelectElement;
+    if (select) select.value = roleSlug;
+  }
+
+  // Form submission
+  const form = document.getElementById('team-apply-form') as HTMLFormElement;
+  const statusEl = document.getElementById('apply-status') as HTMLElement;
+  const btnText = document.getElementById('apply-btn-text') as HTMLElement;
+  const spinner = document.getElementById('apply-spinner') as HTMLElement;
+  const btn = document.getElementById('apply-btn') as HTMLButtonElement;
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+
+    btn.disabled = true;
+    btnText.textContent = 'Submitting...';
+    spinner.classList.remove('hidden');
+    statusEl.classList.add('hidden');
+
+    const data = Object.fromEntries(new FormData(form));
+
+    try {
+      const res = await fetch('/api/volunteer-signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const json = await res.json();
+      if (res.ok) {
+        window.location.href = '/serve/thank-you?name=' + encodeURIComponent(data.firstName as string) + '&team=' + encodeURIComponent(data.teamName as string);
+      } else {
+        throw new Error(json.error || 'Submission failed');
+      }
+    } catch (err: any) {
+      statusEl.textContent = err.message || 'Something went wrong. Please try again.';
+      statusEl.className = 'text-sm font-semibold rounded-xl px-4 py-3 bg-red-100 text-red-700';
+      statusEl.classList.remove('hidden');
+      btn.disabled = false;
+      btnText.textContent = 'Apply to This Team';
+      spinner.classList.add('hidden');
+    }
+  });
+</script>

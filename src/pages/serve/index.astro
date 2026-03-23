@@ -1,0 +1,594 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navigation from '../../components/sections/Navigation.astro';
+import Footer from '../../components/sections/Footer.astro';
+import Breadcrumb from '../../components/sections/Breadcrumb.astro';
+import { supabase } from '../../lib/supabase';
+
+// Fetch volunteer teams from Supabase
+const { data: teams } = await supabase
+  .from('volunteer_teams')
+  .select('*')
+  .eq('active', true)
+  .order('sort_order');
+
+// Fetch roster stats
+const { data: rosterStats } = await supabase
+  .from('volunteer_roster')
+  .select('status, squad')
+  .eq('status', 'Active');
+
+const activeVolunteers = rosterStats?.length ?? 0;
+
+// Compute total target vs confirmed across all teams
+const totalTarget = teams?.reduce((sum, t) => sum + (t.target_headcount || 0), 0) ?? 0;
+const totalConfirmed = teams?.reduce((sum, t) => sum + (t.current_confirmed || 0), 0) ?? 0;
+const openPositions = totalTarget - totalConfirmed;
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Serve', href: '/serve' },
+];
+
+// Team color map for engagement badges
+const teamColors: Record<string, string> = {
+  'guest-services': '#4CAF82',
+  'axon-kids': '#F59E0B',
+  'production-tech': '#6366F1',
+  'worship': '#EC4899',
+  'axon-youth-serve': '#0EA5E9',
+  'setup-teardown': '#78716C',
+  'care-prayer': '#8B5CF6',
+};
+---
+
+<Layout
+  title="Serve at Axon Church | Join a Ministry Team"
+  description="Discover your place on a volunteer team at Axon Church. From Guest Services to Kids Ministry, Production, Worship, and more — find the role that fits your gifts and schedule."
+  keywords="volunteer church, serve Axon Church, church volunteer teams, ministry volunteer, church service opportunities, Buckeye AZ volunteer"
+  ogImage="/og-image.png"
+  schema={{
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Serve at Axon Church",
+    "description": "Join a volunteer team at Axon Church in Buckeye, AZ.",
+    "url": "https://axonchurch.com/serve",
+    "isPartOf": { "@type": "WebSite", "url": "https://axonchurch.com" }
+  }}
+>
+  <Navigation currentPath="/serve" />
+  <Breadcrumb items={breadcrumbs} variant="dark" />
+
+  <main id="main-content">
+
+    <!-- ── HERO ─────────────────────────────────────────────────────────── -->
+    <section
+      class="relative min-h-[70vh] flex items-center bg-prussian_blue overflow-hidden"
+      aria-labelledby="serve-hero-heading"
+    >
+      <!-- Dot-grid texture -->
+      <div class="absolute inset-0 opacity-[0.06]" aria-hidden="true">
+        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="dots" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1.5" fill="white"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#dots)"/>
+        </svg>
+      </div>
+      <!-- Green gradient orb -->
+      <div class="absolute top-0 right-0 w-[600px] h-[600px] rounded-full opacity-10 blur-3xl"
+           style="background: radial-gradient(circle, #86efac 0%, transparent 70%);"
+           aria-hidden="true"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-6 py-24 lg:py-32">
+        <div class="max-w-3xl">
+          <!-- Eyebrow -->
+          <div class="flex items-center gap-3 mb-6 hero-eyebrow opacity-0">
+            <span class="h-px w-12 bg-light_green" aria-hidden="true"></span>
+            <span class="text-light_green text-sm font-semibold tracking-widest uppercase">
+              Volunteer & Serve
+            </span>
+          </div>
+
+          <!-- Headline -->
+          <h1
+            id="serve-hero-heading"
+            class="text-5xl lg:text-7xl font-extrabold text-white leading-[1.05] mb-6 hero-headline opacity-0"
+          >
+            You Were Made<br/>
+            <span class="text-light_green">to Make a Difference.</span>
+          </h1>
+
+          <!-- Sub-copy -->
+          <p class="text-xl text-white/70 leading-relaxed mb-10 max-w-2xl hero-sub opacity-0">
+            Every Sunday, over <strong class="text-white">{totalConfirmed} volunteers</strong> give their time, talent, and heart to create an experience where people encounter God. There are <strong class="text-light_green">{openPositions} open positions</strong> waiting to be filled — one of them has your name on it.
+          </p>
+
+          <!-- CTAs -->
+          <div class="flex flex-wrap gap-4 hero-cta opacity-0">
+            <a
+              href="#teams"
+              class="inline-flex items-center gap-2 bg-light_green text-prussian_blue font-bold px-8 py-4 rounded-full text-base hover:bg-white transition-all duration-200 min-h-[44px] focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-prussian_blue focus:outline-none"
+            >
+              Explore Teams
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+              </svg>
+            </a>
+            <a
+              href="#serve-signup"
+              class="inline-flex items-center gap-2 border-2 border-white/30 text-white font-bold px-8 py-4 rounded-full text-base hover:border-light_green hover:text-light_green transition-all duration-200 min-h-[44px] focus:ring-2 focus:ring-white focus:outline-none"
+            >
+              Sign Up to Serve
+            </a>
+          </div>
+        </div>
+
+        <!-- Stat pills -->
+        <div class="mt-16 flex flex-wrap gap-6 hero-stats opacity-0">
+          <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl px-6 py-4 text-center">
+            <div class="text-3xl font-extrabold text-light_green">{totalConfirmed}</div>
+            <div class="text-white/70 text-sm mt-1">Active Volunteers</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl px-6 py-4 text-center">
+            <div class="text-3xl font-extrabold text-light_caramel">{teams?.length ?? 7}</div>
+            <div class="text-white/70 text-sm mt-1">Ministry Teams</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl px-6 py-4 text-center">
+            <div class="text-3xl font-extrabold text-bubblegum_pink">{openPositions}</div>
+            <div class="text-white/70 text-sm mt-1">Open Positions</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl px-6 py-4 text-center">
+            <div class="text-3xl font-extrabold text-white">4-Week</div>
+            <div class="text-white/70 text-sm mt-1">Squad Rotation</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── WHY SERVE ──────────────────────────────────────────────────────── -->
+    <section class="bg-white py-20 px-6" aria-labelledby="why-serve-heading">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-14">
+          <span class="text-light_green text-sm font-semibold tracking-widest uppercase block mb-3">Why It Matters</span>
+          <h2 id="why-serve-heading" class="text-4xl lg:text-5xl font-extrabold text-prussian_blue">
+            Serving Changes <em class="not-italic text-light_green">You</em> Too
+          </h2>
+          <p class="text-grey-300 text-lg mt-4 max-w-2xl mx-auto">
+            We don't just need your hands — we want your heart. Serving at Axon Church is one of the most direct paths to spiritual growth, deep community, and lasting purpose.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+          {[
+            {
+              icon: "🤝",
+              title: "You'll Find Your People",
+              body: "Volunteer teams are the tightest-knit communities in the church. You'll serve alongside the same squad every other week, building friendships that go far deeper than a Sunday handshake.",
+              color: "#4CAF82"
+            },
+            {
+              icon: "🌱",
+              title: "You'll Grow Spiritually",
+              body: "There is something that happens when you stop being a consumer and start being a contributor. Serving activates your faith in ways that sitting in a seat simply cannot.",
+              color: "#F59E0B"
+            },
+            {
+              icon: "✨",
+              title: "You'll Leave a Legacy",
+              body: "The child who feels safe in Axon Kids, the first-time guest who feels welcomed, the person who hears the gospel clearly — those moments are made possible by people like you.",
+              color: "#8B5CF6"
+            }
+          ].map(card => (
+            <div class="why-card opacity-0 bg-surface-subtle rounded-3xl p-8 border border-border hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+              <div class="text-4xl mb-4" aria-hidden="true">{card.icon}</div>
+              <h3 class="text-xl font-bold text-prussian_blue mb-3">{card.title}</h3>
+              <p class="text-grey-300 leading-relaxed">{card.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ── HOW IT WORKS ───────────────────────────────────────────────────── -->
+    <section class="bg-prussian_blue py-20 px-6" aria-labelledby="how-it-works-heading">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-14">
+          <span class="text-light_green text-sm font-semibold tracking-widest uppercase block mb-3">The Journey</span>
+          <h2 id="how-it-works-heading" class="text-4xl lg:text-5xl font-extrabold text-white">
+            From Interest to Active in 4 Steps
+          </h2>
+        </div>
+
+        <div class="grid md:grid-cols-4 gap-6">
+          {[
+            { step: "01", title: "Express Interest", desc: "Fill out the serve form below. Tell us about your gifts, your schedule, and what excites you most.", color: "text-light_green" },
+            { step: "02", title: "Discovery Interview", desc: "A team leader will reach out within 48 hours for a brief 15-minute conversation to find your best fit.", color: "text-light_caramel" },
+            { step: "03", title: "Orientation & Shadow", desc: "Attend a one-time orientation, then shadow your team for your first Sunday before going fully active.", color: "text-bubblegum_pink" },
+            { step: "04", title: "Active in Rotation", desc: "You're assigned to a Squad (A, B, C, or D) in the 4-week rotation — 2 Sundays on, 2 Sundays off.", color: "text-white" },
+          ].map((s, i) => (
+            <div class="step-card opacity-0 relative" style={`transition-delay: ${i * 100}ms`}>
+              <div class="bg-white/5 border border-white/10 rounded-3xl p-8 h-full hover:bg-white/10 transition-all duration-300">
+                <div class={`text-5xl font-black mb-4 ${s.color}`}>{s.step}</div>
+                <h3 class="text-white font-bold text-lg mb-3">{s.title}</h3>
+                <p class="text-white/60 leading-relaxed text-sm">{s.desc}</p>
+              </div>
+              {i < 3 && (
+                <div class="hidden md:block absolute top-1/2 -right-3 text-white/30 text-2xl z-10" aria-hidden="true">›</div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <!-- Squad rotation explainer -->
+        <div class="mt-12 bg-white/5 border border-white/10 rounded-3xl p-8">
+          <div class="flex flex-col md:flex-row items-start md:items-center gap-8">
+            <div class="flex-1">
+              <h3 class="text-white font-bold text-xl mb-3">The 4-Week Squad Rotation</h3>
+              <p class="text-white/60 leading-relaxed">
+                We use a 4-squad rotation so no volunteer is overextended. Squads A & C serve on weeks 1 & 3; Squads B & D serve on weeks 2 & 4. This means you serve <strong class="text-white">2 Sundays per month</strong> — and you always know your schedule weeks in advance.
+              </p>
+            </div>
+            <div class="flex gap-3 flex-shrink-0">
+              {['A','B','C','D'].map((sq, i) => (
+                <div class={`w-14 h-14 rounded-full flex items-center justify-center font-black text-lg ${i % 2 === 0 ? 'bg-light_green text-prussian_blue' : 'bg-white/10 text-white/60'}`}
+                     aria-label={`Squad ${sq} — ${i % 2 === 0 ? 'serves weeks 1 & 3' : 'serves weeks 2 & 4'}`}>
+                  {sq}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TEAMS GRID ─────────────────────────────────────────────────────── -->
+    <section id="teams" class="bg-white py-20 px-6" aria-labelledby="teams-heading">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-14">
+          <span class="text-light_green text-sm font-semibold tracking-widest uppercase block mb-3">Find Your Team</span>
+          <h2 id="teams-heading" class="text-4xl lg:text-5xl font-extrabold text-prussian_blue">
+            7 Teams. 34 Roles. One Mission.
+          </h2>
+          <p class="text-grey-300 text-lg mt-4 max-w-2xl mx-auto">
+            Every team serves a different part of the Sunday experience. Explore each one to find where your gifts fit best.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {teams?.map((team, i) => {
+            const color = teamColors[team.slug] || '#4CAF82';
+            const spotsLeft = (team.target_headcount || 0) - (team.current_confirmed || 0);
+            return (
+              <a
+                href={`/serve/${team.slug}`}
+                class="team-card opacity-0 group block bg-surface-subtle rounded-3xl overflow-hidden border border-border hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 focus:ring-2 focus:ring-light_green focus:outline-none"
+                style={`transition-delay: ${i * 60}ms`}
+                aria-label={`${team.name} — ${spotsLeft} open positions. Learn more.`}
+              >
+                <!-- Color bar -->
+                <div class="h-2" style={`background: ${color}`} aria-hidden="true"></div>
+
+                <div class="p-8">
+                  <!-- Icon + badge row -->
+                  <div class="flex items-start justify-between mb-5">
+                    <div class="text-4xl" aria-hidden="true">{team.icon}</div>
+                    <div class="flex flex-col items-end gap-2">
+                      {team.background_check_required && (
+                        <span class="text-xs font-semibold bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
+                          Background Check Required
+                        </span>
+                      )}
+                      {spotsLeft > 0 ? (
+                        <span class="text-xs font-semibold bg-green-100 text-green-800 px-3 py-1 rounded-full">
+                          {spotsLeft} Open {spotsLeft === 1 ? 'Spot' : 'Spots'}
+                        </span>
+                      ) : (
+                        <span class="text-xs font-semibold bg-grey-100 text-grey-600 px-3 py-1 rounded-full">
+                          Fully Staffed
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <!-- Team name + tagline -->
+                  <h3 class="text-xl font-bold text-prussian_blue mb-2 group-hover:text-light_green transition-colors duration-200">
+                    {team.name}
+                  </h3>
+                  <p class="text-grey-300 text-sm leading-relaxed mb-6 line-clamp-2">
+                    {team.tagline}
+                  </p>
+
+                  <!-- Meta row -->
+                  <div class="flex items-center justify-between text-sm">
+                    <div class="flex items-center gap-2 text-grey-300">
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      </svg>
+                      <span>{team.current_confirmed}/{team.target_headcount} filled</span>
+                    </div>
+                    <span class="text-light_green font-semibold flex items-center gap-1 group-hover:gap-2 transition-all duration-200">
+                      Learn More
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                      </svg>
+                    </span>
+                  </div>
+
+                  <!-- Capacity bar -->
+                  <div class="mt-4" role="progressbar"
+                       aria-valuenow={team.current_confirmed}
+                       aria-valuemin={0}
+                       aria-valuemax={team.target_headcount}
+                       aria-label={`${team.name} staffing: ${team.current_confirmed} of ${team.target_headcount} positions filled`}>
+                    <div class="h-1.5 bg-border rounded-full overflow-hidden">
+                      <div
+                        class="h-full rounded-full transition-all duration-1000"
+                        style={`width: ${Math.min(100, Math.round((team.current_confirmed / Math.max(1, team.target_headcount)) * 100))}%; background: ${color}`}
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+
+    <!-- ── QUICK SERVE SIGNUP FORM ────────────────────────────────────────── -->
+    <section id="serve-signup" class="bg-prussian_blue py-20 px-6" aria-labelledby="signup-heading">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-12">
+          <span class="text-light_green text-sm font-semibold tracking-widest uppercase block mb-3">Get Started</span>
+          <h2 id="signup-heading" class="text-4xl lg:text-5xl font-extrabold text-white mb-4">
+            Ready to Serve?
+          </h2>
+          <p class="text-white/60 text-lg">
+            Fill out this short form and a team leader will reach out within 48 hours to find your perfect fit.
+          </p>
+        </div>
+
+        <form
+          id="serve-form"
+          class="bg-white/5 border border-white/10 rounded-3xl p-8 space-y-6"
+          novalidate
+          aria-label="Volunteer interest form"
+        >
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <label for="first-name" class="block text-white/80 text-sm font-semibold mb-2">
+                First Name <span class="text-bubblegum_pink" aria-label="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="first-name"
+                name="firstName"
+                required
+                autocomplete="given-name"
+                class="w-full bg-white/10 border border-white/20 text-white placeholder-white/40 rounded-xl px-4 py-3 focus:ring-2 focus:ring-light_green focus:border-light_green focus:outline-none transition-colors min-h-[44px]"
+                placeholder="James"
+              />
+            </div>
+            <div>
+              <label for="last-name" class="block text-white/80 text-sm font-semibold mb-2">
+                Last Name <span class="text-bubblegum_pink" aria-label="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="last-name"
+                name="lastName"
+                required
+                autocomplete="family-name"
+                class="w-full bg-white/10 border border-white/20 text-white placeholder-white/40 rounded-xl px-4 py-3 focus:ring-2 focus:ring-light_green focus:border-light_green focus:outline-none transition-colors min-h-[44px]"
+                placeholder="Smith"
+              />
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <label for="email" class="block text-white/80 text-sm font-semibold mb-2">
+                Email Address <span class="text-bubblegum_pink" aria-label="required">*</span>
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                required
+                autocomplete="email"
+                class="w-full bg-white/10 border border-white/20 text-white placeholder-white/40 rounded-xl px-4 py-3 focus:ring-2 focus:ring-light_green focus:border-light_green focus:outline-none transition-colors min-h-[44px]"
+                placeholder="james@email.com"
+              />
+            </div>
+            <div>
+              <label for="phone" class="block text-white/80 text-sm font-semibold mb-2">
+                Phone Number
+              </label>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                autocomplete="tel"
+                class="w-full bg-white/10 border border-white/20 text-white placeholder-white/40 rounded-xl px-4 py-3 focus:ring-2 focus:ring-light_green focus:border-light_green focus:outline-none transition-colors min-h-[44px]"
+                placeholder="(623) 555-0100"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="team-interest" class="block text-white/80 text-sm font-semibold mb-2">
+              Which team interests you most? <span class="text-bubblegum_pink" aria-label="required">*</span>
+            </label>
+            <select
+              id="team-interest"
+              name="teamSlug"
+              required
+              class="w-full bg-white/10 border border-white/20 text-white rounded-xl px-4 py-3 focus:ring-2 focus:ring-light_green focus:border-light_green focus:outline-none transition-colors min-h-[44px] appearance-none"
+            >
+              <option value="" class="bg-prussian_blue">Select a team...</option>
+              {teams?.map(team => (
+                <option value={team.slug} class="bg-prussian_blue">{team.icon} {team.name}</option>
+              ))}
+              <option value="not-sure" class="bg-prussian_blue">I'm not sure yet — help me find my fit</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="availability" class="block text-white/80 text-sm font-semibold mb-2">
+              Availability
+            </label>
+            <select
+              id="availability"
+              name="availability"
+              class="w-full bg-white/10 border border-white/20 text-white rounded-xl px-4 py-3 focus:ring-2 focus:ring-light_green focus:border-light_green focus:outline-none transition-colors min-h-[44px] appearance-none"
+            >
+              <option value="" class="bg-prussian_blue">Select your availability...</option>
+              <option value="2-sundays-month" class="bg-prussian_blue">2 Sundays per month (standard rotation)</option>
+              <option value="every-sunday" class="bg-prussian_blue">Every Sunday</option>
+              <option value="weekday-evenings" class="bg-prussian_blue">Weekday evenings (Youth / Worship rehearsal)</option>
+              <option value="flexible" class="bg-prussian_blue">Flexible — let's talk</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="serve-note" class="block text-white/80 text-sm font-semibold mb-2">
+              Anything else you'd like us to know?
+            </label>
+            <textarea
+              id="serve-note"
+              name="note"
+              rows="3"
+              class="w-full bg-white/10 border border-white/20 text-white placeholder-white/40 rounded-xl px-4 py-3 focus:ring-2 focus:ring-light_green focus:border-light_green focus:outline-none transition-colors resize-none"
+              placeholder="Tell us about your gifts, experience, or any questions you have..."
+            ></textarea>
+          </div>
+
+          <!-- Status message -->
+          <div id="form-status" role="alert" aria-live="polite" class="hidden text-sm font-semibold rounded-xl px-4 py-3"></div>
+
+          <button
+            type="submit"
+            id="submit-btn"
+            class="w-full bg-light_green text-prussian_blue font-bold py-4 px-8 rounded-full text-base hover:bg-white transition-all duration-200 min-h-[44px] focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-prussian_blue focus:outline-none flex items-center justify-center gap-2"
+          >
+            <span id="btn-text">Submit My Interest</span>
+            <svg id="btn-spinner" class="hidden w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ── TESTIMONIAL ────────────────────────────────────────────────────── -->
+    <section class="bg-white py-20 px-6" aria-labelledby="testimonial-heading">
+      <div class="max-w-4xl mx-auto text-center">
+        <div class="text-6xl mb-6" aria-hidden="true">❝</div>
+        <blockquote class="text-2xl lg:text-3xl font-semibold text-prussian_blue leading-relaxed mb-8">
+          I came to Axon Church as a visitor. I started serving in Guest Services six months later. That decision changed my life more than any sermon I've ever heard.
+        </blockquote>
+        <cite class="not-italic">
+          <div class="font-bold text-prussian_blue">Marcus Webb</div>
+          <div class="text-grey-300 text-sm">Guest Services Director · Axon Church Member since 2019</div>
+        </cite>
+      </div>
+    </section>
+
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  // ── Entrance animations ──────────────────────────────────────────────────
+  const animateIn = (selector: string, delay = 0) => {
+    const els = document.querySelectorAll<HTMLElement>(selector);
+    els.forEach((el, i) => {
+      const d = delay + i * 80;
+      el.style.transition = `opacity 0.6s ease ${d}ms, transform 0.6s ease ${d}ms`;
+      el.style.transform = 'translateY(24px)';
+    });
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target as HTMLElement;
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0)';
+          observer.unobserve(el);
+        }
+      });
+    }, { threshold: 0.1 });
+    els.forEach(el => observer.observe(el));
+  };
+
+  // Hero stagger
+  document.querySelectorAll<HTMLElement>('.hero-eyebrow, .hero-headline, .hero-sub, .hero-cta, .hero-stats').forEach((el, i) => {
+    el.style.transition = `opacity 0.7s ease ${i * 120}ms, transform 0.7s ease ${i * 120}ms`;
+    el.style.transform = 'translateY(20px)';
+    setTimeout(() => {
+      el.style.opacity = '1';
+      el.style.transform = 'translateY(0)';
+    }, 100 + i * 120);
+  });
+
+  animateIn('.why-card');
+  animateIn('.step-card');
+  animateIn('.team-card');
+
+  // ── Form submission ──────────────────────────────────────────────────────
+  const form = document.getElementById('serve-form') as HTMLFormElement;
+  const statusEl = document.getElementById('form-status') as HTMLElement;
+  const btnText = document.getElementById('btn-text') as HTMLElement;
+  const btnSpinner = document.getElementById('btn-spinner') as HTMLElement;
+  const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    submitBtn.disabled = true;
+    btnText.textContent = 'Submitting...';
+    btnSpinner.classList.remove('hidden');
+    statusEl.classList.add('hidden');
+
+    const data = Object.fromEntries(new FormData(form));
+
+    try {
+      const res = await fetch('/api/volunteer-signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const json = await res.json();
+
+      if (res.ok) {
+        window.location.href = '/serve/thank-you?name=' + encodeURIComponent(data.firstName as string);
+      } else {
+        throw new Error(json.error || 'Submission failed');
+      }
+    } catch (err: any) {
+      statusEl.textContent = err.message || 'Something went wrong. Please try again.';
+      statusEl.className = 'text-sm font-semibold rounded-xl px-4 py-3 bg-red-500/20 text-red-300';
+      statusEl.classList.remove('hidden');
+      submitBtn.disabled = false;
+      btnText.textContent = 'Submit My Interest';
+      btnSpinner.classList.add('hidden');
+    }
+  });
+</script>
