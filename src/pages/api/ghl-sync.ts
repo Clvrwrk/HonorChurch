@@ -13,6 +13,14 @@
  *   5. POST /api/ghl-sync?type=single&table=events&id=<uuid>  — single record
  *
  * Security: requires X-Sync-Secret header matching SYNC_SECRET env var
+ *
+ * GHL Custom Object Keys (pre-existing in GHL):
+ *   - custom_objects.events            (primary: event_id)
+ *   - custom_objects.ministries        (primary: ministry_id)
+ *   - custom_objects.volunteer_positions (primary: volunteer_position_id)
+ *
+ * NOTE: Properties must be added to these schemas via GHL UI before sync works.
+ * See /home/ubuntu/ghl-setup-guide.md for step-by-step instructions.
  */
 
 import type { APIRoute } from 'astro';
@@ -32,11 +40,6 @@ const GHL_HEADERS  = {
 
 // ─── GHL API helpers ──────────────────────────────────────────────────────────
 
-async function ghlGet(path: string) {
-  const r = await fetch(`${GHL_BASE}${path}`, { headers: GHL_HEADERS });
-  return r.json();
-}
-
 async function ghlPost(path: string, body: Record<string, unknown>) {
   const r = await fetch(`${GHL_BASE}${path}`, {
     method: 'POST',
@@ -55,72 +58,13 @@ async function ghlPut(path: string, body: Record<string, unknown>) {
   return r.json();
 }
 
-// ─── Schema management ────────────────────────────────────────────────────────
-
-const SCHEMAS = [
-  {
-    key: 'custom_objects.church_event',
-    labels: { singular: 'Church Event', plural: 'Church Events' },
-    description: 'Events hosted by Axon Church, synced from website database',
-    primaryDisplayPropertyDetails: {
-      key: 'custom_objects.church_event.title',
-      name: 'Event Title',
-      dataType: 'TEXT',
-    },
-  },
-  {
-    key: 'custom_objects.church_ministry',
-    labels: { singular: 'Church Ministry', plural: 'Church Ministries' },
-    description: 'Ministry programs at Axon Church, synced from website database',
-    primaryDisplayPropertyDetails: {
-      key: 'custom_objects.church_ministry.name',
-      name: 'Ministry Name',
-      dataType: 'TEXT',
-    },
-  },
-  {
-    key: 'custom_objects.volunteer_position',
-    labels: { singular: 'Volunteer Position', plural: 'Volunteer Positions' },
-    description: 'Open volunteer roles at Axon Church, synced from website database',
-    primaryDisplayPropertyDetails: {
-      key: 'custom_objects.volunteer_position.role_name',
-      name: 'Role Name',
-      dataType: 'TEXT',
-    },
-  },
-];
-
-async function ensureSchemas(): Promise<Record<string, string>> {
-  const existing = await ghlGet(`/objects/?locationId=${GHL_LOC_ID}`);
-  const existingMap: Record<string, string> = {};
-  for (const obj of (existing.objects || [])) {
-    existingMap[obj.key] = obj.id;
-  }
-
-  const schemaIds: Record<string, string> = {};
-  for (const schema of SCHEMAS) {
-    if (existingMap[schema.key]) {
-      schemaIds[schema.key] = existingMap[schema.key];
-    } else {
-      const result = await ghlPost('/objects/', {
-        ...schema,
-        locationId: GHL_LOC_ID,
-      });
-      const id = result?.object?.id || result?.id;
-      if (id) schemaIds[schema.key] = id;
-      await new Promise(r => setTimeout(r, 500));
-    }
-  }
-  return schemaIds;
-}
-
 // ─── Record helpers ───────────────────────────────────────────────────────────
 
-async function searchRecord(objectKey: string, supabaseId: string): Promise<string | null> {
+async function searchRecord(objectKey: string, fieldKey: string, value: string): Promise<string | null> {
   try {
     const result = await ghlPost(`/objects/${objectKey}/records/search`, {
       locationId: GHL_LOC_ID,
-      filters: [{ field: `${objectKey}.supabase_id`, operator: 'eq', value: supabaseId }],
+      filters: [{ field: fieldKey, operator: 'eq', value }],
     });
     const records = result?.records || [];
     return records[0]?.id || null;
@@ -131,16 +75,18 @@ async function searchRecord(objectKey: string, supabaseId: string): Promise<stri
 
 async function upsertRecord(
   objectKey: string,
-  supabaseId: string,
+  primaryFieldKey: string,
+  primaryValue: string,
   properties: Record<string, unknown>
 ): Promise<{ id: string; action: 'created' | 'updated' | 'error'; error?: string }> {
+  // Remove null/undefined/empty values
   const clean: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(properties)) {
     if (v !== null && v !== undefined && v !== '') clean[k] = v;
   }
 
-  // Check if record already exists
-  const existingId = await searchRecord(objectKey, supabaseId);
+  // Check if record already exists by primary field
+  const existingId = await searchRecord(objectKey, primaryFieldKey, primaryValue);
 
   if (existingId) {
     const result = await ghlPut(`/objects/${objectKey}/records/${existingId}`, {
@@ -154,7 +100,7 @@ async function upsertRecord(
       properties: clean,
     });
     const id = result?.record?.id || result?.id;
-    if (!id) return { id: '', action: 'error', error: JSON.stringify(result).slice(0, 200) };
+    if (!id) return { id: '', action: 'error', error: JSON.stringify(result).slice(0, 300) };
     return { id, action: 'created' };
   }
 }
@@ -164,34 +110,45 @@ async function upsertRecord(
 async function syncEvents(supabase: ReturnType<typeof createClient>, singleId?: string) {
   let query = supabase
     .from('events')
-    .select('id,title,slug,category,start_date,end_date,event_time,location,description,price,is_active,is_featured')
+    .select('id,title,slug,category,start_date,end_date,event_time,location,description,price,is_active,is_featured,phase')
     .eq('is_active', true);
   if (singleId) query = query.eq('id', singleId) as typeof query;
 
-  const { data: events } = await query;
+  const { data: events, error } = await query;
+  if (error) return { synced: 0, failed: 0, error: error.message, records: [] };
   if (!events?.length) return { synced: 0, failed: 0, records: [] };
 
   const results = [];
   for (const e of events) {
-    const r = await upsertRecord('custom_objects.church_event', e.id, {
-      'custom_objects.church_event.title':       e.title,
-      'custom_objects.church_event.slug':        e.slug,
-      'custom_objects.church_event.category':    e.category,
-      'custom_objects.church_event.start_date':  e.start_date,
-      'custom_objects.church_event.end_date':    e.end_date,
-      'custom_objects.church_event.event_time':  e.event_time,
-      'custom_objects.church_event.location':    e.location,
-      'custom_objects.church_event.description': (e.description || '').slice(0, 500),
-      'custom_objects.church_event.price':       e.price || 'Free',
-      'custom_objects.church_event.supabase_id': e.id,
-    });
+    // Use Supabase UUID as the GHL event_id primary field
+    const r = await upsertRecord(
+      'custom_objects.events',
+      'custom_objects.events.event_id',
+      e.id,
+      {
+        'custom_objects.events.event_id':    e.id,
+        'custom_objects.events.title':       e.title,
+        'custom_objects.events.slug':        e.slug,
+        'custom_objects.events.category':    e.category,
+        'custom_objects.events.start_date':  e.start_date,
+        'custom_objects.events.end_date':    e.end_date,
+        'custom_objects.events.event_time':  e.event_time,
+        'custom_objects.events.location':    e.location,
+        'custom_objects.events.description': (e.description || '').slice(0, 500),
+        'custom_objects.events.price':       e.price || 'Free',
+        'custom_objects.events.phase':       e.phase,
+        'custom_objects.events.supabase_id': e.id,
+      }
+    );
     results.push({ title: e.title, ...r });
-    // Update ghl_event_id in Supabase if newly created
+
+    // Write GHL record ID back to Supabase
     if (r.action === 'created' && r.id) {
       await supabase.from('events').update({ ghl_event_id: r.id }).eq('id', e.id);
     }
     await new Promise(res => setTimeout(res, 300));
   }
+
   return {
     synced: results.filter(r => r.action !== 'error').length,
     failed: results.filter(r => r.action === 'error').length,
@@ -206,28 +163,36 @@ async function syncMinistries(supabase: ReturnType<typeof createClient>, singleI
     .eq('is_active', true);
   if (singleId) query = query.eq('id', singleId) as typeof query;
 
-  const { data: ministries } = await query;
+  const { data: ministries, error } = await query;
+  if (error) return { synced: 0, failed: 0, error: error.message, records: [] };
   if (!ministries?.length) return { synced: 0, failed: 0, records: [] };
 
   const results = [];
   for (const m of ministries) {
     const director = (m.director && typeof m.director === 'object') ? m.director as Record<string, string> : {};
-    const r = await upsertRecord('custom_objects.church_ministry', m.id, {
-      'custom_objects.church_ministry.name':         m.name,
-      'custom_objects.church_ministry.slug':         m.slug,
-      'custom_objects.church_ministry.category':     m.category,
-      'custom_objects.church_ministry.tagline':      m.tagline,
-      'custom_objects.church_ministry.description':  (m.description || '').slice(0, 500),
-      'custom_objects.church_ministry.status':       m.status,
-      'custom_objects.church_ministry.meeting_time': m.meeting_time,
-      'custom_objects.church_ministry.location':     m.location,
-      'custom_objects.church_ministry.audience':     m.target_audience,
-      'custom_objects.church_ministry.director':     director.name || '',
-      'custom_objects.church_ministry.supabase_id':  m.id,
-    });
+    const r = await upsertRecord(
+      'custom_objects.ministries',
+      'custom_objects.ministries.ministry_id',
+      m.id,
+      {
+        'custom_objects.ministries.ministry_id':   m.id,
+        'custom_objects.ministries.name':          m.name,
+        'custom_objects.ministries.slug':          m.slug,
+        'custom_objects.ministries.category':      m.category,
+        'custom_objects.ministries.tagline':       m.tagline,
+        'custom_objects.ministries.description':   (m.description || '').slice(0, 500),
+        'custom_objects.ministries.status':        m.status,
+        'custom_objects.ministries.meeting_time':  m.meeting_time,
+        'custom_objects.ministries.location':      m.location,
+        'custom_objects.ministries.target_audience': m.target_audience,
+        'custom_objects.ministries.director_name': director.name || '',
+        'custom_objects.ministries.supabase_id':   m.id,
+      }
+    );
     results.push({ name: m.name, ...r });
     await new Promise(res => setTimeout(res, 300));
   }
+
   return {
     synced: results.filter(r => r.action !== 'error').length,
     failed: results.filter(r => r.action === 'error').length,
@@ -241,25 +206,32 @@ async function syncVolunteerPositions(supabase: ReturnType<typeof createClient>,
     .select('id,team_slug,team_name,role_name,engagement_level,description,commitment,squad_eligible,ghl_tag');
   if (singleId) query = query.eq('id', singleId) as typeof query;
 
-  const { data: positions } = await query;
+  const { data: positions, error } = await query;
+  if (error) return { synced: 0, failed: 0, error: error.message, records: [] };
   if (!positions?.length) return { synced: 0, failed: 0, records: [] };
 
   const results = [];
   for (const p of positions) {
-    const r = await upsertRecord('custom_objects.volunteer_position', p.id, {
-      'custom_objects.volunteer_position.role_name':        p.role_name,
-      'custom_objects.volunteer_position.team_name':        p.team_name,
-      'custom_objects.volunteer_position.team_slug':        p.team_slug,
-      'custom_objects.volunteer_position.engagement_level': p.engagement_level,
-      'custom_objects.volunteer_position.description':      (p.description || '').slice(0, 500),
-      'custom_objects.volunteer_position.commitment':       p.commitment,
-      'custom_objects.volunteer_position.ghl_tag':          p.ghl_tag,
-      'custom_objects.volunteer_position.squad_eligible':   p.squad_eligible,
-      'custom_objects.volunteer_position.position_id':      p.id,
-    });
+    const r = await upsertRecord(
+      'custom_objects.volunteer_positions',
+      'custom_objects.volunteer_positions.volunteer_position_id',
+      p.id,
+      {
+        'custom_objects.volunteer_positions.volunteer_position_id': p.id,
+        'custom_objects.volunteer_positions.role_name':             p.role_name,
+        'custom_objects.volunteer_positions.team_name':             p.team_name,
+        'custom_objects.volunteer_positions.team_slug':             p.team_slug,
+        'custom_objects.volunteer_positions.engagement_level':      p.engagement_level,
+        'custom_objects.volunteer_positions.description':           (p.description || '').slice(0, 500),
+        'custom_objects.volunteer_positions.commitment':            p.commitment,
+        'custom_objects.volunteer_positions.ghl_tag':               p.ghl_tag,
+        'custom_objects.volunteer_positions.squad_eligible':        p.squad_eligible,
+      }
+    );
     results.push({ role: p.role_name, team: p.team_name, ...r });
     await new Promise(res => setTimeout(res, 300));
   }
+
   return {
     synced: results.filter(r => r.action !== 'error').length,
     failed: results.filter(r => r.action === 'error').length,
@@ -286,9 +258,6 @@ export const POST: APIRoute = async ({ request, url }) => {
   );
 
   try {
-    // Ensure schemas exist first
-    await ensureSchemas();
-
     let results: Record<string, unknown> = {};
 
     if (syncType === 'all' || syncType === 'events' || (syncType === 'single' && table === 'events')) {
@@ -320,6 +289,11 @@ export const GET: APIRoute = async ({ url }) => {
   }
   return new Response(JSON.stringify({
     status: 'ready',
+    ghl_objects: {
+      events: 'custom_objects.events (primary: event_id)',
+      ministries: 'custom_objects.ministries (primary: ministry_id)',
+      volunteer_positions: 'custom_objects.volunteer_positions (primary: volunteer_position_id)',
+    },
     endpoints: {
       'POST /api/ghl-sync?type=all': 'Full backfill',
       'POST /api/ghl-sync?type=events': 'Events only',
