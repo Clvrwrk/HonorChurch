@@ -179,7 +179,7 @@ async function handleEventRegistration(
 
   // Upsert the registration into event_checkins (match by email + event_id)
   const checkinData = {
-    church_id: '00000000-0000-0000-0000-000000000001', // axon-church UUID
+    church_id: '4e64839b-385b-4789-b2a2-25df9ac8d7cd', // Axon Church UUID
     event_id: eventId,
     ghl_contact_id: contactId,
     first_name: firstName,
@@ -336,9 +336,9 @@ async function handleObjectSync(
     } else {
       result = await supabase.from('events').insert({
         ...updates,
+        church_id: '4e64839b-385b-4789-b2a2-25df9ac8d7cd',
         ghl_record_id: ghlRecordId,
         is_active: true,
-        church_id: '00000000-0000-0000-0000-000000000001',
       });
     }
 
@@ -371,7 +371,7 @@ async function handleObjectSync(
         ...updates,
         ghl_record_id: ghlRecordId,
         is_active: true,
-        church_id: '00000000-0000-0000-0000-000000000001',
+        church_id: '4e64839b-385b-4789-b2a2-25df9ac8d7cd',
       });
     }
 
