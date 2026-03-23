@@ -16,227 +16,580 @@ const liveLifeGroups = liveMinistries.filter(m => m.category === 'life-groups');
 
 // Build display arrays from live data (with static fallback)
 const nextSteps = liveNextSteps.length > 0
-  ? liveNextSteps.map(m => ({ id: m.id, name: m.name, tagline: m.tagline || '', description: m.description || '', meetingTime: m.meeting_time || '', status: m.status || 'Open for Enrollment', color: m.color || 'blue', cta: m.cta_text || 'Learn More' }))
+  ? liveNextSteps.map(m => ({
+      slug: m.slug || m.id,
+      name: m.name,
+      tagline: m.tagline || '',
+      description: m.description || '',
+      meetingTime: m.meeting_time || '',
+      status: m.status || 'Open for Enrollment',
+      color: m.color || 'green',
+      cta: m.cta_text || 'Learn More',
+      step: 1,
+    }))
   : [
-    { id: 'baptism', name: 'Baptism', tagline: 'A public declaration of your faith in Jesus', description: 'Baptism is a beautiful step of obedience that shows the world you are a follower of Jesus Christ.', meetingTime: 'Monthly — First Sunday', status: 'Open for Enrollment', color: 'blue', cta: 'Schedule Your Baptism' },
-    { id: 'membership', name: 'Church Membership', tagline: 'Become part of the Axon family', description: 'Membership at Axon means you are all in—committed to our mission, connected to our community.', meetingTime: 'Monthly Discovery Class — 2nd Sunday', status: 'Open for Enrollment', color: 'green', cta: 'Start Membership Process' },
-    { id: 'discovery', name: 'Discovery Class', tagline: 'Learn about Axon Church story, beliefs, and how to get connected', description: 'Our Discovery Class is the perfect first step for anyone wanting to understand who we are.', meetingTime: 'Monthly — 3rd Sunday after service', status: 'Open for Enrollment', color: 'purple', cta: 'Register for Discovery' },
+    { slug: 'baptism', name: 'Baptism', tagline: 'A public declaration of your faith in Jesus', description: 'Baptism is a beautiful step of obedience that shows the world you are a follower of Jesus Christ. It is not what saves you — it is how you show the world you are saved.', meetingTime: 'Monthly — First Sunday', status: 'Open for Enrollment', color: 'green', cta: 'Schedule Your Baptism', step: 1 },
+    { slug: 'discovery-class', name: 'Discovery Class', tagline: 'Learn our story, beliefs, and how to get connected', description: 'A 90-minute journey through who Axon Church is, what we believe, and how you can find your place in our community.', meetingTime: 'Monthly — 3rd Sunday after service', status: 'Open for Enrollment', color: 'caramel', cta: 'Register for Discovery', step: 2 },
+    { slug: 'church-membership', name: 'Church Membership', tagline: 'Become part of the Axon family', description: 'Membership at Axon means you are all in — committed to our mission, connected to our community, and invested in the next generation.', meetingTime: 'Monthly Discovery Class — 2nd Sunday', status: 'Open for Enrollment', color: 'pink', cta: 'Start Membership Process', step: 3 },
   ];
 
 const ageGroups = liveAgeGroups.length > 0
-  ? liveAgeGroups.map(m => ({ id: m.id, name: m.name, tagline: m.tagline || '', description: m.description || '', features: [] as string[], image: m.image_url || 'https://images.unsplash.com/photo-1565425518476-3229123699c5?w=800&q=80', color: m.color || 'blue' }))
+  ? liveAgeGroups.map(m => ({
+      slug: m.slug || m.id,
+      name: m.name,
+      tagline: m.tagline || '',
+      description: m.description || '',
+      features: [] as string[],
+      image: m.image_url || '/images/community.png',
+      color: m.color || 'green',
+      ageRange: '',
+    }))
   : [
-    { id: 'axon-kids', name: 'Axon Kids', tagline: 'Where kids encounter God love', description: 'Birth through 5th Grade. Sundays 9:00 AM & 11:00 AM in the Kids Wing.', features: ['Age-appropriate classrooms', 'Interactive Bible lessons', 'Live worship for kids', 'Special events and VBS'] as string[], image: 'https://images.unsplash.com/photo-1565425518476-3229123699c5?w=800&q=80', color: 'blue' },
-    { id: 'axon-youth', name: 'Axon Youth', tagline: 'Middle and High School students on fire for God', description: '6th through 12th Grade. Fridays 6:30 PM.', features: ['Friday night gatherings', 'Small groups by grade level', 'Summer camps and retreats', 'Mission trips'] as string[], image: 'https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=800&q=80', color: 'purple' },
-    { id: 'young-adults', name: 'Young Adults', tagline: 'Navigating faith, career, and relationships together', description: 'Ages 18-30. Bi-weekly Thursdays 7 PM.', features: ['Weekly gatherings with teaching', 'Social events', 'Career and calling workshops'] as string[], image: 'https://images.unsplash.com/photo-1758275557348-23950a3ddeae?w=800&q=80', color: 'green' },
-    { id: 'adults-seniors', name: 'Adults & Seniors', tagline: 'Deepening faith through biblical teaching', description: 'Adults of all ages and life stages. Various times throughout the week.', features: ['Life stage specific groups', 'Marriage enrichment', 'Prayer ministries'] as string[], image: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=800&q=80', color: 'orange' },
+    { slug: 'axon-kids', name: 'Axon Kids', tagline: 'Where kids encounter God\'s love', description: 'Birth through 5th Grade. Safe, fun, and faith-filled environments every Sunday.', features: ['Age-appropriate classrooms (Birth–5th Grade)', 'Interactive Bible lessons & live worship', 'Trained, background-checked volunteers', 'Special events including VBS'] as string[], image: '/images/kids-ministry.png', color: 'green', ageRange: 'Birth – 5th Grade' },
+    { slug: 'axon-youth', name: 'Axon Youth', tagline: 'Middle and High School students on fire for God', description: 'Fridays 6:30 PM. A community where students belong, grow, and lead.', features: ['Friday night gatherings with worship & teaching', 'Small groups by grade level', 'Summer camps and retreats', 'Mission trips & service projects'] as string[], image: '/images/axon-youth.png', color: 'caramel', ageRange: '6th – 12th Grade' },
+    { slug: 'young-adults', name: 'Young Adults', tagline: 'Navigating faith, career, and relationships together', description: 'Bi-weekly Thursdays 7 PM. Real community for the 18–30 season of life.', features: ['Weekly gatherings with relevant teaching', 'Social events and community nights', 'Career and calling workshops', 'Mentorship connections'] as string[], image: '/images/community.png', color: 'pink', ageRange: 'Ages 18–30' },
+    { slug: 'adults-seniors', name: 'Adults & Seniors', tagline: 'Deepening faith through biblical teaching', description: 'Adults of all ages and life stages. Various times throughout the week.', features: ['Life-stage specific groups', 'Marriage enrichment programs', 'Prayer and intercession ministries', 'Senior fellowship gatherings'] as string[], image: '/images/leadership-team.png', color: 'green', ageRange: 'All Adult Ages' },
   ];
 
 const serveOpportunities = liveServe.length > 0
-  ? liveServe.map(m => ({ name: m.name, tagline: m.tagline || '', icon: 'globe', color: m.color || 'blue' }))
+  ? liveServe.map(m => ({
+      slug: m.slug || m.id,
+      name: m.name,
+      tagline: m.tagline || '',
+      icon: 'globe',
+      color: m.color || 'green',
+    }))
   : [
-    { name: 'Outreach & Missions', tagline: 'Serving locally and globally to share God love', icon: 'globe', color: 'blue' },
-    { name: 'Worship Team', tagline: 'Use your musical gifts to lead people into the presence of God', icon: 'music', color: 'purple' },
-    { name: 'Hospitality & Greeters', tagline: 'Create the first impression of favor every Sunday', icon: 'heart', color: 'green' },
-    { name: 'Tech & Production', tagline: 'Run lights, sound, and video to support every service', icon: 'monitor', color: 'slate' },
-    { name: 'Prayer Ministry', tagline: 'Intercede for our church, city, and the nations', icon: 'hands', color: 'amber' },
-    { name: 'Kids & Youth Team', tagline: 'Invest in the next generation by leading small groups', icon: 'users', color: 'pink' },
+    { slug: 'outreach-missions', name: 'Outreach & Missions', tagline: 'Serving locally and globally to share God\'s love', icon: 'globe', color: 'green' },
+    { slug: 'worship-arts', name: 'Worship Team', tagline: 'Use your musical gifts to lead people into God\'s presence', icon: 'music', color: 'caramel' },
+    { slug: 'guest-services', name: 'Hospitality & Greeters', tagline: 'Create the first impression of favor every Sunday', icon: 'heart', color: 'pink' },
+    { slug: 'tech-production', name: 'Tech & Production', tagline: 'Run lights, sound, and video to support every service', icon: 'monitor', color: 'green' },
+    { slug: 'prayer-ministry', name: 'Prayer Ministry', tagline: 'Intercede for our church, city, and the nations', icon: 'hands', color: 'caramel' },
+    { slug: 'kids-youth-team', name: 'Kids & Youth Team', tagline: 'Invest in the next generation by leading small groups', icon: 'users', color: 'pink' },
   ];
+
+const colorMap: Record<string, { bg: string; text: string; border: string; badge: string }> = {
+  green:   { bg: 'bg-light_green/10',   text: 'text-light_green',   border: 'border-light_green/30',   badge: 'bg-light_green/20 text-prussian_blue' },
+  caramel: { bg: 'bg-light_caramel/10', text: 'text-light_caramel', border: 'border-light_caramel/30', badge: 'bg-light_caramel/20 text-prussian_blue' },
+  pink:    { bg: 'bg-bubblegum_pink/10', text: 'text-bubblegum_pink', border: 'border-bubblegum_pink/30', badge: 'bg-bubblegum_pink/20 text-white' },
+};
+
+function getColor(c: string) {
+  return colorMap[c] || colorMap['green'];
+}
 ---
 
-<Layout title="Ministries | Axon Church" description="Find your place in the Axon family — next steps, age groups, small groups, and serving opportunities in Buckeye, AZ.">
-  <Navigation />
+<Layout
+  title="Ministries | Axon Church — Find Your Place in Buckeye, AZ"
+  description="From Baptism and Discovery Class to Axon Kids, Youth, and serving opportunities — find your next step in faith at Axon Church in Buckeye, AZ."
+  keywords="Axon Church ministries, Axon Kids, Axon Youth, church small groups Buckeye AZ, baptism class, church membership, Discovery Class, serve at church"
+  schemaType="CollectionPage"
+  schemaName="Ministries — Axon Church"
+  ogImage="/images/og-default.png"
+>
+  <Navigation church={church} />
 
-  <main>
-    <!-- Hero -->
-    <section class="relative pt-32 pb-20 bg-axon-primary overflow-hidden">
-      <div class="absolute inset-0 opacity-5" style="background-image: radial-gradient(circle at 1px 1px, #86efac 1px, transparent 0); background-size: 40px 40px;"></div>
-      <div class="relative z-10 max-w-5xl mx-auto px-6 lg:px-8 text-center">
-        <p class="text-axon-accent-green text-sm font-semibold tracking-widest uppercase mb-4">Connect & Grow</p>
-        <h1 class="text-5xl lg:text-7xl font-bold text-white leading-tight mb-6">
-          Find Your<br /><span class="text-axon-accent-green">Place</span>
-        </h1>
-        <p class="text-xl text-white/80 max-w-3xl mx-auto leading-relaxed">
-          From next steps in faith to serving opportunities, we have pathways for everyone in the Axon family.
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- HERO — Welcoming, left-aligned, with animated entrance     -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section
+    class="relative pt-32 pb-24 bg-prussian_blue overflow-hidden"
+    aria-labelledby="ministries-hero-heading"
+  >
+    <!-- Dot-grid texture -->
+    <div
+      class="absolute inset-0 opacity-[0.04]"
+      aria-hidden="true"
+      style="background-image: radial-gradient(circle at 1px 1px, #86efac 1px, transparent 0); background-size: 40px 40px;"
+    ></div>
+    <!-- Green left accent bar -->
+    <div class="absolute left-0 top-0 bottom-0 w-1 bg-light_green" aria-hidden="true"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="max-w-3xl hero-content">
+        <p class="text-xs font-semibold tracking-widest uppercase text-light_green mb-4 hero-eyebrow">
+          Connect &amp; Grow
         </p>
-      </div>
-    </section>
-
-    <!-- Tab Navigation -->
-    <div class="sticky top-0 z-30 bg-white border-b border-axon-primary/10 shadow-sm">
-      <div class="max-w-6xl mx-auto px-6 lg:px-8">
-        <nav class="flex gap-1 overflow-x-auto" role="tablist" aria-label="Ministry categories">
-          {['next-steps', 'age-groups', 'small-groups', 'serve'].map((tab, i) => (
-            <button
-              role="tab"
-              data-tab={tab}
-              aria-selected={i === 0}
-              class={`ministry-tab flex-shrink-0 px-5 py-4 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${i === 0 ? 'border-axon-accent-green text-axon-primary' : 'border-transparent text-axon-primary/50 hover:text-axon-primary'}`}
+        <h1
+          id="ministries-hero-heading"
+          class="text-5xl sm:text-6xl lg:text-7xl font-bold text-white tracking-tight leading-none mb-6 hero-headline"
+        >
+          Find Your<br />
+          <span class="text-light_green">Place</span>
+        </h1>
+        <p class="text-xl text-white/75 leading-relaxed mb-8 max-w-2xl hero-body">
+          Every person at Axon Church is on a journey. Whether you're taking your first step of faith or ready to lead others, we have a clear pathway designed just for you.
+        </p>
+        <!-- Journey step pills -->
+        <div class="flex flex-wrap gap-3 hero-pills" role="list" aria-label="Ministry pathway steps">
+          {[
+            { label: '1. Discover', color: 'bg-light_green/20 text-light_green border border-light_green/30' },
+            { label: '2. Connect', color: 'bg-light_caramel/20 text-light_caramel border border-light_caramel/30' },
+            { label: '3. Grow', color: 'bg-bubblegum_pink/20 text-bubblegum_pink border border-bubblegum_pink/30' },
+            { label: '4. Serve', color: 'bg-white/10 text-white/80 border border-white/20' },
+          ].map(pill => (
+            <span
+              role="listitem"
+              class={`inline-flex items-center px-4 py-1.5 rounded-full text-sm font-semibold ${pill.color}`}
             >
-              {tab === 'next-steps' ? 'Next Steps' : tab === 'age-groups' ? 'Age Groups' : tab === 'small-groups' ? 'Small Groups' : 'Serve'}
-            </button>
+              {pill.label}
+            </span>
           ))}
-        </nav>
+        </div>
       </div>
     </div>
+  </section>
 
-    <!-- Next Steps Tab -->
-    <section id="tab-next-steps" class="ministry-panel py-20 bg-axon-bg">
-      <div class="max-w-6xl mx-auto px-6 lg:px-8">
-        <div class="text-center mb-14">
-          <h2 class="text-3xl lg:text-4xl font-bold text-axon-primary mb-4">Your Next Steps</h2>
-          <p class="text-axon-primary/70 text-lg max-w-2xl mx-auto">Whether you're new to faith or ready to go deeper, we have a clear path for you.</p>
-        </div>
-        <div class="grid md:grid-cols-3 gap-8">
-          {nextSteps.map(m => (
-            <div class="bg-white rounded-2xl p-8 shadow-md border border-axon-primary/8 hover:shadow-xl transition-shadow">
-              <div class={`w-12 h-12 rounded-full flex items-center justify-center mb-5 ${m.color === 'blue' ? 'bg-blue-100' : m.color === 'green' ? 'bg-green-100' : 'bg-purple-100'}`}>
-                <svg class={`w-6 h-6 ${m.color === 'blue' ? 'text-blue-600' : m.color === 'green' ? 'text-green-600' : 'text-purple-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-              </div>
-              <h3 class="text-xl font-bold text-axon-primary mb-2">{m.name}</h3>
-              <p class="text-axon-accent-green text-sm font-semibold mb-3">{m.tagline}</p>
-              <p class="text-axon-primary/70 text-sm mb-4 leading-relaxed">{m.description}</p>
-              <p class="text-axon-primary/50 text-xs mb-5">{m.meetingTime}</p>
-              <a href="/contact" class="inline-flex items-center gap-2 text-axon-accent-blue font-semibold text-sm hover:gap-3 transition-all">
-                {m.cta} <span aria-hidden="true">→</span>
-              </a>
-            </div>
-          ))}
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- STICKY TAB NAV                                             -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div
+    class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-grey-900 shadow-sm"
+    role="navigation"
+    aria-label="Ministry category tabs"
+  >
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="flex gap-0 overflow-x-auto scrollbar-none" role="tablist" aria-label="Ministry categories">
+        {[
+          { id: 'next-steps', label: 'Next Steps', emoji: '🚀' },
+          { id: 'age-groups', label: 'Age Groups', emoji: '👨‍👩‍👧‍👦' },
+          { id: 'small-groups', label: 'Small Groups', emoji: '🤝' },
+          { id: 'serve', label: 'Serve', emoji: '🙌' },
+        ].map((tab, i) => (
+          <button
+            role="tab"
+            id={`tab-${tab.id}`}
+            aria-controls={`panel-${tab.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            data-tab={tab.id}
+            class={`ministry-tab flex-shrink-0 flex items-center gap-2 px-5 py-4 text-sm font-semibold border-b-2 transition-all whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-inset ${i === 0 ? 'border-light_green-200 text-prussian_blue' : 'border-transparent text-grey-400 hover:text-prussian_blue hover:border-grey-900'}`}
+          >
+            <span aria-hidden="true">{tab.emoji}</span>
+            {tab.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- NEXT STEPS TAB — Spiritual growth pathway                  -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section
+    id="panel-next-steps"
+    role="tabpanel"
+    aria-labelledby="tab-next-steps"
+    class="ministry-panel py-20 bg-surface-subtle"
+  >
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="text-center mb-14 section-header">
+        <p class="text-xs font-semibold tracking-widest uppercase text-light_green-200 mb-3">Your Journey Starts Here</p>
+        <h2 class="text-4xl font-bold text-prussian_blue mb-4">Three Steps to Go Deeper</h2>
+        <p class="text-grey-300 text-lg max-w-2xl mx-auto leading-relaxed">
+          We've made it simple. These three steps will help you move from visitor to member to leader.
+        </p>
+      </div>
+
+      <!-- Step pathway visual connector -->
+      <div class="relative">
+        <!-- Connector line (desktop only) -->
+        <div class="hidden lg:block absolute top-16 left-1/6 right-1/6 h-0.5 bg-gradient-to-r from-light_green via-light_caramel to-bubblegum_pink opacity-30" aria-hidden="true"></div>
+
+        <div class="grid md:grid-cols-3 gap-8 stagger-cards">
+          {nextSteps.map((m, i) => {
+            const c = getColor(m.color);
+            const stepColors = ['text-light_green', 'text-light_caramel', 'text-bubblegum_pink'];
+            const stepBg = ['bg-light_green/10', 'bg-light_caramel/10', 'bg-bubblegum_pink/10'];
+            const stepBorder = ['border-light_green/20', 'border-light_caramel/20', 'border-bubblegum_pink/20'];
+            return (
+              <article
+                class={`relative bg-white rounded-2xl p-8 shadow-sm border ${stepBorder[i % 3]} hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group ministry-card`}
+                aria-label={`Step ${i + 1}: ${m.name}`}
+              >
+                <!-- Step number badge -->
+                <div class={`absolute -top-4 left-8 w-8 h-8 rounded-full ${stepBg[i % 3]} border-2 ${stepBorder[i % 3]} flex items-center justify-center`} aria-hidden="true">
+                  <span class={`text-sm font-bold ${stepColors[i % 3]}`}>{i + 1}</span>
+                </div>
+
+                <!-- Icon -->
+                <div class={`w-12 h-12 rounded-xl ${stepBg[i % 3]} flex items-center justify-center mb-5 mt-2 group-hover:scale-110 transition-transform`} aria-hidden="true">
+                  <svg class={`w-6 h-6 ${stepColors[i % 3]}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                </div>
+
+                <h3 class="text-xl font-bold text-prussian_blue mb-2">{m.name}</h3>
+                <p class={`text-sm font-semibold mb-3 ${stepColors[i % 3]}`}>{m.tagline}</p>
+                <p class="text-grey-300 text-sm mb-4 leading-relaxed">{m.description}</p>
+
+                {m.meetingTime && (
+                  <div class="flex items-center gap-2 mb-5">
+                    <svg class="w-4 h-4 text-grey-400 flex-shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    <span class="text-xs text-grey-400">{m.meetingTime}</span>
+                  </div>
+                )}
+
+                <a
+                  href={`/ministries/${m.slug}`}
+                  class={`inline-flex items-center gap-2 text-sm font-semibold ${stepColors[i % 3]} hover:gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-current focus:ring-offset-2 rounded`}
+                  aria-label={`${m.cta} — ${m.name} ministry page`}
+                >
+                  {m.cta}
+                  <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                  </svg>
+                </a>
+              </article>
+            );
+          })}
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Age Groups Tab -->
-    <section id="tab-age-groups" class="ministry-panel hidden py-20 bg-white">
-      <div class="max-w-6xl mx-auto px-6 lg:px-8">
-        <div class="text-center mb-14">
-          <h2 class="text-3xl lg:text-4xl font-bold text-axon-primary mb-4">Age Group Ministries</h2>
-          <p class="text-axon-primary/70 text-lg max-w-2xl mx-auto">Environments designed for every stage of life, from birth through retirement.</p>
-        </div>
-        <div class="grid md:grid-cols-2 gap-8">
-          {ageGroups.map(m => (
-            <div class="bg-axon-bg rounded-2xl overflow-hidden shadow-md border border-axon-primary/8 hover:shadow-xl transition-shadow">
-              <div class="h-52 overflow-hidden">
-                <img src={m.image} alt={m.name} class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- AGE GROUPS TAB                                             -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section
+    id="panel-age-groups"
+    role="tabpanel"
+    aria-labelledby="tab-age-groups"
+    class="ministry-panel hidden py-20 bg-white"
+  >
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="text-center mb-14 section-header">
+        <p class="text-xs font-semibold tracking-widest uppercase text-light_green-200 mb-3">Everyone Belongs</p>
+        <h2 class="text-4xl font-bold text-prussian_blue mb-4">Ministries for Every Stage of Life</h2>
+        <p class="text-grey-300 text-lg max-w-2xl mx-auto leading-relaxed">
+          From birth through retirement, we have environments designed to help every person encounter God and grow in community.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8 stagger-cards">
+        {ageGroups.map((m, i) => {
+          const stepColors = ['text-light_green', 'text-light_caramel', 'text-bubblegum_pink', 'text-light_green'];
+          const stepBg = ['bg-light_green/10', 'bg-light_caramel/10', 'bg-bubblegum_pink/10', 'bg-light_green/10'];
+          const stepBorder = ['border-light_green/20', 'border-light_caramel/20', 'border-bubblegum_pink/20', 'border-light_green/20'];
+          return (
+            <article
+              class={`bg-surface-subtle rounded-2xl overflow-hidden shadow-sm border ${stepBorder[i % 3]} hover:shadow-lg transition-all duration-300 group ministry-card`}
+              aria-label={`${m.name} ministry — ${m.ageRange || 'all ages'}`}
+            >
+              <!-- Image with age range overlay -->
+              <div class="relative h-52 overflow-hidden">
+                <img
+                  src={m.image}
+                  alt={`${m.name} — ${m.tagline}`}
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  loading="lazy"
+                  width="600"
+                  height="208"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-prussian_blue/60 to-transparent" aria-hidden="true"></div>
+                {m.ageRange && (
+                  <div class={`absolute bottom-3 left-4 px-3 py-1 rounded-full text-xs font-bold ${stepBg[i % 3]} ${stepColors[i % 3]} backdrop-blur-sm border ${stepBorder[i % 3]}`}>
+                    {m.ageRange}
+                  </div>
+                )}
               </div>
+
               <div class="p-7">
-                <h3 class="text-xl font-bold text-axon-primary mb-1">{m.name}</h3>
-                <p class="text-axon-accent-green text-sm font-semibold mb-3">{m.tagline}</p>
-                <p class="text-axon-primary/70 text-sm mb-4 leading-relaxed">{m.description}</p>
-                <ul class="space-y-1.5 mb-5">
-                  {m.features.slice(0, 4).map(f => (
-                    <li class="flex items-center gap-2 text-sm text-axon-primary/70">
-                      <span class="text-axon-accent-green font-bold">✓</span> {f}
-                    </li>
-                  ))}
-                </ul>
-                <a href="/contact" class="inline-flex items-center gap-2 bg-axon-primary text-white font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-axon-primary/90 transition-colors min-h-[44px]">
+                <h3 class="text-xl font-bold text-prussian_blue mb-1">{m.name}</h3>
+                <p class={`text-sm font-semibold mb-3 ${stepColors[i % 3]}`}>{m.tagline}</p>
+                <p class="text-grey-300 text-sm mb-4 leading-relaxed">{m.description}</p>
+
+                {m.features && m.features.length > 0 && (
+                  <ul class="space-y-1.5 mb-5" aria-label={`${m.name} features`}>
+                    {m.features.slice(0, 4).map(f => (
+                      <li class="flex items-center gap-2 text-sm text-grey-300">
+                        <svg class={`w-4 h-4 flex-shrink-0 ${stepColors[i % 3]}`} aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <a
+                  href={`/ministries/${m.slug}`}
+                  class="inline-flex items-center gap-2 bg-prussian_blue text-white font-semibold text-sm px-5 py-2.5 rounded-lg hover:bg-prussian_blue-600 transition-colors min-h-[44px] focus:outline-none focus:ring-2 focus:ring-prussian_blue focus:ring-offset-2"
+                  aria-label={`Learn more about ${m.name}`}
+                >
                   Learn More
+                  <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                  </svg>
                 </a>
               </div>
-            </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- SMALL GROUPS TAB                                           -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section
+    id="panel-small-groups"
+    role="tabpanel"
+    aria-labelledby="tab-small-groups"
+    class="ministry-panel hidden py-20 bg-surface-subtle"
+  >
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="text-center mb-14 section-header">
+        <p class="text-xs font-semibold tracking-widest uppercase text-light_green-200 mb-3">Life Happens Together</p>
+        <h2 class="text-4xl font-bold text-prussian_blue mb-4">Life Happens in Small Groups</h2>
+        <p class="text-grey-300 text-lg max-w-2xl mx-auto leading-relaxed">
+          Small groups are where Sunday becomes Monday — where faith gets real, relationships go deep, and life transformation happens.
+        </p>
+      </div>
+
+      <!-- Stats row -->
+      <div class="grid grid-cols-3 gap-6 mb-12 stagger-cards">
+        {[
+          { number: '25+', label: 'Active Groups', color: 'text-light_green-200' },
+          { number: '300+', label: 'Connected Members', color: 'text-light_caramel' },
+          { number: '24/7', label: 'Online Access', color: 'text-bubblegum_pink' },
+        ].map(stat => (
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-grey-900 text-center ministry-card">
+            <div class={`text-4xl font-bold mb-2 ${stat.color}`}>{stat.number}</div>
+            <div class="text-grey-300 text-sm font-medium">{stat.label}</div>
+          </div>
+        ))}
+      </div>
+
+      <!-- Life Groups from Supabase -->
+      {liveLifeGroups.length > 0 ? (
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10 stagger-cards">
+          {liveLifeGroups.map(m => (
+            <article class="bg-white rounded-2xl p-6 shadow-sm border border-grey-900 hover:shadow-md hover:-translate-y-0.5 transition-all ministry-card">
+              <h3 class="text-lg font-bold text-prussian_blue mb-1">{m.name}</h3>
+              {m.tagline && <p class="text-sm text-light_green-200 font-semibold mb-2">{m.tagline}</p>}
+              {m.description && <p class="text-sm text-grey-300 leading-relaxed mb-4">{m.description}</p>}
+              {m.meeting_time && (
+                <p class="text-xs text-grey-400 flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  {m.meeting_time}
+                </p>
+              )}
+            </article>
           ))}
         </div>
-      </div>
-    </section>
-
-    <!-- Small Groups Tab -->
-    <section id="tab-small-groups" class="ministry-panel hidden py-20 bg-axon-bg">
-      <div class="max-w-6xl mx-auto px-6 lg:px-8">
-        <div class="text-center mb-14">
-          <h2 class="text-3xl lg:text-4xl font-bold text-axon-primary mb-4">Life Happens in Small Groups</h2>
-          <p class="text-axon-primary/70 text-lg max-w-2xl mx-auto">Small groups are where Sunday becomes Monday—where faith gets real, relationships go deep, and life transformation happens.</p>
-        </div>
-
-        <!-- Stats -->
-        <div class="bg-white rounded-2xl p-10 shadow-md border border-axon-primary/8 mb-10">
-          <div class="grid grid-cols-3 gap-8 text-center">
-            <div>
-              <div class="text-4xl font-bold text-axon-accent-green mb-2">25+</div>
-              <div class="text-axon-primary/70 text-sm">Active Groups</div>
-            </div>
-            <div>
-              <div class="text-4xl font-bold text-axon-accent-blue mb-2">300+</div>
-              <div class="text-axon-primary/70 text-sm">Connected Members</div>
-            </div>
-            <div>
-              <div class="text-4xl font-bold text-axon-primary mb-2">24/7</div>
-              <div class="text-axon-primary/70 text-sm">Online Access</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-10 shadow-md border border-axon-primary/8">
-          <h3 class="text-xl font-bold text-axon-primary mb-4">Find Your Group</h3>
-          <p class="text-axon-primary/70 mb-6 leading-relaxed">
-            Use our app to browse groups by location, day of the week, or topic. Whether you're interested in Bible study, parenting, recovery, or just want to make friends, there's a group for you.
+      ) : (
+        <div class="bg-white rounded-2xl p-10 shadow-sm border border-grey-900 mb-10 ministry-card">
+          <h3 class="text-xl font-bold text-prussian_blue mb-3">Find Your Group</h3>
+          <p class="text-grey-300 mb-6 leading-relaxed max-w-xl">
+            Browse groups by location, day of the week, or topic. Whether you're interested in Bible study, parenting, recovery, or just want to make friends — there's a group for you.
           </p>
-          <a href="https://app.axon.church" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-axon-primary text-white font-bold px-6 py-3 rounded-full hover:bg-axon-primary/90 transition-colors min-h-[44px]">
+          <a
+            href="https://app.axon.church"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 bg-prussian_blue text-white font-bold px-6 py-3 rounded-lg hover:bg-prussian_blue-600 transition-colors min-h-[44px] focus:outline-none focus:ring-2 focus:ring-prussian_blue focus:ring-offset-2"
+            aria-label="Browse small groups on the Axon Church app (opens in new tab)"
+          >
             Browse Groups on App
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+            </svg>
           </a>
         </div>
-      </div>
-    </section>
+      )}
+    </div>
+  </section>
 
-    <!-- Serve Tab -->
-    <section id="tab-serve" class="ministry-panel hidden py-20 bg-white">
-      <div class="max-w-6xl mx-auto px-6 lg:px-8">
-        <div class="bg-axon-primary rounded-2xl p-10 lg:p-14 mb-12 text-center">
-          <h2 class="text-3xl lg:text-4xl font-bold text-white mb-4">Use Your Gifts to Serve</h2>
-          <p class="text-white/80 text-lg max-w-2xl mx-auto leading-relaxed">
-            Every person has been uniquely designed by God with talents, passions, and abilities. At Axon, we believe serving is where you discover your purpose and make an eternal impact.
-          </p>
-        </div>
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {serveOpportunities.map(s => (
-            <div class="bg-axon-bg rounded-2xl p-7 border border-axon-primary/8 hover:shadow-lg transition-shadow">
-              <div class="w-12 h-12 bg-axon-accent-green/10 rounded-full flex items-center justify-center mb-4">
-                <svg class="w-6 h-6 text-axon-accent-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- SERVE TAB                                                  -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section
+    id="panel-serve"
+    role="tabpanel"
+    aria-labelledby="tab-serve"
+    class="ministry-panel hidden py-20 bg-white"
+  >
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="text-center mb-14 section-header">
+        <p class="text-xs font-semibold tracking-widest uppercase text-light_green-200 mb-3">Make a Difference</p>
+        <h2 class="text-4xl font-bold text-prussian_blue mb-4">Use Your Gifts to Serve</h2>
+        <p class="text-grey-300 text-lg max-w-2xl mx-auto leading-relaxed">
+          Every person has a role to play. Find the serving opportunity that matches your gifts, passion, and availability.
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 stagger-cards">
+        {serveOpportunities.map((s, i) => {
+          const stepColors = ['text-light_green-200', 'text-light_caramel', 'text-bubblegum_pink'];
+          const stepBg = ['bg-light_green/10', 'bg-light_caramel/10', 'bg-bubblegum_pink/10'];
+          const stepBorder = ['border-light_green/20', 'border-light_caramel/20', 'border-bubblegum_pink/20'];
+          const idx = i % 3;
+          return (
+            <article
+              class={`bg-surface-subtle rounded-2xl p-6 border ${stepBorder[idx]} hover:shadow-md hover:-translate-y-0.5 transition-all group ministry-card`}
+              aria-label={`Serve opportunity: ${s.name}`}
+            >
+              <div class={`w-11 h-11 rounded-xl ${stepBg[idx]} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`} aria-hidden="true">
+                <svg class={`w-5 h-5 ${stepColors[idx]}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                 </svg>
               </div>
-              <h4 class="text-lg font-bold text-axon-primary mb-2">{s.name}</h4>
-              <p class="text-axon-primary/70 text-sm mb-4 leading-relaxed">{s.tagline}</p>
-              <a href="/contact" class="text-axon-accent-green font-semibold text-sm hover:text-axon-accent-green/80 transition-colors">
-                Get Involved →
+              <h3 class="text-lg font-bold text-prussian_blue mb-1">{s.name}</h3>
+              <p class="text-sm text-grey-300 leading-relaxed mb-4">{s.tagline}</p>
+              <a
+                href="/contact"
+                class={`inline-flex items-center gap-1.5 text-sm font-semibold ${stepColors[idx]} hover:gap-2.5 transition-all focus:outline-none focus:ring-2 focus:ring-current focus:ring-offset-2 rounded`}
+                aria-label={`Express interest in serving with ${s.name}`}
+              >
+                I'm Interested
+                <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                </svg>
               </a>
-            </div>
-          ))}
-        </div>
+            </article>
+          );
+        })}
       </div>
-    </section>
-  </main>
 
-  <Footer />
+      <!-- Serve CTA -->
+      <div class="mt-14 bg-prussian_blue rounded-2xl p-10 text-center">
+        <h3 class="text-2xl font-bold text-white mb-3">Not Sure Where to Start?</h3>
+        <p class="text-white/70 mb-6 max-w-lg mx-auto">
+          Take our 2-minute Serve Assessment and we'll match you with the perfect team based on your gifts and schedule.
+        </p>
+        <a
+          href="/contact"
+          class="inline-flex items-center gap-2 bg-light_green text-prussian_blue font-bold px-6 py-3 rounded-lg hover:bg-light_green-600 transition-colors min-h-[44px] focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2 focus:ring-offset-prussian_blue"
+          aria-label="Take the serve assessment to find your volunteer role"
+        >
+          Take the Serve Assessment
+          <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <Footer
+    churchName={church?.name}
+    address={church ? `${church.address_street}, ${church.address_city}, ${church.address_state} ${church.address_zip}` : undefined}
+    phone={church?.phone}
+    email={church?.email}
+  />
 </Layout>
 
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SCRIPTS — Tab switching + GSAP scroll animations           -->
+<!-- ═══════════════════════════════════════════════════════════ -->
 <script>
+  // ── Tab switching ──────────────────────────────────────────
   const tabs = document.querySelectorAll<HTMLButtonElement>('.ministry-tab');
   const panels = document.querySelectorAll<HTMLElement>('.ministry-panel');
 
+  function activateTab(targetTab: string) {
+    tabs.forEach(tab => {
+      const isActive = tab.dataset.tab === targetTab;
+      tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      tab.classList.toggle('border-light_green-200', isActive);
+      tab.classList.toggle('text-prussian_blue', isActive);
+      tab.classList.toggle('border-transparent', !isActive);
+      tab.classList.toggle('text-grey-400', !isActive);
+    });
+    panels.forEach(panel => {
+      const isActive = panel.id === `panel-${targetTab}`;
+      panel.classList.toggle('hidden', !isActive);
+      if (isActive) {
+        // Trigger stagger animation on newly visible cards
+        animateCards(panel);
+      }
+    });
+  }
+
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
-      const target = tab.dataset.tab!;
-
-      tabs.forEach(t => {
-        t.classList.remove('border-axon-accent-green', 'text-axon-primary');
-        t.classList.add('border-transparent', 'text-axon-primary/50');
-        t.setAttribute('aria-selected', 'false');
-      });
-      tab.classList.add('border-axon-accent-green', 'text-axon-primary');
-      tab.classList.remove('border-transparent', 'text-axon-primary/50');
-      tab.setAttribute('aria-selected', 'true');
-
-      panels.forEach(p => {
-        if (p.id === `tab-${target}`) {
-          p.classList.remove('hidden');
-        } else {
-          p.classList.add('hidden');
-        }
-      });
+      if (tab.dataset.tab) activateTab(tab.dataset.tab);
+    });
+    // Keyboard: arrow key navigation
+    tab.addEventListener('keydown', (e: KeyboardEvent) => {
+      const tabList = Array.from(tabs);
+      const idx = tabList.indexOf(tab);
+      if (e.key === 'ArrowRight' && idx < tabList.length - 1) {
+        tabList[idx + 1].focus();
+        tabList[idx + 1].click();
+      } else if (e.key === 'ArrowLeft' && idx > 0) {
+        tabList[idx - 1].focus();
+        tabList[idx - 1].click();
+      }
     });
   });
+
+  // ── Scroll-triggered card animations ──────────────────────
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function animateCards(container: Element) {
+    if (prefersReducedMotion) return;
+    const cards = container.querySelectorAll<HTMLElement>('.ministry-card');
+    cards.forEach((card, i) => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(24px)';
+      setTimeout(() => {
+        card.style.transition = 'opacity 0.4s ease-out, transform 0.4s ease-out';
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, i * 80);
+    });
+  }
+
+  // Hero entrance animation
+  function animateHero() {
+    if (prefersReducedMotion) return;
+    const elements = [
+      { el: document.querySelector('.hero-eyebrow'), delay: 0 },
+      { el: document.querySelector('.hero-headline'), delay: 80 },
+      { el: document.querySelector('.hero-body'), delay: 160 },
+      { el: document.querySelector('.hero-pills'), delay: 240 },
+    ];
+    elements.forEach(({ el, delay }) => {
+      if (!el) return;
+      const elem = el as HTMLElement;
+      elem.style.opacity = '0';
+      elem.style.transform = 'translateY(20px)';
+      setTimeout(() => {
+        elem.style.transition = 'opacity 0.5s ease-out, transform 0.5s ease-out';
+        elem.style.opacity = '1';
+        elem.style.transform = 'translateY(0)';
+      }, delay + 100);
+    });
+  }
+
+  // Section header animations via IntersectionObserver
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const header = entry.target as HTMLElement;
+        if (prefersReducedMotion) return;
+        header.style.opacity = '0';
+        header.style.transform = 'translateY(16px)';
+        requestAnimationFrame(() => {
+          header.style.transition = 'opacity 0.5s ease-out, transform 0.5s ease-out';
+          header.style.opacity = '1';
+          header.style.transform = 'translateY(0)';
+        });
+        observer.unobserve(header);
+      }
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll('.section-header').forEach(el => observer.observe(el));
+
+  // Initial animations
+  animateHero();
+  const firstPanel = document.querySelector('#panel-next-steps');
+  if (firstPanel) animateCards(firstPanel);
 </script>

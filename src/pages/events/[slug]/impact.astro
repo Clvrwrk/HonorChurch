@@ -55,7 +55,14 @@ const pageTitle = `${event.title}: Mission Accomplished — Axon Church`;
 const pageDesc  = `See the full impact report for ${event.title}.`;
 ---
 
-<Layout title={pageTitle} description={pageDesc}>
+<Layout
+  title={pageTitle}
+  description={pageDesc}
+  keywords={`${event.title} impact report, Axon Church community impact, church mission Buckeye AZ`}
+  schemaType="WebPage"
+  schemaName={pageTitle}
+  ogImage={event.image_url || '/images/og-default.png'}
+>
   <Navigation church={church} />
 
   <!-- Back bar -->

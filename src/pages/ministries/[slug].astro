@@ -58,7 +58,14 @@ const pageTitle = `${ministry.name} — Axon Church`;
 const pageDesc  = ministry.tagline || ministry.description || '';
 ---
 
-<Layout title={pageTitle} description={pageDesc}>
+<Layout
+  title={pageTitle}
+  description={pageDesc}
+  keywords={`${ministry.name}, Axon Church ministries, church ${ministry.category} Buckeye AZ`}
+  schemaType="WebPage"
+  schemaName={pageTitle}
+  ogImage={ministry.image_url || '/images/og-default.png'}
+>
   <Navigation church={church} />
 
   <!-- Back bar -->

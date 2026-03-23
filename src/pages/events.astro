@@ -21,411 +21,644 @@ const serviceTimes = church.service_times || [];
 const announcementText = settings['announcement_bar_text'] ||
   `Sundays ${serviceTimes.map((s: {time: string}) => s.time).join(' & ')} · ${church.address_city}, ${church.address_state}`;
 
-// Categorize events
+// Categorize events — phase-aware routing
 const featuredEvent = events.find((e: Event) => e.is_featured) || events[0];
 const regularEvents = events.filter((e: Event) => e.id !== featuredEvent?.id);
 
-// Category color mapping
-const categoryColors: Record<string, { bg: string; text: string }> = {
-  'Worship':  { bg: 'bg-[#86efac]/20', text: 'text-[#86efac]' },
-  'Marriage': { bg: 'bg-[#fdba74]/20', text: 'text-[#fdba74]' },
-  'Kids':     { bg: 'bg-[#86efac]/20', text: 'text-[#86efac]' },
-  'Mission':  { bg: 'bg-[#fdba74]/20', text: 'text-[#fdba74]' },
-  'Youth':    { bg: 'bg-[#ff5d73]/20', text: 'text-[#ff5d73]' },
-  'Retreat':  { bg: 'bg-[#fdba74]/20', text: 'text-[#fdba74]' },
-  'Event':    { bg: 'bg-[#86efac]/20', text: 'text-[#86efac]' },
+// Phase-aware slug routing: completed events go to /events/[slug]/impact
+function getEventHref(event: Event): string {
+  const slug = (event as any).slug || event.id;
+  const phase = (event as any).phase || 'pre-event';
+  return phase === 'post-event' ? `/events/${slug}/impact` : `/events/${slug}`;
+}
+
+// Category → design token mapping
+const categoryConfig: Record<string, {
+  bg: string; text: string; border: string;
+  badgeBg: string; badgeText: string;
+  ctaLabel: string;
+}> = {
+  'Worship':  { bg: 'bg-light_green/5',   text: 'text-light_green',   border: 'border-light_green/20',   badgeBg: 'bg-light_green/20',   badgeText: 'text-prussian_blue', ctaLabel: 'Join Us' },
+  'Marriage': { bg: 'bg-light_caramel/5', text: 'text-light_caramel', border: 'border-light_caramel/20', badgeBg: 'bg-light_caramel/20', badgeText: 'text-prussian_blue', ctaLabel: 'Register' },
+  'Kids':     { bg: 'bg-light_green/5',   text: 'text-light_green',   border: 'border-light_green/20',   badgeBg: 'bg-light_green/20',   badgeText: 'text-prussian_blue', ctaLabel: 'Register Kids' },
+  'Mission':  { bg: 'bg-light_caramel/5', text: 'text-light_caramel', border: 'border-light_caramel/20', badgeBg: 'bg-light_caramel/20', badgeText: 'text-prussian_blue', ctaLabel: 'Apply Now' },
+  'Youth':    { bg: 'bg-bubblegum_pink/5', text: 'text-bubblegum_pink', border: 'border-bubblegum_pink/20', badgeBg: 'bg-bubblegum_pink/20', badgeText: 'text-white', ctaLabel: 'Register' },
+  'Retreat':  { bg: 'bg-light_caramel/5', text: 'text-light_caramel', border: 'border-light_caramel/20', badgeBg: 'bg-light_caramel/20', badgeText: 'text-prussian_blue', ctaLabel: 'Reserve Spot' },
+  'Family':   { bg: 'bg-light_green/5',   text: 'text-light_green',   border: 'border-light_green/20',   badgeBg: 'bg-light_green/20',   badgeText: 'text-prussian_blue', ctaLabel: 'Register' },
+  'Service':  { bg: 'bg-light_caramel/5', text: 'text-light_caramel', border: 'border-light_caramel/20', badgeBg: 'bg-light_caramel/20', badgeText: 'text-prussian_blue', ctaLabel: 'See Impact' },
 };
 
-function getCategoryStyle(category?: string) {
-  return categoryColors[category || 'Event'] || categoryColors['Event'];
+function getCatConfig(category?: string) {
+  return categoryConfig[category || 'Worship'] || categoryConfig['Worship'];
 }
 
 function formatDate(dateStr?: string): string {
   if (!dateStr) return '';
   return new Date(dateStr).toLocaleDateString('en-US', {
-    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
+  });
+}
+
+function formatShortDate(dateStr?: string): string {
+  if (!dateStr) return '';
+  return new Date(dateStr).toLocaleDateString('en-US', {
+    month: 'short', day: 'numeric',
   });
 }
 
 // Fallback events if Supabase returns empty
 const fallbackEvents: Event[] = [
-  {
-    id: '1', church_id: church.id, title: 'Easter Celebration', category: 'Worship',
-    description: 'Join us for our most powerful service of the year. Expect powerful worship, a life-changing message, and an atmosphere of celebration.',
-    image_url: '/images/worship-service.png', event_date: '2026-04-20',
-    event_time: '9:00 AM & 11:00 AM', location: 'Main Sanctuary', price: 'Free',
-    registration_url: '/plan-your-visit', is_featured: true
-  },
-  {
-    id: '2', church_id: church.id, title: 'Reconnect Marriage Retreat', category: 'Marriage',
-    description: 'A weekend designed to strengthen your marriage. Deep conversations, expert teaching, and time to reconnect.',
-    image_url: '/images/community.png', event_date: '2026-05-14',
-    event_time: 'Thu–Sat', location: 'Prescott Conference Center', price: '$450/couple',
-    registration_url: '#', is_featured: false
-  },
-  {
-    id: '3', church_id: church.id, title: 'Vacation Bible School', category: 'Kids',
-    description: 'Five days of adventure, discovery, and faith for kids ages 4–12. Games, crafts, music, and Bible stories.',
-    image_url: '/images/kids-ministry.png', event_date: '2026-06-16',
-    event_time: '9:00 AM – 12:00 PM', location: 'Axon Church Campus', price: 'Free',
-    registration_url: '#', is_featured: false
-  },
-  {
-    id: '4', church_id: church.id, title: 'Build Hope in Mexico', category: 'Mission',
-    description: 'Join our team as we build homes and share hope in Ensenada, Mexico. No construction experience required.',
-    image_url: '/images/serve-buckeye-day.png', event_date: '2026-07-10',
-    event_time: 'July 10–17', location: 'Ensenada, Mexico', price: '$1,200/person',
-    registration_url: '#', is_featured: false
-  },
-  {
-    id: '5', church_id: church.id, title: 'Elevate Winter Retreat', category: 'Youth',
-    description: 'Youth Group Weekend in Flagstaff. Snow, worship, community, and a message that will change everything.',
-    image_url: '/images/axon-youth.png', event_date: '2026-02-14',
-    event_time: 'Fri–Sun', location: 'Flagstaff, AZ', price: '$175/student',
-    registration_url: '#', is_featured: false
-  },
+  { id: '1', church_id: church.id, title: 'Easter Celebration', category: 'Worship', description: 'Join us for our most powerful service of the year. Expect powerful worship, a life-changing message, and an atmosphere of celebration.', image_url: '/images/worship-service.png', event_date: '2026-04-20', event_time: '9:00 AM & 11:00 AM', location: 'Main Sanctuary', price: 'Free', registration_url: '/plan-your-visit', is_featured: true },
+  { id: '2', church_id: church.id, title: 'Reconnect Marriage Retreat', category: 'Marriage', description: 'A weekend designed to strengthen your marriage. Deep conversations, expert teaching, and time to reconnect.', image_url: '/images/community.png', event_date: '2026-05-14', event_time: 'Thu–Sat', location: 'Prescott Conference Center', price: '$450/couple', registration_url: '#', is_featured: false },
+  { id: '3', church_id: church.id, title: 'Vacation Bible School', category: 'Kids', description: 'Five days of adventure, discovery, and faith for kids ages 4–12. Games, crafts, music, and Bible stories.', image_url: '/images/kids-ministry.png', event_date: '2026-06-16', event_time: '9:00 AM – 12:00 PM', location: 'Axon Church Campus', price: 'Free', registration_url: '#', is_featured: false },
+  { id: '4', church_id: church.id, title: 'Build Hope in Mexico', category: 'Mission', description: 'Join our team as we build homes and share hope in Ensenada, Mexico. No construction experience required.', image_url: '/images/serve-buckeye-day.png', event_date: '2026-07-10', event_time: 'July 10–17', location: 'Ensenada, Mexico', price: '$1,200/person', registration_url: '#', is_featured: false },
+  { id: '5', church_id: church.id, title: 'Elevate Winter Retreat', category: 'Youth', description: 'Youth Group Weekend in Flagstaff. Snow, worship, community, and a message that will change everything.', image_url: '/images/axon-youth.png', event_date: '2026-02-14', event_time: 'Fri–Sun', location: 'Flagstaff, AZ', price: '$175/student', registration_url: '#', is_featured: false },
 ];
 
 const displayEvents = events.length > 0 ? events : fallbackEvents;
 const displayFeatured = events.length > 0 ? featuredEvent : fallbackEvents[0];
 const displayRegular = events.length > 0 ? regularEvents : fallbackEvents.slice(1);
+
+// Get unique categories for filter
+const allCategories = ['All', ...new Set(displayEvents.map((e: Event) => e.category).filter(Boolean))];
 ---
 
-<Layout title={`Events & Opportunities | ${church.name}`} description="Join us for life-changing experiences, mission trips, and community gatherings. Every event is an opportunity to grow, serve, and connect.">
+<Layout
+  title="Events & Opportunities | Axon Church — Buckeye, AZ"
+  description="Join Axon Church for life-changing events — mission trips, youth retreats, marriage weekends, VBS, and community gatherings in Buckeye, AZ. Every event is an opportunity to grow, serve, and connect."
+  keywords="Axon Church events, church events Buckeye AZ, VBS 2026, mission trip, youth retreat, marriage retreat, Easter service Buckeye"
+  schemaType="CollectionPage"
+  schemaName="Events & Opportunities — Axon Church"
+  ogImage="/images/og-default.png"
+>
   <AnnouncementBar text={announcementText} />
   <Navigation church={church} />
 
-  <main id="main-content">
-    <!-- Hero Section -->
-    <section class="bg-[#0f172a] pt-32 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      <!-- Background texture -->
-      <div class="absolute inset-0 opacity-5" style="background-image: radial-gradient(circle at 2px 2px, #86efac 1px, transparent 0); background-size: 40px 40px;"></div>
-      
-      <div class="max-w-7xl mx-auto relative">
-        <div class="max-w-3xl">
-          <p class="text-xs font-semibold tracking-widest uppercase text-[#86efac] mb-4">Axon Church</p>
-          <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold text-white tracking-tight leading-none mb-6">
-            Events &<br />
-            <span class="text-[#86efac]">Opportunities</span>
-          </h1>
-          <p class="text-xl text-[#D1DAE6] leading-relaxed max-w-2xl">
-            Join us for life-changing experiences, mission trips, and community gatherings. Every event is an opportunity to grow, serve, and connect.
-          </p>
-        </div>
-      </div>
-    </section>
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- HERO — Welcoming, left-aligned, with animated entrance     -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section
+    class="relative pt-32 pb-24 bg-prussian_blue overflow-hidden"
+    aria-labelledby="events-hero-heading"
+  >
+    <!-- Dot-grid texture -->
+    <div
+      class="absolute inset-0 opacity-[0.04]"
+      aria-hidden="true"
+      style="background-image: radial-gradient(circle at 2px 2px, #86efac 1px, transparent 0); background-size: 40px 40px;"
+    ></div>
+    <!-- Green left accent bar -->
+    <div class="absolute left-0 top-0 bottom-0 w-1 bg-light_green" aria-hidden="true"></div>
+    <!-- Decorative large number -->
+    <div class="absolute right-8 top-16 text-[200px] font-bold text-white/[0.03] leading-none select-none pointer-events-none hidden lg:block" aria-hidden="true">
+      {displayEvents.length}
+    </div>
 
-    <!-- Featured Event -->
-    {displayFeatured && (
-      <section class="bg-[#0f172a] pb-16 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-7xl mx-auto">
-          <div class="bg-white/5 border border-white/10 rounded-3xl overflow-hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-2">
-              <!-- Image -->
-              <div class="aspect-video lg:aspect-auto lg:min-h-[400px] overflow-hidden">
-                <img
-                  src={displayFeatured.image_url || '/images/worship-service.png'}
-                  alt={displayFeatured.title}
-                  class="w-full h-full object-cover"
-                  loading="eager"
-                />
-              </div>
-              <!-- Content -->
-              <div class="p-8 lg:p-12 flex flex-col justify-center">
-                <div class="flex items-center gap-3 mb-4">
-                  <span class={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${getCategoryStyle(displayFeatured.category).bg} ${getCategoryStyle(displayFeatured.category).text}`}>
-                    {displayFeatured.category || 'Featured'}
-                  </span>
-                  <span class="text-xs font-semibold text-white/40 tracking-wider uppercase">Featured Event</span>
-                </div>
-                <h2 class="text-3xl lg:text-4xl font-bold text-white mb-4 leading-tight">
-                  {displayFeatured.title}
-                </h2>
-                <p class="text-[#D1DAE6] leading-relaxed mb-6">
-                  {displayFeatured.description}
-                </p>
-                <div class="grid grid-cols-2 gap-4 mb-8">
-                  {displayFeatured.event_date && (
-                    <div>
-                      <p class="text-xs font-semibold text-white/40 uppercase tracking-wider mb-1">When</p>
-                      <p class="text-sm font-medium text-white">{formatDate(displayFeatured.event_date)}</p>
-                      {displayFeatured.event_time && <p class="text-sm text-[#D1DAE6]">{displayFeatured.event_time}</p>}
-                    </div>
-                  )}
-                  {displayFeatured.location && (
-                    <div>
-                      <p class="text-xs font-semibold text-white/40 uppercase tracking-wider mb-1">Where</p>
-                      <p class="text-sm font-medium text-white">{displayFeatured.location}</p>
-                    </div>
-                  )}
-                </div>
-                <div class="flex items-center gap-4">
-                  <a
-                    href={displayFeatured.registration_url || '#'}
-                    class="inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] bg-[#86efac] text-[#0f172a] font-semibold rounded-lg hover:bg-[#43e77f] focus:outline-none focus:ring-2 focus:ring-[#86efac] focus:ring-offset-2 focus:ring-offset-[#0f172a] transition-colors duration-150"
-                  >
-                    {displayFeatured.price && displayFeatured.price !== 'Free' ? `Register — ${displayFeatured.price}` : 'Register Free'}
-                  </a>
-                  {displayFeatured.price && displayFeatured.price !== 'Free' && (
-                    <span class="text-sm text-[#fdba74] font-medium">{displayFeatured.price}</span>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    )}
+    <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="max-w-3xl hero-content">
+        <p class="text-xs font-semibold tracking-widest uppercase text-light_green mb-4 hero-eyebrow">
+          Axon Church · Buckeye, AZ
+        </p>
+        <h1
+          id="events-hero-heading"
+          class="text-5xl sm:text-6xl lg:text-7xl font-bold text-white tracking-tight leading-none mb-6 hero-headline"
+        >
+          Events &amp;<br />
+          <span class="text-light_green">Opportunities</span>
+        </h1>
+        <p class="text-xl text-white/75 leading-relaxed mb-8 max-w-2xl hero-body">
+          Every event at Axon Church is designed to move you forward — deeper in faith, closer in community, and further in purpose. Find your next experience below.
+        </p>
 
-    <!-- Events Grid -->
-    <section class="bg-[#0f172a] py-16 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-7xl mx-auto">
-        <!-- Filter tabs (static for now, can be made interactive) -->
-        <div class="flex items-center justify-between mb-10">
-          <h2 class="text-2xl font-bold text-white">All Events</h2>
-          <div class="hidden sm:flex items-center gap-2">
-            {['All', 'Worship', 'Kids', 'Youth', 'Mission', 'Marriage'].map((cat) => (
-              <button
-                class="px-4 py-2 text-sm font-medium rounded-full text-[#D1DAE6] hover:text-white hover:bg-white/10 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#86efac] focus:ring-offset-2 focus:ring-offset-[#0f172a]"
-                data-category={cat.toLowerCase()}
-                aria-label={`Filter by ${cat}`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="events-grid">
-          {displayRegular.map((event: Event) => {
-            const catStyle = getCategoryStyle(event.category);
-            return (
-              <article class="bg-white/5 border border-white/10 rounded-2xl overflow-hidden hover:bg-white/10 hover:border-white/20 transition-all duration-200 group" data-category={event.category?.toLowerCase()}>
-                <!-- Image -->
-                <div class="aspect-video overflow-hidden">
-                  <img
-                    src={event.image_url || '/images/worship-service.png'}
-                    alt={event.title}
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                  />
-                </div>
-                <!-- Content -->
-                <div class="p-6">
-                  <div class="flex items-center justify-between mb-3">
-                    <span class={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${catStyle.bg} ${catStyle.text}`}>
-                      {event.category || 'Event'}
-                    </span>
-                    {event.price && (
-                      <span class={`text-sm font-semibold ${event.price === 'Free' ? 'text-[#86efac]' : 'text-[#fdba74]'}`}>
-                        {event.price}
-                      </span>
-                    )}
-                  </div>
-                  <h3 class="text-lg font-bold text-white mb-2 leading-snug group-hover:text-[#86efac] transition-colors duration-150">
-                    {event.title}
-                  </h3>
-                  {event.description && (
-                    <p class="text-sm text-[#D1DAE6] leading-relaxed mb-4 line-clamp-2">
-                      {event.description}
-                    </p>
-                  )}
-                  <div class="space-y-1.5 mb-5">
-                    {event.event_date && (
-                      <div class="flex items-center gap-2 text-sm text-[#D1DAE6]">
-                        <svg class="w-4 h-4 text-white/40 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                        <span>{formatDate(event.event_date)}{event.event_time ? ` · ${event.event_time}` : ''}</span>
-                      </div>
-                    )}
-                    {event.location && (
-                      <div class="flex items-center gap-2 text-sm text-[#D1DAE6]">
-                        <svg class="w-4 h-4 text-white/40 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        <span>{event.location}</span>
-                      </div>
-                    )}
-                  </div>
-                  <a
-                    href={event.registration_url || '#'}
-                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#86efac] hover:text-white transition-colors duration-150 focus:outline-none focus:underline"
-                    aria-label={`Register for ${event.title}`}
-                  >
-                    Learn More
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
-                  </a>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-
-    <!-- Impact Stats Banner -->
-    <section class="bg-[#86efac] py-16 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-7xl mx-auto">
-        <div class="text-center mb-12">
-          <p class="text-xs font-semibold tracking-widest uppercase text-[#0f172a]/60 mb-3">Serve Buckeye Day — Recent Impact</p>
-          <h2 class="text-3xl sm:text-4xl font-bold text-[#0f172a]">When We Show Up, Lives Change</h2>
-        </div>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-8">
+        <!-- Quick stat pills -->
+        <div class="flex flex-wrap gap-3 hero-pills" role="list" aria-label="Event highlights">
           {[
-            { number: '347', label: 'Volunteers Mobilized' },
-            { number: '1,735', label: 'Hours Served' },
-            { number: '89', label: 'Families Helped' },
-            { number: '12', label: 'Service Projects' },
-          ].map((stat) => (
-            <div class="text-center">
-              <p class="text-5xl sm:text-6xl font-bold text-[#0f172a] tracking-tight leading-none mb-2">{stat.number}</p>
-              <p class="text-sm font-medium text-[#0f172a]/70">{stat.label}</p>
-            </div>
+            { label: `${displayEvents.length} Upcoming Events`, color: 'bg-light_green/20 text-light_green border border-light_green/30' },
+            { label: 'Free & Paid Options', color: 'bg-light_caramel/20 text-light_caramel border border-light_caramel/30' },
+            { label: 'All Ages Welcome', color: 'bg-bubblegum_pink/20 text-bubblegum_pink border border-bubblegum_pink/30' },
+          ].map(pill => (
+            <span role="listitem" class={`inline-flex items-center px-4 py-1.5 rounded-full text-sm font-semibold ${pill.color}`}>
+              {pill.label}
+            </span>
           ))}
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Never Miss an Event (Newsletter CTA) -->
-    <section class="bg-[#0f172a] py-20 px-4 sm:px-6 lg:px-8">
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- FEATURED EVENT — Full-width split card                     -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  {displayFeatured && (
+    <section
+      class="bg-prussian_blue pb-16 px-4 sm:px-6 lg:px-8"
+      aria-labelledby="featured-event-heading"
+    >
       <div class="max-w-7xl mx-auto">
-        <div class="bg-white/5 border border-white/10 rounded-3xl p-8 lg:p-12">
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-            <div>
-              <p class="text-xs font-semibold tracking-widest uppercase text-[#86efac] mb-3">Stay Connected</p>
-              <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Never Miss an Event</h2>
-              <p class="text-[#D1DAE6] leading-relaxed">
-                Get weekly updates on upcoming events, volunteer opportunities, and church news delivered straight to your inbox.
-              </p>
-            </div>
-            <div>
-              <form class="flex flex-col sm:flex-row gap-3" id="newsletter-form" novalidate>
-                <label for="newsletter-email" class="sr-only">Email address</label>
-                <input
-                  type="email"
-                  id="newsletter-email"
-                  name="email"
-                  placeholder="Enter your email"
-                  required
-                  autocomplete="email"
-                  class="flex-1 px-4 py-3 min-h-[44px] bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-[#86efac] focus:border-transparent transition-colors duration-150"
-                  aria-required="true"
-                />
-                <button
-                  type="submit"
-                  class="inline-flex items-center justify-center px-6 py-3 min-h-[44px] bg-[#86efac] text-[#0f172a] font-semibold rounded-lg hover:bg-[#43e77f] focus:outline-none focus:ring-2 focus:ring-[#86efac] focus:ring-offset-2 focus:ring-offset-[#0f172a] transition-colors duration-150 whitespace-nowrap"
-                >
-                  Subscribe Free
-                </button>
-              </form>
-              <p class="text-xs text-white/40 mt-3">No spam. Unsubscribe anytime. We respect your privacy.</p>
-              <div id="newsletter-success" class="hidden mt-3 text-sm text-[#86efac] font-medium" role="alert">
-                You're subscribed! Check your inbox for a confirmation email.
+        <div class="bg-white/5 border border-white/10 rounded-3xl overflow-hidden featured-card">
+          <div class="grid grid-cols-1 lg:grid-cols-2">
+            <!-- Image -->
+            <div class="relative aspect-video lg:aspect-auto lg:min-h-[420px] overflow-hidden">
+              <img
+                src={displayFeatured.image_url || '/images/worship-service.png'}
+                alt={`${displayFeatured.title} — ${displayFeatured.category || 'Featured Event'} at Axon Church`}
+                class="w-full h-full object-cover"
+                loading="eager"
+                width="700"
+                height="420"
+              />
+              <div class="absolute inset-0 bg-gradient-to-r from-prussian_blue/40 to-transparent lg:bg-gradient-to-l" aria-hidden="true"></div>
+              <!-- Featured badge -->
+              <div class="absolute top-4 left-4 flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light_green text-prussian_blue text-xs font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-prussian_blue animate-pulse" aria-hidden="true"></span>
+                  Featured Event
+                </span>
               </div>
-              <div id="newsletter-error" class="hidden mt-3 text-sm text-[#ff5d73] font-medium" role="alert">
-                Something went wrong. Please try again.
+            </div>
+
+            <!-- Content -->
+            <div class="p-8 lg:p-12 flex flex-col justify-center">
+              {displayFeatured.category && (
+                <div class="mb-4">
+                  <span class={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${getCatConfig(displayFeatured.category).badgeBg} ${getCatConfig(displayFeatured.category).badgeText}`}>
+                    {displayFeatured.category}
+                  </span>
+                </div>
+              )}
+              <h2 id="featured-event-heading" class="text-3xl lg:text-4xl font-bold text-white mb-4 leading-tight">
+                {displayFeatured.title}
+              </h2>
+              <p class="text-white/70 leading-relaxed mb-6">
+                {displayFeatured.description}
+              </p>
+
+              <!-- Event details grid -->
+              <div class="grid grid-cols-2 gap-4 mb-8">
+                {displayFeatured.event_date && (
+                  <div>
+                    <p class="text-xs font-semibold text-white/40 uppercase tracking-wider mb-1">When</p>
+                    <p class="text-sm font-medium text-white">{formatDate(displayFeatured.event_date)}</p>
+                    {displayFeatured.event_time && <p class="text-sm text-white/60">{displayFeatured.event_time}</p>}
+                  </div>
+                )}
+                {displayFeatured.location && (
+                  <div>
+                    <p class="text-xs font-semibold text-white/40 uppercase tracking-wider mb-1">Where</p>
+                    <p class="text-sm font-medium text-white">{displayFeatured.location}</p>
+                  </div>
+                )}
+                {displayFeatured.price && (
+                  <div>
+                    <p class="text-xs font-semibold text-white/40 uppercase tracking-wider mb-1">Cost</p>
+                    <p class="text-sm font-medium text-white">{displayFeatured.price}</p>
+                  </div>
+                )}
+              </div>
+
+              <div class="flex items-center gap-4 flex-wrap">
+                <a
+                  href={getEventHref(displayFeatured)}
+                  class="inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] bg-light_green text-prussian_blue font-semibold rounded-lg hover:bg-light_green-600 focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2 focus:ring-offset-prussian_blue transition-colors"
+                  aria-label={`${displayFeatured.price && displayFeatured.price !== 'Free' ? 'Register for' : 'Learn more about'} ${displayFeatured.title}`}
+                >
+                  {displayFeatured.price && displayFeatured.price !== 'Free' ? `Register — ${displayFeatured.price}` : 'Learn More & Register Free'}
+                  <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                  </svg>
+                </a>
               </div>
             </div>
           </div>
         </div>
       </div>
     </section>
+  )}
 
-    <!-- Plan Your Visit CTA -->
-    <section class="bg-white py-20 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-7xl mx-auto text-center">
-        <p class="text-xs font-semibold tracking-widest uppercase text-[#0f172a]/50 mb-3">First Time?</p>
-        <h2 class="text-3xl sm:text-4xl font-bold text-[#0f172a] mb-4">Ready to Experience Axon?</h2>
-        <p class="text-lg text-[#4a4949] leading-relaxed max-w-2xl mx-auto mb-8">
-          We'd love to meet you. Plan your first visit and we'll make sure you feel right at home from the moment you arrive.
-        </p>
-        <a
-          href="/plan-your-visit"
-          class="inline-flex items-center justify-center gap-2 px-8 py-4 min-h-[44px] bg-[#0f172a] text-white font-semibold rounded-lg hover:bg-[#1e293b] focus:outline-none focus:ring-2 focus:ring-[#0f172a] focus:ring-offset-2 transition-colors duration-150"
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- EVENTS GRID — With category filter tabs                    -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section
+    class="bg-prussian_blue py-16 px-4 sm:px-6 lg:px-8"
+    aria-labelledby="all-events-heading"
+  >
+    <div class="max-w-7xl mx-auto">
+
+      <!-- Header + Filter -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-10">
+        <div class="events-header">
+          <p class="text-xs font-semibold tracking-widest uppercase text-light_green mb-2">What's Happening</p>
+          <h2 id="all-events-heading" class="text-3xl font-bold text-white">All Events</h2>
+        </div>
+
+        <!-- Category filter -->
+        <div
+          class="flex items-center gap-2 flex-wrap"
+          role="group"
+          aria-label="Filter events by category"
         >
-          Plan Your Visit
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-          </svg>
-        </a>
+          {allCategories.map((cat, i) => (
+            <button
+              data-filter={cat.toLowerCase()}
+              class={`event-filter-btn px-4 py-2 text-sm font-medium rounded-full transition-all min-h-[44px] focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2 focus:ring-offset-prussian_blue ${i === 0 ? 'bg-light_green text-prussian_blue' : 'text-white/70 hover:text-white hover:bg-white/10 border border-white/20'}`}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+              aria-label={`Filter events: ${cat}`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
       </div>
-    </section>
-  </main>
 
-  <Footer church={church} />
+      <!-- Events grid -->
+      <div
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        id="events-grid"
+        role="list"
+        aria-label="Events list"
+        aria-live="polite"
+      >
+        {displayRegular.map((event: Event) => {
+          const cat = getCatConfig(event.category);
+          const slug = (event as any).slug || event.id;
+          const phase = (event as any).phase || 'pre-event';
+          const isCompleted = phase === 'post-event';
+          const href = isCompleted ? `/events/${slug}/impact` : `/events/${slug}`;
+
+          return (
+            <article
+              class={`event-card bg-white/5 border border-white/10 rounded-2xl overflow-hidden hover:bg-white/8 hover:border-white/20 hover:-translate-y-1 transition-all duration-300 group flex flex-col`}
+              data-category={event.category?.toLowerCase()}
+              role="listitem"
+              aria-label={`${event.title}${isCompleted ? ' — View Impact Report' : ''}`}
+            >
+              <!-- Image -->
+              <div class="relative aspect-video overflow-hidden flex-shrink-0">
+                <img
+                  src={event.image_url || '/images/worship-service.png'}
+                  alt={`${event.title} — ${event.category || 'Event'} at Axon Church`}
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  loading="lazy"
+                  width="400"
+                  height="225"
+                />
+                <!-- Category badge overlaid on image -->
+                <div class="absolute top-3 left-3">
+                  <span class={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${cat.badgeBg} ${cat.badgeText} backdrop-blur-sm`}>
+                    {event.category || 'Event'}
+                  </span>
+                </div>
+                {/* Completed event overlay */}
+                {isCompleted && (
+                  <div class="absolute inset-0 bg-prussian_blue/60 flex items-center justify-center">
+                    <span class="px-4 py-2 bg-light_caramel text-prussian_blue text-sm font-bold rounded-full">
+                      See Impact Report →
+                    </span>
+                  </div>
+                )}
+                {/* Date badge */}
+                {event.event_date && !isCompleted && (
+                  <div class="absolute bottom-3 right-3 bg-prussian_blue/80 backdrop-blur-sm rounded-lg px-2.5 py-1.5 text-center">
+                    <p class="text-xs font-bold text-light_green leading-none">{formatShortDate(event.event_date)}</p>
+                  </div>
+                )}
+              </div>
+
+              <!-- Content -->
+              <div class="p-5 flex flex-col flex-1">
+                <h3 class="text-base font-bold text-white mb-2 leading-snug group-hover:text-light_green transition-colors">
+                  {event.title}
+                </h3>
+                <p class="text-sm text-white/60 leading-relaxed mb-4 flex-1 line-clamp-2">
+                  {event.description}
+                </p>
+
+                <!-- Meta row -->
+                <div class="flex flex-col gap-1.5 mb-4">
+                  {event.event_date && (
+                    <div class="flex items-center gap-2 text-xs text-white/50">
+                      <svg class="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                      </svg>
+                      <span>{formatDate(event.event_date)}{event.event_time ? ` · ${event.event_time}` : ''}</span>
+                    </div>
+                  )}
+                  {event.location && (
+                    <div class="flex items-center gap-2 text-xs text-white/50">
+                      <svg class="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      </svg>
+                      <span>{event.location}</span>
+                    </div>
+                  )}
+                </div>
+
+                <!-- CTA -->
+                <a
+                  href={href}
+                  class={`inline-flex items-center justify-center gap-2 w-full py-2.5 min-h-[44px] rounded-lg text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2 focus:ring-offset-prussian_blue ${isCompleted ? 'bg-light_caramel/20 text-light_caramel hover:bg-light_caramel/30 border border-light_caramel/30' : 'bg-white/10 text-white hover:bg-light_green hover:text-prussian_blue border border-white/20'}`}
+                  aria-label={`${isCompleted ? 'View impact report for' : cat.ctaLabel + ' for'} ${event.title}`}
+                >
+                  {isCompleted ? 'View Impact Report' : (event.price && event.price !== 'Free' ? `${cat.ctaLabel} — ${event.price}` : cat.ctaLabel)}
+                  <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                  </svg>
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <!-- Empty state -->
+      <div id="events-empty" class="hidden text-center py-16" aria-live="polite">
+        <p class="text-white/50 text-lg">No events in this category right now.</p>
+        <p class="text-white/30 text-sm mt-2">Check back soon or <a href="/contact" class="text-light_green underline hover:no-underline">contact us</a> for more info.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- IMPACT STATS BANNER                                        -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section
+    class="bg-light_green py-16 px-4 sm:px-6 lg:px-8"
+    aria-labelledby="impact-stats-heading"
+  >
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-10">
+        <p class="text-xs font-semibold tracking-widest uppercase text-prussian_blue/60 mb-3">Our Collective Impact</p>
+        <h2 id="impact-stats-heading" class="text-3xl font-bold text-prussian_blue mb-3">
+          Together We're Making a Difference
+        </h2>
+        <p class="text-prussian_blue/70 max-w-xl mx-auto">
+          Every event, every volunteer hour, every dollar given — it all adds up to real transformation in our community.
+        </p>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-6" role="list" aria-label="Impact statistics">
+        {[
+          { number: '347', label: 'Volunteers Mobilized', icon: '🙌' },
+          { number: '1,735', label: 'Hours Served', icon: '⏱️' },
+          { number: '89', label: 'Families Helped', icon: '🏠' },
+          { number: '12', label: 'Projects Completed', icon: '✅' },
+        ].map(stat => (
+          <div
+            class="bg-prussian_blue/10 rounded-2xl p-6 text-center"
+            role="listitem"
+            aria-label={`${stat.number} ${stat.label}`}
+          >
+            <div class="text-3xl mb-2" aria-hidden="true">{stat.icon}</div>
+            <div class="text-4xl font-bold text-prussian_blue mb-1">{stat.number}</div>
+            <div class="text-sm font-medium text-prussian_blue/70">{stat.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- NEWSLETTER SIGNUP                                          -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section
+    class="bg-prussian_blue py-16 px-4 sm:px-6 lg:px-8"
+    aria-labelledby="newsletter-heading"
+  >
+    <div class="max-w-2xl mx-auto text-center">
+      <p class="text-xs font-semibold tracking-widest uppercase text-light_green mb-3">Stay Connected</p>
+      <h2 id="newsletter-heading" class="text-3xl font-bold text-white mb-3">Never Miss an Event</h2>
+      <p class="text-white/70 mb-8">
+        Get early access to event registrations, behind-the-scenes updates, and exclusive invitations delivered to your inbox.
+      </p>
+      <form
+        id="newsletter-form"
+        class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
+        aria-label="Newsletter signup form"
+        novalidate
+      >
+        <label for="newsletter-email" class="sr-only">Email address</label>
+        <input
+          type="email"
+          id="newsletter-email"
+          name="email"
+          placeholder="your@email.com"
+          required
+          aria-required="true"
+          autocomplete="email"
+          class="flex-1 px-4 py-3 min-h-[44px] bg-white/10 border border-white/20 rounded-lg text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-light_green focus:border-transparent"
+        />
+        <button
+          type="submit"
+          class="px-6 py-3 min-h-[44px] bg-light_green text-prussian_blue font-semibold rounded-lg hover:bg-light_green-600 transition-colors focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2 focus:ring-offset-prussian_blue whitespace-nowrap"
+          aria-label="Subscribe to the Axon Church events newsletter"
+        >
+          Subscribe Free
+        </button>
+      </form>
+      <div id="newsletter-status" role="alert" aria-live="polite" class="mt-4 text-sm hidden"></div>
+      <p class="text-white/30 text-xs mt-4">No spam. Unsubscribe anytime. We respect your privacy.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- PLAN YOUR VISIT CTA                                        -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section
+    class="bg-white py-16 px-4 sm:px-6 lg:px-8"
+    aria-labelledby="visit-cta-heading"
+  >
+    <div class="max-w-4xl mx-auto text-center">
+      <p class="text-xs font-semibold tracking-widest uppercase text-light_green-200 mb-3">New Here?</p>
+      <h2 id="visit-cta-heading" class="text-3xl font-bold text-prussian_blue mb-4">
+        Your First Step Is Easier Than You Think
+      </h2>
+      <p class="text-grey-300 text-lg mb-8 max-w-xl mx-auto">
+        Plan your first visit and we'll make sure you and your family feel right at home from the moment you arrive.
+      </p>
+      <a
+        href="/plan-your-visit"
+        class="inline-flex items-center gap-2 bg-prussian_blue text-white font-bold px-8 py-4 rounded-lg hover:bg-prussian_blue-600 transition-colors min-h-[44px] text-lg focus:outline-none focus:ring-2 focus:ring-prussian_blue focus:ring-offset-2"
+        aria-label="Plan your first visit to Axon Church"
+      >
+        Plan Your Visit
+        <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <Footer
+    churchName={church?.name}
+    address={church ? `${church.address_street}, ${church.address_city}, ${church.address_state} ${church.address_zip}` : undefined}
+    phone={church?.phone}
+    email={church?.email}
+  />
 </Layout>
 
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SCRIPTS — Filter + animations + newsletter                 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
 <script>
-  // Newsletter form handler
-  const form = document.getElementById('newsletter-form') as HTMLFormElement;
-  const successMsg = document.getElementById('newsletter-success');
-  const errorMsg = document.getElementById('newsletter-error');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (form) {
-    form.addEventListener('submit', async (e) => {
+  // ── Hero entrance animation ────────────────────────────────
+  function animateHero() {
+    if (prefersReducedMotion) return;
+    const elements = [
+      { el: document.querySelector('.hero-eyebrow'), delay: 0 },
+      { el: document.querySelector('.hero-headline'), delay: 80 },
+      { el: document.querySelector('.hero-body'), delay: 160 },
+      { el: document.querySelector('.hero-pills'), delay: 240 },
+    ];
+    elements.forEach(({ el, delay }) => {
+      if (!el) return;
+      const elem = el as HTMLElement;
+      elem.style.opacity = '0';
+      elem.style.transform = 'translateY(20px)';
+      setTimeout(() => {
+        elem.style.transition = 'opacity 0.5s ease-out, transform 0.5s ease-out';
+        elem.style.opacity = '1';
+        elem.style.transform = 'translateY(0)';
+      }, delay + 100);
+    });
+  }
+
+  // ── Featured card entrance ─────────────────────────────────
+  function animateFeatured() {
+    if (prefersReducedMotion) return;
+    const card = document.querySelector('.featured-card') as HTMLElement;
+    if (!card) return;
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(32px)';
+    setTimeout(() => {
+      card.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+      card.style.opacity = '1';
+      card.style.transform = 'translateY(0)';
+    }, 400);
+  }
+
+  // ── Scroll-triggered card stagger ─────────────────────────
+  const cardObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting || prefersReducedMotion) return;
+      const cards = entry.target.querySelectorAll<HTMLElement>('.event-card');
+      cards.forEach((card, i) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(24px)';
+        setTimeout(() => {
+          card.style.transition = 'opacity 0.4s ease-out, transform 0.4s ease-out';
+          card.style.opacity = '1';
+          card.style.transform = 'translateY(0)';
+        }, i * 80);
+      });
+      cardObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.1 });
+
+  const grid = document.getElementById('events-grid');
+  if (grid) cardObserver.observe(grid);
+
+  // ── Header entrance ────────────────────────────────────────
+  const headerObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting || prefersReducedMotion) return;
+      const el = entry.target as HTMLElement;
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(16px)';
+      requestAnimationFrame(() => {
+        el.style.transition = 'opacity 0.5s ease-out, transform 0.5s ease-out';
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+      });
+      headerObserver.unobserve(el);
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll('.events-header').forEach(el => headerObserver.observe(el));
+
+  // ── Category filter ────────────────────────────────────────
+  const filterBtns = document.querySelectorAll<HTMLButtonElement>('.event-filter-btn');
+  const eventCards = document.querySelectorAll<HTMLElement>('.event-card');
+  const emptyState = document.getElementById('events-empty');
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter || 'all';
+
+      // Update button states
+      filterBtns.forEach(b => {
+        const isActive = b === btn;
+        b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        b.classList.toggle('bg-light_green', isActive);
+        b.classList.toggle('text-prussian_blue', isActive);
+        b.classList.toggle('text-white/70', !isActive);
+        b.classList.toggle('hover:text-white', !isActive);
+        b.classList.toggle('hover:bg-white/10', !isActive);
+        b.classList.toggle('border', !isActive);
+        b.classList.toggle('border-white/20', !isActive);
+      });
+
+      // Filter cards
+      let visibleCount = 0;
+      eventCards.forEach(card => {
+        const cardCat = card.dataset.category || '';
+        const show = filter === 'all' || cardCat === filter;
+        card.style.display = show ? '' : 'none';
+        if (show) visibleCount++;
+      });
+
+      // Show/hide empty state
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', visibleCount > 0);
+      }
+    });
+  });
+
+  // ── Newsletter form ────────────────────────────────────────
+  const newsletterForm = document.getElementById('newsletter-form') as HTMLFormElement;
+  const newsletterStatus = document.getElementById('newsletter-status');
+
+  if (newsletterForm && newsletterStatus) {
+    newsletterForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const emailInput = form.querySelector('input[type="email"]') as HTMLInputElement;
-      const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+      const emailInput = newsletterForm.querySelector<HTMLInputElement>('#newsletter-email');
+      if (!emailInput?.value) return;
 
-      if (!emailInput?.value || !emailInput.validity.valid) {
-        emailInput?.focus();
-        return;
+      const submitBtn = newsletterForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Subscribing…';
       }
 
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Subscribing...';
-
       try {
-        // Submit to GHL via API endpoint
-        const response = await fetch('/api/newsletter', {
+        const res = await fetch('/api/newsletter', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: emailInput.value }),
         });
 
-        if (response.ok) {
-          form.style.display = 'none';
-          successMsg?.classList.remove('hidden');
+        if (res.ok) {
+          newsletterStatus.className = 'mt-4 text-sm text-light_green';
+          newsletterStatus.textContent = '✓ You\'re subscribed! Check your inbox for a confirmation.';
+          newsletterForm.reset();
         } else {
-          throw new Error('Failed');
+          throw new Error('Subscription failed');
         }
       } catch {
-        errorMsg?.classList.remove('hidden');
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Subscribe Free';
+        newsletterStatus.className = 'mt-4 text-sm text-bubblegum_pink';
+        newsletterStatus.textContent = 'Something went wrong. Please try again or contact us directly.';
+      } finally {
+        newsletterStatus.classList.remove('hidden');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Subscribe Free';
+        }
       }
     });
   }
 
-  // Category filter (client-side)
-  const filterButtons = document.querySelectorAll('[data-category]');
-  const eventCards = document.querySelectorAll('#events-grid article');
-
-  filterButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const category = btn.getAttribute('data-category');
-
-      // Update active state
-      filterButtons.forEach((b) => b.classList.remove('bg-white/20', 'text-white'));
-      btn.classList.add('bg-white/20', 'text-white');
-
-      // Filter cards
-      eventCards.forEach((card) => {
-        const cardCategory = card.getAttribute('data-category');
-        if (category === 'all' || cardCategory === category) {
-          (card as HTMLElement).style.display = '';
-        } else {
-          (card as HTMLElement).style.display = 'none';
-        }
-      });
-    });
-  });
-
-  // Set "All" as active by default
-  const allBtn = document.querySelector('[data-category="all"]');
-  allBtn?.classList.add('bg-white/20', 'text-white');
+  // Run entrance animations
+  animateHero();
+  animateFeatured();
 </script>

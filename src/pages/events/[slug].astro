@@ -72,7 +72,14 @@ const pageTitle = `${event.title} — Axon Church`;
 const pageDesc  = event.subtitle || event.description || '';
 ---
 
-<Layout title={pageTitle} description={pageDesc}>
+<Layout
+  title={pageTitle}
+  description={pageDesc}
+  keywords={`${event.title}, Axon Church events, church event Buckeye AZ, ${event.category}`}
+  schemaType="Event"
+  schemaName={pageTitle}
+  ogImage={event.image_url || '/images/og-default.png'}
+>
   <Navigation church={church} />
 
   <!-- Back bar -->

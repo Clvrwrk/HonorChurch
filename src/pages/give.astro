@@ -80,23 +80,30 @@ const impactStats = liveImpactStats.length > 0
   : fallbackImpactStats;
 ---
 
-<Layout title="Give | Axon Church" description="Support the mission of Axon Church in Buckeye, AZ. Give online, by text, or in person.">
+<Layout
+  title="Give — Support the Mission | Axon Church Buckeye, AZ"
+  description="Your generosity fuels life change at Axon Church. Give online, set up recurring giving, or learn about legacy giving and missions support in Buckeye, AZ."
+  keywords="give to Axon Church, church online giving Buckeye AZ, tithe online, church donation, Planning Center giving"
+  schemaType="WebPage"
+  schemaName="Give — Axon Church"
+  ogImage="/images/og-default.png"
+>
   <Navigation />
 
   <main>
     <!-- Hero -->
-    <section class="relative pt-32 pb-20 bg-axon-primary overflow-hidden">
+    <section class="relative pt-32 pb-20 bg-prussian_blue overflow-hidden">
       <div class="absolute inset-0 opacity-5" style="background-image: radial-gradient(circle at 1px 1px, #86efac 1px, transparent 0); background-size: 40px 40px;"></div>
       <div class="relative z-10 max-w-5xl mx-auto px-6 lg:px-8 text-center">
-        <p class="text-axon-accent-green text-sm font-semibold tracking-widest uppercase mb-4">Generosity</p>
+        <p class="text-light_green text-sm font-semibold tracking-widest uppercase mb-4">Generosity</p>
         <h1 class="text-5xl lg:text-7xl font-bold text-white leading-tight mb-6">
-          Give<br /><span class="text-axon-accent-green">Generously</span>
+          Give<br /><span class="text-light_green">Generously</span>
         </h1>
         <p class="text-xl text-white/80 max-w-3xl mx-auto leading-relaxed">
           Your generosity fuels the mission. Every gift helps us reach more people, serve our community, and build God's kingdom in Buckeye and beyond.
         </p>
         <a href="https://app.axon.church/give" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 mt-8 bg-axon-accent-green text-axon-primary font-bold px-10 py-4 rounded-full hover:bg-axon-accent-green/90 transition-colors text-lg shadow-lg">
+          class="inline-flex items-center gap-2 mt-8 bg-axon-accent-green text-prussian_blue font-bold px-10 py-4 rounded-full hover:bg-axon-accent-green/90 transition-colors text-lg shadow-lg">
           Give Now
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
@@ -106,28 +113,28 @@ const impactStats = liveImpactStats.length > 0
     </section>
 
     <!-- Giving Options -->
-    <section class="py-20 bg-axon-bg">
+    <section class="py-20 bg-surface-subtle">
       <div class="max-w-6xl mx-auto px-6 lg:px-8">
         <div class="text-center mb-14">
-          <h2 class="text-3xl lg:text-4xl font-bold text-axon-primary mb-4">Ways to Give</h2>
-          <p class="text-axon-primary/70 text-lg max-w-2xl mx-auto">Choose the giving method that works best for you. All gifts are tax-deductible.</p>
+          <h2 class="text-3xl lg:text-4xl font-bold text-prussian_blue mb-4">Ways to Give</h2>
+          <p class="text-prussian_blue/70 text-lg max-w-2xl mx-auto">Choose the giving method that works best for you. All gifts are tax-deductible.</p>
         </div>
         <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           {givingOptions.map(opt => (
-            <div class={`rounded-2xl p-7 border transition-shadow hover:shadow-xl ${opt.primary ? 'bg-axon-primary text-white border-axon-primary' : 'bg-white border-axon-primary/8'}`}>
+            <div class={`rounded-2xl p-7 border transition-shadow hover:shadow-xl ${opt.primary ? 'bg-prussian_blue text-white border-prussian_blue' : 'bg-white border-prussian_blue/8'}`}>
               <div class={`w-12 h-12 rounded-full flex items-center justify-center mb-5 ${opt.primary ? 'bg-white/10' : 'bg-axon-accent-green/10'}`}>
-                <svg class={`w-6 h-6 ${opt.primary ? 'text-axon-accent-green' : 'text-axon-accent-green'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class={`w-6 h-6 ${opt.primary ? 'text-light_green' : 'text-light_green'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   {opt.icon === 'credit-card' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>}
                   {opt.icon === 'phone' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>}
                   {opt.icon === 'building' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>}
                   {opt.icon === 'mail' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>}
                 </svg>
               </div>
-              <h3 class={`text-lg font-bold mb-3 ${opt.primary ? 'text-white' : 'text-axon-primary'}`}>{opt.title}</h3>
-              <p class={`text-sm leading-relaxed mb-5 ${opt.primary ? 'text-white/80' : 'text-axon-primary/70'}`}>{opt.description}</p>
+              <h3 class={`text-lg font-bold mb-3 ${opt.primary ? 'text-white' : 'text-prussian_blue'}`}>{opt.title}</h3>
+              <p class={`text-sm leading-relaxed mb-5 ${opt.primary ? 'text-white/80' : 'text-prussian_blue/70'}`}>{opt.description}</p>
               {opt.cta && opt.href && (
                 <a href={opt.href} target={opt.href.startsWith('http') ? '_blank' : undefined} rel={opt.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  class={`inline-flex items-center gap-2 font-semibold text-sm transition-colors min-h-[44px] ${opt.primary ? 'text-axon-accent-green hover:text-axon-accent-green/80' : 'text-axon-accent-blue hover:text-axon-accent-blue/80'}`}>
+                  class={`inline-flex items-center gap-2 font-semibold text-sm transition-colors min-h-[44px] ${opt.primary ? 'text-light_green hover:text-light_green/80' : 'text-light_caramel hover:text-light_caramel/80'}`}>
                   {opt.cta} →
                 </a>
               )}
@@ -138,14 +145,14 @@ const impactStats = liveImpactStats.length > 0
     </section>
 
     <!-- 2025 Impact Stats -->
-    <section class="py-20 bg-axon-primary">
+    <section class="py-20 bg-prussian_blue">
       <div class="max-w-6xl mx-auto px-6 lg:px-8 text-center">
-        <p class="text-axon-accent-green text-sm font-semibold tracking-widest uppercase mb-4">2025 Impact Report</p>
+        <p class="text-light_green text-sm font-semibold tracking-widest uppercase mb-4">2025 Impact Report</p>
         <h2 class="text-3xl lg:text-4xl font-bold text-white mb-14">Your Giving at Work</h2>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-8">
           {impactStats.map(stat => (
             <div>
-              <div class="text-5xl lg:text-6xl font-bold text-axon-accent-green mb-2">{stat.value}</div>
+              <div class="text-5xl lg:text-6xl font-bold text-light_green mb-2">{stat.value}</div>
               <div class="text-white/70 text-sm">{stat.label}</div>
             </div>
           ))}
@@ -157,18 +164,18 @@ const impactStats = liveImpactStats.length > 0
     <section class="py-20 bg-white">
       <div class="max-w-4xl mx-auto px-6 lg:px-8">
         <div class="text-center mb-14">
-          <h2 class="text-3xl lg:text-4xl font-bold text-axon-primary mb-4">Financial Transparency</h2>
-          <p class="text-axon-primary/70 text-lg max-w-2xl mx-auto">We believe in complete transparency. Here's how your gifts are invested in our mission.</p>
+          <h2 class="text-3xl lg:text-4xl font-bold text-prussian_blue mb-4">Financial Transparency</h2>
+          <p class="text-prussian_blue/70 text-lg max-w-2xl mx-auto">We believe in complete transparency. Here's how your gifts are invested in our mission.</p>
         </div>
 
         <div class="space-y-5 mb-12">
           {budgetAllocation.map(item => (
             <div>
               <div class="flex justify-between items-center mb-2">
-                <span class="font-semibold text-axon-primary text-sm">{item.category}</span>
-                <span class="font-bold text-axon-primary">{item.percentage}%</span>
+                <span class="font-semibold text-prussian_blue text-sm">{item.category}</span>
+                <span class="font-bold text-prussian_blue">{item.percentage}%</span>
               </div>
-              <div class="h-3 bg-axon-bg rounded-full overflow-hidden">
+              <div class="h-3 bg-surface-subtle rounded-full overflow-hidden">
                 <div class={`h-full rounded-full ${item.color}`} style={`width: ${item.percentage}%`}></div>
               </div>
             </div>
@@ -177,44 +184,44 @@ const impactStats = liveImpactStats.length > 0
 
         <!-- Security & Trust -->
         <div class="grid md:grid-cols-2 gap-6">
-          <div class="bg-axon-bg rounded-2xl p-7 border border-axon-primary/8">
+          <div class="bg-surface-subtle rounded-2xl p-7 border border-prussian_blue/8">
             <div class="w-12 h-12 bg-axon-accent-blue/10 rounded-full flex items-center justify-center mb-4">
-              <svg class="w-6 h-6 text-axon-accent-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-6 h-6 text-light_caramel" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
               </svg>
             </div>
-            <h4 class="text-lg font-bold text-axon-primary mb-2">Secure & Encrypted</h4>
-            <p class="text-axon-primary/70 text-sm leading-relaxed mb-4">All online giving is processed through bank-level encryption. Your financial information is never stored on our servers.</p>
-            <ul class="space-y-1.5 text-sm text-axon-primary/70">
-              <li class="flex items-center gap-2"><span class="text-axon-accent-green font-bold">✓</span> PCI DSS Level 1 Compliant</li>
-              <li class="flex items-center gap-2"><span class="text-axon-accent-green font-bold">✓</span> 256-bit SSL encryption</li>
-              <li class="flex items-center gap-2"><span class="text-axon-accent-green font-bold">✓</span> Automatic tax receipts</li>
+            <h4 class="text-lg font-bold text-prussian_blue mb-2">Secure & Encrypted</h4>
+            <p class="text-prussian_blue/70 text-sm leading-relaxed mb-4">All online giving is processed through bank-level encryption. Your financial information is never stored on our servers.</p>
+            <ul class="space-y-1.5 text-sm text-prussian_blue/70">
+              <li class="flex items-center gap-2"><span class="text-light_green font-bold">✓</span> PCI DSS Level 1 Compliant</li>
+              <li class="flex items-center gap-2"><span class="text-light_green font-bold">✓</span> 256-bit SSL encryption</li>
+              <li class="flex items-center gap-2"><span class="text-light_green font-bold">✓</span> Automatic tax receipts</li>
             </ul>
           </div>
 
-          <div class="bg-axon-bg rounded-2xl p-7 border border-axon-primary/8">
+          <div class="bg-surface-subtle rounded-2xl p-7 border border-prussian_blue/8">
             <div class="w-12 h-12 bg-axon-accent-green/10 rounded-full flex items-center justify-center mb-4">
-              <svg class="w-6 h-6 text-axon-accent-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-6 h-6 text-light_green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
               </svg>
             </div>
-            <h4 class="text-lg font-bold text-axon-primary mb-2">Financial Transparency</h4>
-            <p class="text-axon-primary/70 text-sm leading-relaxed mb-4">We believe in complete transparency. Your gifts are stewarded with excellence and invested strategically in our mission.</p>
-            <ul class="space-y-1.5 text-sm text-axon-primary/70">
-              <li class="flex items-center gap-2"><span class="text-axon-accent-green font-bold">✓</span> Annual budget reports available</li>
-              <li class="flex items-center gap-2"><span class="text-axon-accent-green font-bold">✓</span> Independent financial audits</li>
-              <li class="flex items-center gap-2"><span class="text-axon-accent-green font-bold">✓</span> Board-approved spending guidelines</li>
+            <h4 class="text-lg font-bold text-prussian_blue mb-2">Financial Transparency</h4>
+            <p class="text-prussian_blue/70 text-sm leading-relaxed mb-4">We believe in complete transparency. Your gifts are stewarded with excellence and invested strategically in our mission.</p>
+            <ul class="space-y-1.5 text-sm text-prussian_blue/70">
+              <li class="flex items-center gap-2"><span class="text-light_green font-bold">✓</span> Annual budget reports available</li>
+              <li class="flex items-center gap-2"><span class="text-light_green font-bold">✓</span> Independent financial audits</li>
+              <li class="flex items-center gap-2"><span class="text-light_green font-bold">✓</span> Board-approved spending guidelines</li>
             </ul>
           </div>
         </div>
 
         <!-- Questions -->
         <div class="mt-12 text-center">
-          <h3 class="text-xl font-bold text-axon-primary mb-3">Questions About Giving?</h3>
-          <p class="text-axon-primary/70 mb-6 max-w-lg mx-auto">
+          <h3 class="text-xl font-bold text-prussian_blue mb-3">Questions About Giving?</h3>
+          <p class="text-prussian_blue/70 mb-6 max-w-lg mx-auto">
             We're here to help. Contact our finance team for information about legacy giving, stock transfers, or other giving options.
           </p>
-          <a href="/contact" class="inline-flex items-center gap-2 text-axon-accent-blue font-semibold hover:gap-3 transition-all">
+          <a href="/contact" class="inline-flex items-center gap-2 text-light_caramel font-semibold hover:gap-3 transition-all">
             Contact Finance Team →
           </a>
         </div>
