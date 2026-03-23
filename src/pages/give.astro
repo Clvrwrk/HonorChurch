@@ -112,7 +112,7 @@ const impactStats = liveImpactStats.length > 0
         <p class="text-xl text-white/80 max-w-3xl mx-auto leading-relaxed">
           Your generosity fuels the mission. Every gift helps us reach more people, serve our community, and build God's kingdom in Buckeye and beyond.
         </p>
-        <a href="https://app.axon.church/give" target="_blank" rel="noopener noreferrer"
+        <a href={givingUrl} target="_blank" rel="noopener noreferrer"
           class="inline-flex items-center gap-2 mt-8 bg-light_green text-prussian_blue font-bold px-10 py-4 rounded-full hover:bg-light_green/90 transition-colors text-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2">
           Give Now
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -129,7 +129,7 @@ const impactStats = liveImpactStats.length > 0
           <h2 class="text-3xl lg:text-4xl font-bold text-prussian_blue mb-4">Ways to Give</h2>
           <p class="text-prussian_blue/70 text-lg max-w-2xl mx-auto">Choose the giving method that works best for you. All gifts are tax-deductible.</p>
         </div>
-        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="grid md:grid-cols-3 gap-6">
           {givingOptions.map(opt => (
             <div class={`rounded-2xl p-7 border transition-shadow hover:shadow-xl ${opt.primary ? 'bg-prussian_blue text-white border-prussian_blue' : 'bg-white border-prussian_blue/8'}`}>
               <div class={`w-12 h-12 rounded-full flex items-center justify-center mb-5 ${opt.primary ? 'bg-white/10' : 'bg-light_green/10'}`}>

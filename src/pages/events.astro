@@ -470,34 +470,6 @@ const allCategories = ['All', ...new Set(displayEvents.map((e: Event) => e.categ
     </div>
   </section>
 
-  <!-- ═══════════════════════════════════════════════════════════ -->
-  <!-- PLAN YOUR VISIT CTA                                        -->
-  <!-- ═══════════════════════════════════════════════════════════ -->
-  <section
-    class="bg-white py-16 px-4 sm:px-6 lg:px-8"
-    aria-labelledby="visit-cta-heading"
-  >
-    <div class="max-w-4xl mx-auto text-center">
-      <p class="text-xs font-semibold tracking-widest uppercase text-light_green-200 mb-3">New Here?</p>
-      <h2 id="visit-cta-heading" class="text-3xl font-bold text-prussian_blue mb-4">
-        Your First Step Is Easier Than You Think
-      </h2>
-      <p class="text-grey-300 text-lg mb-8 max-w-xl mx-auto">
-        Plan your first visit and we'll make sure you and your family feel right at home from the moment you arrive.
-      </p>
-      <a
-        href="/plan-your-visit"
-        class="inline-flex items-center gap-2 bg-prussian_blue text-white font-bold px-8 py-4 rounded-lg hover:bg-prussian_blue-600 transition-colors min-h-[44px] text-lg focus:outline-none focus:ring-2 focus:ring-prussian_blue focus:ring-offset-2"
-        aria-label="Plan your first visit to Axon Church"
-      >
-        Plan Your Visit
-        <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-        </svg>
-      </a>
-    </div>
-  </section>
-
   <Footer
     churchName={church?.name}
     address={church ? `${church.address_street}, ${church.address_city}, ${church.address_state} ${church.address_zip}` : undefined}
