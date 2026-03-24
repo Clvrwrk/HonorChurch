@@ -1,0 +1,285 @@
+---
+/**
+ * /claim-profile — GHL Identity Claim Page
+ *
+ * Shown to authenticated users whose email was not found in GHL during
+ * the sync-ghl-auth webhook (identity_status = "pending_claim").
+ *
+ * Two-step flow:
+ *   Step 1: User enters their phone number → calls claim-ghl-profile?action=initiate
+ *   Step 2: User enters the 6-digit OTP → calls claim-ghl-profile?action=verify
+ *   On success: redirected to /dashboard (member) or /scanner (staff)
+ */
+const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+const supabaseProjectRef = import.meta.env.PUBLIC_SUPABASE_PROJECT_REF || 'bxwzywekbbxdbhikicor';
+const claimFunctionUrl = `https://${supabaseProjectRef}.supabase.co/functions/v1/claim-ghl-profile`;
+---
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0F172A" />
+    <title>Verify Your Identity — Axon Church</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        background: #0F172A;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+      .card {
+        background: #1E293B;
+        border: 1px solid rgba(51,65,85,0.6);
+        border-radius: 1rem;
+        padding: 2rem 1.75rem;
+        width: 100%;
+        max-width: 400px;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+      .logo { height: 28px; }
+      h1 { font-size: 1.25rem; font-weight: 600; color: #f1f5f9; }
+      p { font-size: 0.9rem; color: #94a3b8; line-height: 1.6; }
+      label { font-size: 0.8rem; color: #94a3b8; font-weight: 500; display: block; margin-bottom: 0.4rem; }
+      input {
+        width: 100%;
+        background: #0F172A;
+        border: 1px solid rgba(51,65,85,0.8);
+        border-radius: 0.5rem;
+        color: #f1f5f9;
+        font-size: 1rem;
+        padding: 0.75rem 1rem;
+        outline: none;
+        transition: border-color 0.15s;
+      }
+      input:focus { border-color: #10b981; }
+      button {
+        width: 100%;
+        background: #10b981;
+        color: #0F172A;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border: none;
+        border-radius: 0.5rem;
+        padding: 0.85rem;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      button:hover { background: #059669; }
+      button:disabled { background: #374151; color: #6b7280; cursor: not-allowed; }
+      .error { color: #f87171; font-size: 0.85rem; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); border-radius: 0.5rem; padding: 0.75rem; }
+      .success { color: #10b981; font-size: 0.85rem; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); border-radius: 0.5rem; padding: 0.75rem; }
+      .otp-inputs { display: flex; gap: 0.5rem; justify-content: center; }
+      .otp-inputs input { text-align: center; font-size: 1.5rem; font-weight: 700; padding: 0.75rem 0; width: 3rem; }
+      #step-phone, #step-otp { display: flex; flex-direction: column; gap: 1rem; }
+      #step-otp { display: none; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <img src="/images/logo-light.png" alt="Axon Church" class="logo" />
+
+      <div>
+        <h1>Verify Your Identity</h1>
+        <p>We couldn't find your church profile linked to your email. Enter your phone number to connect your account.</p>
+      </div>
+
+      <div id="message-area"></div>
+
+      <!-- Step 1: Phone Entry -->
+      <div id="step-phone">
+        <div>
+          <label for="phone-input">Mobile Phone Number</label>
+          <input
+            type="tel"
+            id="phone-input"
+            placeholder="(555) 000-0000"
+            autocomplete="tel"
+            inputmode="tel"
+          />
+        </div>
+        <button id="send-otp-btn">Send Verification Code</button>
+      </div>
+
+      <!-- Step 2: OTP Verification -->
+      <div id="step-otp">
+        <p id="otp-hint" style="font-size:0.85rem; color:#10b981;"></p>
+        <div>
+          <label>Enter 6-Digit Code</label>
+          <input
+            type="text"
+            id="otp-input"
+            placeholder="000000"
+            maxlength="6"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            style="text-align:center; font-size:1.5rem; font-weight:700; letter-spacing:0.3rem;"
+          />
+        </div>
+        <button id="verify-otp-btn">Verify &amp; Connect Account</button>
+        <button id="back-btn" style="background:transparent; color:#64748b; font-weight:400; font-size:0.85rem; padding:0.5rem;">
+          ← Use a different number
+        </button>
+      </div>
+    </div>
+
+    <script
+      id="supabase-config"
+      data-url={supabaseUrl}
+      data-key={supabaseAnonKey}
+      data-claim-url={claimFunctionUrl}
+    ></script>
+
+    <script type="module">
+      import { createBrowserClient } from 'https://cdn.jsdelivr.net/npm/@supabase/ssr@0.6.1/+esm';
+
+      const config = document.getElementById('supabase-config');
+      const SUPABASE_URL = config.dataset.url;
+      const SUPABASE_ANON_KEY = config.dataset.key;
+      const CLAIM_URL = config.dataset.claimUrl;
+
+      const supabase = createBrowserClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      const stepPhone = document.getElementById('step-phone');
+      const stepOtp = document.getElementById('step-otp');
+      const phoneInput = document.getElementById('phone-input');
+      const otpInput = document.getElementById('otp-input');
+      const sendOtpBtn = document.getElementById('send-otp-btn');
+      const verifyOtpBtn = document.getElementById('verify-otp-btn');
+      const backBtn = document.getElementById('back-btn');
+      const messageArea = document.getElementById('message-area');
+      const otpHint = document.getElementById('otp-hint');
+
+      function showMessage(msg, type = 'error') {
+        messageArea.innerHTML = `<div class="${type}">${msg}</div>`;
+      }
+
+      function clearMessage() {
+        messageArea.innerHTML = '';
+      }
+
+      async function getSession() {
+        const { data: { session } } = await supabase.auth.getSession();
+        return session;
+      }
+
+      // ── Step 1: Send OTP ──────────────────────────────────────────────────
+      sendOtpBtn.addEventListener('click', async () => {
+        clearMessage();
+        const phone = phoneInput.value.trim();
+        if (!phone) {
+          showMessage('Please enter your phone number.');
+          return;
+        }
+
+        sendOtpBtn.disabled = true;
+        sendOtpBtn.textContent = 'Sending...';
+
+        try {
+          const session = await getSession();
+          if (!session) {
+            window.location.href = '/admin/login';
+            return;
+          }
+
+          const res = await fetch(CLAIM_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${session.access_token}`,
+            },
+            body: JSON.stringify({ action: 'initiate', phone_number: phone }),
+          });
+
+          const data = await res.json();
+
+          if (res.status === 200 && data.status === 'otp_sent') {
+            otpHint.textContent = `Code sent to ${data.phone}`;
+            stepPhone.style.display = 'none';
+            stepOtp.style.display = 'flex';
+          } else if (res.status === 404) {
+            showMessage('No church profile found for this number. Please contact the church office.');
+          } else {
+            showMessage(data.error || 'Failed to send verification code. Please try again.');
+          }
+        } catch (err) {
+          showMessage('Network error. Please check your connection and try again.');
+        } finally {
+          sendOtpBtn.disabled = false;
+          sendOtpBtn.textContent = 'Send Verification Code';
+        }
+      });
+
+      // ── Step 2: Verify OTP ────────────────────────────────────────────────
+      verifyOtpBtn.addEventListener('click', async () => {
+        clearMessage();
+        const token = otpInput.value.trim();
+        if (!token || token.length < 6) {
+          showMessage('Please enter the full 6-digit code.');
+          return;
+        }
+
+        verifyOtpBtn.disabled = true;
+        verifyOtpBtn.textContent = 'Verifying...';
+
+        try {
+          const session = await getSession();
+          if (!session) {
+            window.location.href = '/admin/login';
+            return;
+          }
+
+          const res = await fetch(CLAIM_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${session.access_token}`,
+            },
+            body: JSON.stringify({ action: 'verify', otp_token: token }),
+          });
+
+          const data = await res.json();
+
+          if (res.status === 200 && data.status === 'resolved') {
+            showMessage('Identity verified! Redirecting...', 'success');
+            // Refresh session to pick up new JWT claims
+            await supabase.auth.refreshSession();
+            setTimeout(() => {
+              window.location.href = data.redirect || '/dashboard';
+            }, 1200);
+          } else {
+            showMessage(data.error || 'Invalid code. Please try again.');
+          }
+        } catch (err) {
+          showMessage('Network error. Please check your connection and try again.');
+        } finally {
+          verifyOtpBtn.disabled = false;
+          verifyOtpBtn.textContent = 'Verify & Connect Account';
+        }
+      });
+
+      // ── Back button ───────────────────────────────────────────────────────
+      backBtn.addEventListener('click', () => {
+        clearMessage();
+        otpInput.value = '';
+        stepOtp.style.display = 'none';
+        stepPhone.style.display = 'flex';
+      });
+
+      // Auto-submit OTP when 6 digits entered
+      otpInput.addEventListener('input', () => {
+        if (otpInput.value.length === 6) {
+          verifyOtpBtn.click();
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -103,3 +103,145 @@ WHERE email = 'staff@axonchurch.com';
 - [ ] Enable Supabase Realtime for `public.attendance_logs` in Dashboard → Database → Replication
 - [ ] Configure GHL workflow to map `contact_id` from QR scan webhook payload
 - [ ] Test magic-link flow end-to-end with a real GHL contact
+
+---
+
+## Phase 2: RBAC Identity Resolution System
+
+### Architecture Overview
+
+The identity system bridges Supabase Auth with GHL CRM to assign roles and permissions automatically when a user signs up or logs in.
+
+```
+User signs up (OAuth/Magic Link)
+        │
+        ▼
+Supabase Database Webhook (auth.users INSERT)
+        │
+        ▼
+sync-ghl-auth Edge Function
+  ├── GHL contact search by email
+  ├── Role evaluation (tags + custom fields)
+  ├── INSERT into public.user_identities
+  └── SET app_metadata: { role, ghl_id, is_staff, is_volunteer, identity_status }
+        │
+        ├── MATCH FOUND → role = "staff" | "member" → redirect to /scanner | /dashboard
+        └── NO MATCH → role = "unverified" → redirect to /claim-profile
+                              │
+                              ▼
+                    claim-ghl-profile Edge Function
+                      ├── Step 1 (action: initiate): GHL phone search + OTP via Supabase
+                      └── Step 2 (action: verify): OTP validation + identity bind
+```
+
+### Database Tables
+
+**`public.user_identities`** — Identity ledger mapping Supabase UUIDs to GHL contact IDs.
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `id` | UUID (PK, FK → auth.users) | Supabase user ID |
+| `ghl_contact_id` | TEXT UNIQUE | GHL contact ID |
+| `ghl_household_id` | TEXT | GHL company/household ID |
+| `is_staff` | BOOLEAN | True if staff role detected |
+| `is_volunteer` | BOOLEAN | True if volunteer role detected |
+| `created_at` | TIMESTAMPTZ | Row creation timestamp |
+| `updated_at` | TIMESTAMPTZ | Auto-updated on change |
+
+**RLS Policies:**
+- `Users view own identity`: `SELECT` where `auth.uid() = id`
+- `Service role can manage identities`: `ALL` for `service_role`
+
+### JWT Claims (app_metadata)
+
+All role-based access is driven by `app_metadata` in the Supabase JWT:
+
+```json
+{
+  "role": "staff" | "member" | "unverified",
+  "ghl_id": "GHL_CONTACT_ID",
+  "ghl_household_id": "GHL_COMPANY_ID | null",
+  "is_staff": true | false,
+  "is_volunteer": true | false,
+  "identity_status": "resolved" | "pending_claim"
+}
+```
+
+### Role Evaluation Logic
+
+Staff role is assigned when **any** of the following are true in GHL:
+1. Contact has tag `[STATUS: STAFF]` or `staff`
+2. `ENGAGEMENT_LEVEL` custom field (ID: `TSmV4Q8ZIq9Dl4ScYUs6`) contains `"Staff"`
+3. `MINISTRY_INVOLVEMENT` custom field (ID: `Q6QSFMV8khnkIz1soORW`) contains `"Staff"`
+
+Volunteer flag is set when:
+1. `VOLUNTEER` custom field (ID: `YEPYN3OwFh2AKSx18pF8`) is `true` / `"Yes"`
+2. `ENGAGEMENT_LEVEL` contains `"Volunteer"`
+
+### Route Guards (src/middleware.ts)
+
+| Route Pattern | Requirement | Redirect if Fails |
+|---------------|-------------|-------------------|
+| `/scanner`, `/admin/*` | `app_metadata.role === 'staff'` | `/admin/login` (unauthenticated) or `/dashboard?error=403` (wrong role) |
+| `/dashboard`, `/ticket`, `/events/*` | Session + `ghl_id` resolved | `/admin/login` (no session) or `/claim-profile` (pending identity) |
+| `/claim-profile` | Session exists | `/admin/login` |
+| All other routes | Public | — |
+
+### Edge Functions
+
+**`sync-ghl-auth`** (verify_jwt: false)
+- URL: `https://bxwzywekbbxdbhikicor.supabase.co/functions/v1/sync-ghl-auth`
+- Triggered by: Supabase Database Webhook on `auth.users` INSERT
+- **CTO Action Required**: Create the webhook in Supabase Dashboard → Database → Webhooks:
+  - Table: `users` (schema: `auth`)
+  - Events: `INSERT`
+  - HTTP URL: `https://bxwzywekbbxdbhikicor.supabase.co/functions/v1/sync-ghl-auth`
+  - HTTP Method: POST
+  - Add header: `Authorization: Bearer <SUPABASE_WEBHOOK_SECRET>` (generate a random secret and set it as a Supabase project secret named `SUPABASE_WEBHOOK_SECRET`)
+
+**`claim-ghl-profile`** (verify_jwt: true)
+- URL: `https://bxwzywekbbxdbhikicor.supabase.co/functions/v1/claim-ghl-profile`
+- Called by: `/claim-profile` frontend page
+- Requires: Valid Supabase session JWT in `Authorization: Bearer` header
+- Step 1 body: `{ "action": "initiate", "phone_number": "+15551234567" }`
+- Step 2 body: `{ "action": "verify", "otp_token": "123456" }`
+
+### Required Supabase Project Secrets
+
+Ensure these are set in Supabase Dashboard → Settings → Edge Functions → Secrets:
+
+| Secret Name | Value |
+|-------------|-------|
+| `GHL_API_KEY` | GHL Private Integration Token (Contacts read/write scope) |
+| `GHL_SUNDAY_WEBHOOK_URL` | `https://services.leadconnectorhq.com/hooks/CyALeAwHJ8XOZYa39Hbf/webhook-trigger/6091b8d4-19ed-43a1-9a9f-35bbcfeab6b7` |
+| `SUPABASE_WEBHOOK_SECRET` | Random secret string (generate with `openssl rand -hex 32`) |
+
+### Assigning Staff Role to Existing Users
+
+For existing staff users who already have Supabase accounts, run this SQL in the Supabase Dashboard → SQL Editor:
+
+```sql
+-- Assign staff role to a specific user by email
+UPDATE auth.users
+SET raw_app_meta_data = raw_app_meta_data || '{
+  "role": "staff",
+  "is_staff": true,
+  "identity_status": "resolved"
+}'::jsonb
+WHERE email = 'staff@axonchurch.com';
+
+-- Verify the update
+SELECT id, email, raw_app_meta_data->>'role' as role
+FROM auth.users
+WHERE email = 'staff@axonchurch.com';
+```
+
+### New Pages Added
+
+| Page | Path | Purpose |
+|------|------|---------|
+| Claim Profile | `/claim-profile` | Phone-based GHL identity claim for unverified users |
+
+### Enabling Supabase Realtime (Required for /ticket live updates)
+
+Supabase Dashboard → Database → Replication → Enable `public.attendance_logs`
