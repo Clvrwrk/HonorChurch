@@ -1,0 +1,140 @@
+---
+/**
+ * /auth/callback — Member Magic-Link Auth Handler
+ *
+ * This page is the landing target for the GHL Sunday morning SMS magic link.
+ * Expected URL format:
+ *   https://axonchurch.com/auth/callback?cid=<ghl_contact_id>&token=<otp_token>&type=magiclink
+ *
+ * Flow:
+ *   1. Extract `token`, `type`, and `cid` from the URL query params
+ *   2. Verify the OTP token with Supabase Auth
+ *   3. On success, store `ghl_contact_id` in user_metadata
+ *   4. Redirect to /ticket
+ *   5. On failure, redirect to /auth/error
+ */
+
+// This page runs entirely client-side after the initial render
+// because Supabase magic-link tokens must be verified in the browser.
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Signing you in — Axon Church</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        background: #0F172A;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      .spinner {
+        width: 48px;
+        height: 48px;
+        border: 4px solid rgba(16, 185, 129, 0.2);
+        border-top-color: #10b981;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      p { color: #94a3b8; font-size: 0.95rem; }
+      .error-msg { color: #f87171; text-align: center; max-width: 320px; }
+    </style>
+  </head>
+  <body>
+    <div class="spinner" id="spinner"></div>
+    <p id="status-text">Verifying your access...</p>
+
+    <script type="module">
+      import { createBrowserClient } from 'https://cdn.jsdelivr.net/npm/@supabase/ssr@0.6.1/+esm';
+
+      const SUPABASE_URL = import.meta?.env?.PUBLIC_SUPABASE_URL
+        || document.querySelector('meta[name="supabase-url"]')?.content
+        || window.__SUPABASE_URL__;
+
+      const SUPABASE_ANON_KEY = import.meta?.env?.PUBLIC_SUPABASE_ANON_KEY
+        || document.querySelector('meta[name="supabase-anon-key"]')?.content
+        || window.__SUPABASE_ANON_KEY__;
+
+      async function handleCallback() {
+        const statusEl = document.getElementById('status-text');
+        const spinnerEl = document.getElementById('spinner');
+
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const token = params.get('token');
+          const type = params.get('type') || 'magiclink';
+          const cid = params.get('cid');
+          const email = params.get('email');
+
+          if (!token) {
+            // Supabase may deliver the token in the hash fragment
+            const hashParams = new URLSearchParams(window.location.hash.substring(1));
+            const accessToken = hashParams.get('access_token');
+            if (accessToken) {
+              // Session already established via hash fragment — just redirect
+              window.location.replace('/ticket');
+              return;
+            }
+            throw new Error('No authentication token found in URL.');
+          }
+
+          // Dynamically resolve Supabase URL/key from injected script tag
+          const scriptEl = document.getElementById('supabase-config');
+          const supabaseUrl = scriptEl?.dataset?.url || SUPABASE_URL;
+          const supabaseAnonKey = scriptEl?.dataset?.key || SUPABASE_ANON_KEY;
+
+          const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey);
+
+          statusEl.textContent = 'Authenticating...';
+
+          const { data, error } = await supabase.auth.verifyOtp({
+            email: email || '',
+            token,
+            type: type === 'recovery' ? 'recovery' : 'magiclink',
+          });
+
+          if (error) throw error;
+
+          // Store ghl_contact_id in user_metadata if provided
+          if (cid && data?.user) {
+            await supabase.auth.updateUser({
+              data: { ghl_contact_id: cid },
+            });
+          }
+
+          statusEl.textContent = 'Access granted. Redirecting...';
+          window.location.replace('/ticket');
+        } catch (err) {
+          const spinnerEl = document.getElementById('spinner');
+          const statusEl = document.getElementById('status-text');
+          spinnerEl.style.display = 'none';
+          statusEl.className = 'error-msg';
+          statusEl.innerHTML = `
+            <strong>Authentication failed</strong><br/>
+            ${err.message || 'Invalid or expired link.'}<br/><br/>
+            <a href="/" style="color:#10b981">Return to Axon Church</a>
+          `;
+        }
+      }
+
+      handleCallback();
+    </script>
+
+    <!-- Supabase config injected server-side -->
+    <script
+      id="supabase-config"
+      data-url={import.meta.env.PUBLIC_SUPABASE_URL}
+      data-key={import.meta.env.PUBLIC_SUPABASE_ANON_KEY}
+    ></script>
+  </body>
+</html>

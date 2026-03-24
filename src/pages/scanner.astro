@@ -1,0 +1,86 @@
+---
+/**
+ * /scanner — Staff QR Code Scanner Page
+ *
+ * Secure staff-only PWA page for scanning member QR codes at events.
+ * Requires staff JWT role. Unauthenticated users are redirected to /admin/login.
+ *
+ * Uses html5-qrcode for camera access.
+ * POSTs to the process-qr-scan Supabase Edge Function on successful scan.
+ */
+import QRScanner from '../components/QRScanner';
+
+const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+const supabaseProjectRef = import.meta.env.PUBLIC_SUPABASE_PROJECT_REF || 'bxwzywekbbxdbhikicor';
+
+const edgeFunctionUrl = `https://${supabaseProjectRef}.supabase.co/functions/v1/process-qr-scan`;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0F172A" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Axon Scanner" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>QR Scanner — Axon Church Staff</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        background: #0F172A;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+      .safe-wrapper {
+        padding-top: env(safe-area-inset-top, 0);
+        padding-bottom: env(safe-area-inset-bottom, 0);
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.25rem 0.75rem;
+        border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+      }
+      header img { height: 24px; }
+      .staff-badge {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        color: #10b981;
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      main { flex: 1; overflow-y: auto; }
+    </style>
+  </head>
+  <body>
+    <div class="safe-wrapper">
+      <header>
+        <img src="/images/logo-light.png" alt="Axon Church" />
+        <span class="staff-badge">Staff</span>
+      </header>
+      <main>
+        <QRScanner
+          client:only="react"
+          supabaseUrl={supabaseUrl}
+          supabaseAnonKey={supabaseAnonKey}
+          edgeFunctionUrl={edgeFunctionUrl}
+        />
+      </main>
+    </div>
+  </body>
+</html>

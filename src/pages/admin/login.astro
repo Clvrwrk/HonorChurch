@@ -1,0 +1,221 @@
+---
+/**
+ * /admin/login — Staff Authentication Page
+ *
+ * High-security email/password login for staff users.
+ * Staff must have the custom JWT claim `role: 'staff'` set in Supabase.
+ * On success, redirects to /scanner.
+ *
+ * To assign the staff role, run the following SQL in Supabase SQL Editor:
+ *   UPDATE auth.users
+ *   SET raw_app_meta_data = raw_app_meta_data || '{"role": "staff"}'
+ *   WHERE email = 'staff@axonchurch.com';
+ */
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff Login — Axon Church</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        background: #0F172A;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 1rem;
+      }
+      .card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 16px;
+        padding: 2.5rem 2rem;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+      }
+      .logo-area {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+      .logo-area img {
+        height: 48px;
+        margin-bottom: 0.75rem;
+      }
+      h1 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #f1f5f9;
+        text-align: center;
+      }
+      .subtitle {
+        color: #64748b;
+        font-size: 0.85rem;
+        text-align: center;
+        margin-top: 0.25rem;
+      }
+      .form-group {
+        margin-top: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      label {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      input {
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        color: #f1f5f9;
+        font-size: 0.95rem;
+        padding: 0.75rem 1rem;
+        outline: none;
+        transition: border-color 0.15s;
+        width: 100%;
+      }
+      input:focus { border-color: #10b981; }
+      button[type="submit"] {
+        margin-top: 1.75rem;
+        width: 100%;
+        background: #10b981;
+        color: #0f172a;
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding: 0.85rem;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.15s, opacity 0.15s;
+      }
+      button[type="submit"]:hover { background: #059669; }
+      button[type="submit"]:disabled { opacity: 0.5; cursor: not-allowed; }
+      .error-banner {
+        display: none;
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        border-radius: 8px;
+        color: #fca5a5;
+        font-size: 0.85rem;
+        margin-top: 1rem;
+        padding: 0.75rem 1rem;
+        text-align: center;
+      }
+      .back-link {
+        display: block;
+        text-align: center;
+        margin-top: 1.5rem;
+        color: #475569;
+        font-size: 0.8rem;
+        text-decoration: none;
+      }
+      .back-link:hover { color: #94a3b8; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="logo-area">
+        <img src="/images/logo-light.png" alt="Axon Church" />
+        <h1>Staff Portal</h1>
+        <p class="subtitle">Scanner & Attendance Access</p>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="staff@axonchurch.com"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="••••••••"
+            required
+          />
+        </div>
+
+        <div class="error-banner" id="error-banner"></div>
+
+        <button type="submit" id="submit-btn">Sign In</button>
+      </form>
+
+      <a href="/" class="back-link">← Return to Axon Church</a>
+    </div>
+
+    <script
+      id="supabase-config"
+      data-url={import.meta.env.PUBLIC_SUPABASE_URL}
+      data-key={import.meta.env.PUBLIC_SUPABASE_ANON_KEY}
+    ></script>
+
+    <script type="module">
+      import { createBrowserClient } from 'https://cdn.jsdelivr.net/npm/@supabase/ssr@0.6.1/+esm';
+
+      const config = document.getElementById('supabase-config');
+      const supabase = createBrowserClient(config.dataset.url, config.dataset.key);
+
+      // If already logged in as staff, skip to scanner
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        const role = session.user?.app_metadata?.role;
+        if (role === 'staff') {
+          window.location.replace('/scanner');
+        }
+      }
+
+      const form = document.getElementById('login-form');
+      const errorBanner = document.getElementById('error-banner');
+      const submitBtn = document.getElementById('submit-btn');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorBanner.style.display = 'none';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Signing in...';
+
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+
+        try {
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+
+          if (error) throw error;
+
+          // Verify staff role in app_metadata
+          const role = data.user?.app_metadata?.role;
+          if (role !== 'staff') {
+            await supabase.auth.signOut();
+            throw new Error('Access denied. This portal is for authorized staff only.');
+          }
+
+          window.location.replace('/scanner');
+        } catch (err) {
+          errorBanner.textContent = err.message || 'Login failed. Please try again.';
+          errorBanner.style.display = 'block';
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Sign In';
+        }
+      });
+    </script>
+  </body>
+</html>

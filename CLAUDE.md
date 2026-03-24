@@ -44,3 +44,62 @@ All images are available in `public/images/`:
 - `serve-buckeye-day.png`
 - `logo-light.png`
 - `logo-dark.png`
+
+---
+
+## QR Ticketing & Scanning System (Phase 1 — March 2026)
+
+### Architecture
+- **Supabase Project:** `bxwzywekbbxdbhikicor` (aia4-church-platform, us-west-1)
+- **Edge Function:** `process-qr-scan` (deployed, verify_jwt: true)
+- **Edge Function URL:** `https://bxwzywekbbxdbhikicor.supabase.co/functions/v1/process-qr-scan`
+- **GHL Webhook Secret:** `GHL_SUNDAY_WEBHOOK_URL` set in Supabase project secrets
+
+### Routes
+| Route | Purpose | Auth |
+|-------|---------|------|
+| `/ticket` | Member QR ticket (dark theme PWA) | Any authenticated user with `ghl_contact_id` in `user_metadata` |
+| `/scanner` | Staff camera scanner | `app_metadata.role = 'staff'` |
+| `/auth/callback` | Magic-link OTP handler | Public |
+| `/admin/login` | Staff email/password login | Public |
+
+### Database: `public.attendance_logs`
+Immutable QR scan ledger — separate from `event_checkins`.
+- `log_id` UUID PK, `contact_id` TEXT (GHL Contact ID), `event_context` TEXT
+- `scanned_by_staff_id` UUID → `auth.users`, `status` TEXT CHECK (`success`, `duplicate_rejected`, `unregistered_rejected`)
+- RLS: Staff (role=staff in JWT) can INSERT/SELECT all; Members can SELECT own rows via `ghl_contact_id`
+
+### Staff Role Assignment SQL (run once per staff user)
+```sql
+UPDATE auth.users
+SET raw_app_meta_data = raw_app_meta_data || '{"role": "staff"}'::jsonb
+WHERE email = 'staff@axonchurch.com';
+```
+
+### Member Auth Flow
+1. GHL SMS URL: `https://axonchurch.com/auth/callback?cid=<ghl_contact_id>&token=<otp>&email=<email>`
+2. `/auth/callback` calls `supabase.auth.verifyOtp()` then stores `ghl_contact_id` in `user_metadata`
+3. Redirects to `/ticket`
+
+### GHL Webhook Payload (from Edge Function, fire-and-forget)
+```json
+{
+  "contact_id": "<ghl_contact_id>",
+  "event_context": "sunday_main_service",
+  "scanned_by": "staff@axonchurch.com",
+  "scanned_at": "2026-03-24T17:28:00.000Z",
+  "source": "axon_qr_scanner"
+}
+```
+
+### PWA
+- Plugin: `@vite-pwa/astro`, `display: standalone`, `theme_color: #0F172A`
+- Icons: `/public/icon-192.png`, `/public/icon-512.png`
+- Start URL: `/ticket`
+
+### Post-Deployment Checklist
+- [ ] Create staff user accounts in Supabase Auth Dashboard
+- [ ] Run staff role assignment SQL for each staff user
+- [ ] Enable Supabase Realtime for `public.attendance_logs` in Dashboard → Database → Replication
+- [ ] Configure GHL workflow to map `contact_id` from QR scan webhook payload
+- [ ] Test magic-link flow end-to-end with a real GHL contact
