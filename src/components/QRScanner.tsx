@@ -16,6 +16,10 @@ interface ScanResult {
 }
 
 const EVENT_CONTEXTS = [
+  // ── Easter 2026 (pinned at top for event week) ──
+  { value: 'easter_2026_first_service', label: '🌅 Easter 2026 — 9:00 AM' },
+  { value: 'easter_2026_second_service', label: '🌅 Easter 2026 — 11:00 AM' },
+  // ── Regular services ──
   { value: 'sunday_main_service', label: 'Sunday Service' },
   { value: 'sunday_second_service', label: 'Sunday 2nd Service' },
   { value: 'midweek_bible_study', label: 'Midweek Bible Study' },

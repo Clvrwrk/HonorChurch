@@ -1,0 +1,261 @@
+---
+/**
+ * /check-in — Staff Door Check-In Page
+ *
+ * Simple staff door check-in form. Designed to be opened by scanning a member's
+ * personal QR code. The QR code URL format is:
+ *
+ *   https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://axonchurch.com/check-in?contact_id={{contact.id}}
+ *
+ * When scanned, this page opens with ?contact_id= pre-populated.
+ * Staff taps "Check In" — done. No login required (public page).
+ *
+ * On submission:
+ *   - Sets checked_in = true in event_checkins
+ *   - Inserts into attendance_logs
+ *   - Fires GHL Easter webhook → CTO workflow applies [ATTENDED: EASTER 2026]
+ */
+---
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0F172A" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Check In — Axon Church Easter 2026</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        background: #0F172A; color: #f1f5f9;
+        font-family: system-ui, -apple-system, sans-serif;
+        min-height: 100vh; min-height: 100dvh;
+        display: flex; align-items: center; justify-content: center;
+        padding: 1.5rem;
+      }
+
+      .card {
+        background: #1E293B; border: 1px solid rgba(51,65,85,0.6);
+        border-radius: 1.25rem; padding: 2rem 1.75rem;
+        width: 100%; max-width: 380px; text-align: center;
+      }
+
+      .logo { height: 26px; margin: 0 auto 1.5rem; display: block; }
+
+      .event-badge {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3);
+        color: #fde68a; font-size: 0.7rem; font-weight: 600;
+        padding: 0.3rem 0.75rem; border-radius: 999px;
+        text-transform: uppercase; letter-spacing: 0.08em;
+        margin-bottom: 1.25rem;
+      }
+
+      h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.5rem; }
+      .subtitle { color: #94a3b8; font-size: 0.875rem; margin-bottom: 1.75rem; line-height: 1.5; }
+
+      /* Guest info card (shown after contact_id is loaded) */
+      .guest-card {
+        background: #0F172A; border: 1px solid rgba(51,65,85,0.5);
+        border-radius: 0.75rem; padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem; text-align: left;
+        display: none;
+      }
+      .guest-card.visible { display: block; }
+      .guest-label { font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem; }
+      .guest-name { font-size: 1.1rem; font-weight: 700; color: #f1f5f9; }
+      .guest-meta { font-size: 0.8rem; color: #94a3b8; margin-top: 0.25rem; }
+
+      /* No contact_id state */
+      .no-id-card {
+        background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2);
+        border-radius: 0.75rem; padding: 1rem; margin-bottom: 1.5rem;
+        font-size: 0.85rem; color: #fca5a5; display: none;
+      }
+      .no-id-card.visible { display: block; }
+
+      /* Manual entry */
+      .manual-entry { margin-bottom: 1.5rem; display: none; }
+      .manual-entry.visible { display: block; }
+      .manual-entry label { display: block; font-size: 0.8rem; color: #94a3b8; margin-bottom: 0.4rem; text-align: left; }
+      .manual-entry input {
+        width: 100%; background: #0F172A; border: 1px solid rgba(51,65,85,0.8);
+        border-radius: 0.5rem; color: #f1f5f9; font-size: 0.95rem;
+        padding: 0.7rem 0.9rem; outline: none; transition: border-color 0.15s;
+      }
+      .manual-entry input:focus { border-color: #10b981; }
+
+      /* Check-in button */
+      .btn-checkin {
+        width: 100%; background: #10b981; color: #0F172A;
+        font-weight: 800; font-size: 1.1rem; border: none;
+        border-radius: 0.75rem; padding: 1rem; cursor: pointer;
+        transition: background 0.15s; letter-spacing: 0.01em;
+        display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      }
+      .btn-checkin:hover { background: #059669; }
+      .btn-checkin:disabled { background: #374151; color: #6b7280; cursor: not-allowed; }
+
+      /* Result states */
+      #result { display: none; }
+      .result-success {
+        display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
+      }
+      .result-icon {
+        width: 4.5rem; height: 4.5rem; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 2rem;
+      }
+      .result-icon.success { background: rgba(16,185,129,0.15); border: 2px solid #10b981; }
+      .result-icon.duplicate { background: rgba(245,158,11,0.15); border: 2px solid #f59e0b; }
+      .result-icon.error { background: rgba(239,68,68,0.15); border: 2px solid #ef4444; }
+      .result-title { font-size: 1.2rem; font-weight: 700; }
+      .result-title.success { color: #10b981; }
+      .result-title.duplicate { color: #f59e0b; }
+      .result-title.error { color: #ef4444; }
+      .result-msg { font-size: 0.875rem; color: #94a3b8; }
+
+      .btn-reset {
+        margin-top: 1.25rem; width: 100%; background: transparent;
+        border: 1px solid rgba(51,65,85,0.6); color: #64748b;
+        border-radius: 0.75rem; padding: 0.75rem; font-size: 0.875rem;
+        cursor: pointer; transition: all 0.15s;
+      }
+      .btn-reset:hover { border-color: #94a3b8; color: #94a3b8; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <img src="/images/logo-light.png" alt="Axon Church" class="logo" />
+      <div class="event-badge">🌅 Easter 2026</div>
+
+      <!-- Check-in form -->
+      <div id="checkin-form">
+        <h1>Check In</h1>
+        <p class="subtitle" id="subtitle-text">Loading guest information...</p>
+
+        <!-- Guest info (shown when contact_id is in URL) -->
+        <div class="guest-card" id="guest-card">
+          <div class="guest-label">Checking in</div>
+          <div class="guest-name" id="guest-name">—</div>
+          <div class="guest-meta" id="guest-meta"></div>
+        </div>
+
+        <!-- No contact_id warning -->
+        <div class="no-id-card" id="no-id-card">
+          No QR code detected. Please enter the GHL Contact ID manually below.
+        </div>
+
+        <!-- Manual entry (fallback) -->
+        <div class="manual-entry" id="manual-entry">
+          <label for="manual-contact-id">GHL Contact ID</label>
+          <input type="text" id="manual-contact-id" placeholder="Paste contact ID here..." />
+        </div>
+
+        <button class="btn-checkin" id="checkin-btn" onclick="doCheckIn()">
+          ✓ Check In
+        </button>
+      </div>
+
+      <!-- Result -->
+      <div id="result"></div>
+    </div>
+
+    <script>
+      const urlParams = new URLSearchParams(window.location.search);
+      let contactId = urlParams.get('contact_id') || '';
+
+      // ── Initialize page state ─────────────────────────────────────────────
+      window.addEventListener('DOMContentLoaded', () => {
+        if (contactId) {
+          document.getElementById('subtitle-text').textContent = 'Tap the button to complete check-in.';
+          const guestCard = document.getElementById('guest-card');
+          guestCard.classList.add('visible');
+          document.getElementById('guest-name').textContent = 'Guest ID: ' + contactId.substring(0, 8) + '...';
+          document.getElementById('guest-meta').textContent = 'Easter 2026 — Axon Church';
+        } else {
+          document.getElementById('subtitle-text').textContent = 'Enter the contact ID to check in manually.';
+          document.getElementById('no-id-card').classList.add('visible');
+          document.getElementById('manual-entry').classList.add('visible');
+        }
+      });
+
+      // ── Check-in action ───────────────────────────────────────────────────
+      async function doCheckIn() {
+        const btn = document.getElementById('checkin-btn');
+
+        // Use manual entry if no URL param
+        if (!contactId) {
+          contactId = document.getElementById('manual-contact-id')?.value?.trim() || '';
+        }
+
+        if (!contactId) {
+          alert('Please enter a Contact ID.');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<span style="opacity:0.7">Checking in...</span>';
+
+        try {
+          const res = await fetch('/api/door-checkin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contact_id: contactId,
+              event_context: 'easter_2026_main',
+            }),
+          });
+
+          const data = await res.json();
+          showResult(res.status, data);
+        } catch (err) {
+          showResult(500, { status: 'error', message: 'Network error. Please try again.' });
+        }
+      }
+
+      function showResult(httpStatus, data) {
+        document.getElementById('checkin-form').style.display = 'none';
+        const resultEl = document.getElementById('result');
+        resultEl.style.display = 'block';
+
+        let iconEmoji, iconClass, titleClass, titleText, msgText;
+
+        if (httpStatus === 200) {
+          iconEmoji = '✓';
+          iconClass = 'success';
+          titleClass = 'success';
+          titleText = data.first_name ? `Welcome, ${data.first_name}!` : 'Welcome!';
+          msgText = 'Check-in complete. Have a blessed Easter!';
+        } else if (httpStatus === 409) {
+          iconEmoji = '⚠';
+          iconClass = 'duplicate';
+          titleClass = 'duplicate';
+          titleText = 'Already Checked In';
+          msgText = data.message || 'This guest has already been checked in today.';
+        } else {
+          iconEmoji = '✕';
+          iconClass = 'error';
+          titleClass = 'error';
+          titleText = 'Check-In Failed';
+          msgText = data.error || data.message || 'Something went wrong. Please try again.';
+        }
+
+        resultEl.innerHTML = `
+          <div class="result-success">
+            <div class="result-icon ${iconClass}">${iconEmoji}</div>
+            <div class="result-title ${titleClass}">${titleText}</div>
+            <div class="result-msg">${msgText}</div>
+            <button class="btn-reset" onclick="resetPage()">Check In Another Guest</button>
+          </div>
+        `;
+      }
+
+      function resetPage() {
+        // Clear contact_id and reload for next scan
+        window.location.href = '/check-in';
+      }
+    </script>
+  </body>
+</html>
