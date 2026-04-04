@@ -26,20 +26,30 @@ export const POST: APIRoute = async ({ request }) => {
     {
       cookies: {
         getAll() {
-          return parseCookieHeader(request.headers.get('Cookie') ?? '').map(c => ({
-            name: c.name,
-            value: c.value ?? '',
-          }));
+          return parseCookieHeader(request.headers.get('Cookie') ?? '');
         },
         setAll() {},
       },
     }
   );
 
-  const { data: { user } } = await supabaseAuth.auth.getUser();
-  if (!user || user.app_metadata?.role !== 'staff') {
+  const { data: { user }, error: authError } = await supabaseAuth.auth.getUser();
+  if (authError) {
+    console.error('[door-checkin] getUser error:', authError.message);
+    return new Response(JSON.stringify({ error: 'Auth service unavailable' }), {
+      status: 503,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  if (!user) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  if (user.app_metadata?.role !== 'staff') {
+    return new Response(JSON.stringify({ error: 'Forbidden' }), {
+      status: 403,
       headers: { 'Content-Type': 'application/json' },
     });
   }
@@ -95,7 +105,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   // ── Mark as checked in ───────────────────────────────────────────────────────
   if (existing) {
-    await supabase
+    const { error: updateError } = await supabase
       .from('event_checkins')
       .update({
         checked_in: true,
@@ -103,8 +113,15 @@ export const POST: APIRoute = async ({ request }) => {
         ghl_tag: '[ATTENDED: EASTER 2026]',
       })
       .eq('id', existing.id);
+    if (updateError) {
+      console.error('[door-checkin] checkin update error:', updateError.message);
+      return new Response(JSON.stringify({ error: 'Check-in write failed' }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
   } else {
-    await supabase.from('event_checkins').insert({
+    const { error: insertError } = await supabase.from('event_checkins').insert({
       event_id: EASTER_EVENT_SUPABASE_ID,
       ghl_contact_id: contact_id,
       checked_in: true,
@@ -113,15 +130,26 @@ export const POST: APIRoute = async ({ request }) => {
       rsvp_status: 'walk-in',
       created_at: new Date().toISOString(),
     });
+    if (insertError) {
+      console.error('[door-checkin] checkin insert error:', insertError.message);
+      return new Response(JSON.stringify({ error: 'Check-in write failed' }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
   }
 
   // ── Also insert into attendance_logs (immutable ledger) ─────────────────────
-  await supabase.from('attendance_logs').insert({
+  const { error: logError } = await supabase.from('attendance_logs').insert({
     contact_id,
     event_context,
     status: 'success',
     created_at: new Date().toISOString(),
   });
+  if (logError) {
+    console.error('[door-checkin] attendance log error:', logError.message);
+    // Non-fatal: log but don't block the response
+  }
 
   // ── Fire GHL Easter webhook (fire-and-forget) ────────────────────────────────
   const webhookUrl = import.meta.env.GHL_EASTER_WEBHOOK_URL;
