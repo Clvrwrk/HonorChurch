@@ -464,9 +464,14 @@ export const POST: APIRoute = async ({ request }) => {
 
   console.log('[GHL Webhook] Received:', JSON.stringify(payload).slice(0, 600));
 
+  const serviceRoleKey = import.meta.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceRoleKey) {
+    console.error('[GHL Webhook] SUPABASE_SERVICE_ROLE_KEY not set');
+    return new Response(JSON.stringify({ error: 'Server misconfiguration' }), { status: 503 });
+  }
   const supabase = createClient(
     import.meta.env.PUBLIC_SUPABASE_URL,
-    import.meta.env.SUPABASE_SERVICE_ROLE_KEY!
+    serviceRoleKey
   );
 
   try {
@@ -521,11 +526,15 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     if (action === 'sync_all') {
+      const syncSecret = import.meta.env.SYNC_SECRET;
+      if (!syncSecret) {
+        return new Response(JSON.stringify({ error: 'sync_all not configured' }), { status: 503 });
+      }
       // Trigger the ghl-sync endpoint internally
       const syncUrl = new URL('/api/ghl-sync?type=all', import.meta.env.PUBLIC_SITE_URL || 'https://axonchurch.com');
       const syncResp = await fetch(syncUrl.toString(), {
         method: 'POST',
-        headers: { 'X-Sync-Secret': import.meta.env.SYNC_SECRET ?? '' },
+        headers: { 'X-Sync-Secret': syncSecret },
       });
       const syncData = await syncResp.json() as Record<string, unknown>;
       return new Response(JSON.stringify({ success: true, action: 'sync_all', result: syncData }), { status: 200 });
