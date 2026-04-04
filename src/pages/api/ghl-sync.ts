@@ -363,8 +363,11 @@ async function syncVolunteerPositions(supabase: ReturnType<typeof createClient>,
 // ─── API Route ────────────────────────────────────────────────────────────────
 
 export const POST: APIRoute = async ({ request, url }) => {
+  if (!SYNC_SECRET) {
+    return new Response(JSON.stringify({ error: 'SYNC_SECRET not configured' }), { status: 503 });
+  }
   const secret = request.headers.get('X-Sync-Secret') || url.searchParams.get('secret');
-  if (secret !== SYNC_SECRET) {
+  if (!secret || secret !== SYNC_SECRET) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
   }
 
