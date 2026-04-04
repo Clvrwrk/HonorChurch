@@ -443,6 +443,17 @@ async function handleObjectSync(
 // ─── Main API Route ───────────────────────────────────────────────────────────
 
 export const POST: APIRoute = async ({ request }) => {
+  // ── Webhook secret verification ─────────────────────────────────────────────
+  const expectedSecret = import.meta.env.GHL_WEBHOOK_SECRET;
+  if (!expectedSecret) {
+    console.error('[GHL Webhook] GHL_WEBHOOK_SECRET not set — rejecting all requests');
+    return new Response(JSON.stringify({ error: 'Webhook not configured' }), { status: 503 });
+  }
+  const incomingSecret = request.headers.get('X-Webhook-Secret');
+  if (incomingSecret !== expectedSecret) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+  }
+
   let payload: Record<string, unknown>;
 
   try {
@@ -455,7 +466,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   const supabase = createClient(
     import.meta.env.PUBLIC_SUPABASE_URL,
-    import.meta.env.PUBLIC_SUPABASE_ANON_KEY
+    import.meta.env.SUPABASE_SERVICE_ROLE_KEY!
   );
 
   try {
@@ -514,7 +525,7 @@ export const POST: APIRoute = async ({ request }) => {
       const syncUrl = new URL('/api/ghl-sync?type=all', import.meta.env.PUBLIC_SITE_URL || 'https://axonchurch.com');
       const syncResp = await fetch(syncUrl.toString(), {
         method: 'POST',
-        headers: { 'X-Sync-Secret': import.meta.env.SYNC_SECRET || 'axon-sync-2026' },
+        headers: { 'X-Sync-Secret': import.meta.env.SYNC_SECRET ?? '' },
       });
       const syncData = await syncResp.json() as Record<string, unknown>;
       return new Response(JSON.stringify({ success: true, action: 'sync_all', result: syncData }), { status: 200 });
@@ -545,33 +556,4 @@ export const POST: APIRoute = async ({ request }) => {
     console.error('[GHL Webhook] Unexpected error:', msg);
     return new Response(JSON.stringify({ error: msg }), { status: 500 });
   }
-};
-
-// GET — health check and documentation
-export const GET: APIRoute = async () => {
-  return new Response(JSON.stringify({
-    status: 'GHL Webhook receiver ready',
-    version: '2.0',
-    endpoint: 'POST /api/ghl-webhook',
-    supported_actions: {
-      register: 'RSVP a contact for an event (requires: email/phone, event_id)',
-      checkin: 'Mark a contact as checked in (requires: email, event_id)',
-      sync_all: 'Trigger full Supabase → GHL sync',
-    },
-    supported_objects: [
-      'custom_objects.events',
-      'custom_objects.ministries',
-      'custom_objects.volunteer_positions',
-    ],
-    ghl_workflow_body_template: {
-      action: 'register',
-      id: '{{contact.id}}',
-      name: '{{contact.name}}',
-      email: '{{contact.email}}',
-      phone: '{{contact.phone}}',
-      event_id: '{{custom_objects.events.event_id}}',
-      event_supabase_id: '{{custom_objects.events.event_supabase_id}}',
-      guest_count: '1',
-    },
-  }), { status: 200 });
 };
