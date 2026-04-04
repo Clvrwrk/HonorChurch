@@ -24,9 +24,9 @@ import type { APIRoute } from 'astro';
 import { createClient } from '@supabase/supabase-js';
 
 const GHL_API_KEY = import.meta.env.GHL_API_KEY;
-const GHL_LOC_ID  = import.meta.env.GHL_LOCATION_ID || 'CyALeAwHJ8XOZYa39Hbf';
+const GHL_LOC_ID  = import.meta.env.GHL_LOCATION_ID;
 const GHL_BASE    = 'https://services.leadconnectorhq.com';
-const SYNC_SECRET = import.meta.env.SYNC_SECRET || 'axon-sync-2026';
+const SYNC_SECRET = import.meta.env.SYNC_SECRET;
 
 const GHL_HEADERS = {
   'Authorization': `Bearer ${GHL_API_KEY}`,
@@ -366,6 +366,10 @@ export const POST: APIRoute = async ({ request, url }) => {
   const secret = request.headers.get('X-Sync-Secret') || url.searchParams.get('secret');
   if (secret !== SYNC_SECRET) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+  }
+
+  if (!GHL_LOC_ID) {
+    return new Response(JSON.stringify({ error: 'GHL_LOCATION_ID not configured' }), { status: 503 });
   }
 
   const syncType = url.searchParams.get('type') || 'all';
