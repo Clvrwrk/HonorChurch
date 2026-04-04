@@ -27,7 +27,7 @@ CREATE POLICY "Members can read own checkins"
 DROP POLICY IF EXISTS "Public read" ON "public"."prayer_requests";
 
 CREATE POLICY "Public can read non-private prayer requests"
-  ON "public"."prayer_requests" FOR SELECT
+  ON "public"."prayer_requests" FOR SELECT TO authenticated
   USING (is_private = false);
 
 -- ── households ────────────────────────────────────────────────────────────────
@@ -65,6 +65,16 @@ DROP POLICY IF EXISTS "Public read" ON "public"."form_submissions";
 
 CREATE POLICY "Staff can read all form_submissions"
   ON "public"."form_submissions" FOR SELECT TO authenticated
+  USING (
+    (auth.jwt() -> 'app_metadata' ->> 'role') = ANY(ARRAY['staff', 'admin'])
+  );
+
+-- ── background_checks ─────────────────────────────────────────────────────────
+-- Was: Public read (USING true) — exposed background check status data
+DROP POLICY IF EXISTS "Public read" ON "public"."background_checks";
+
+CREATE POLICY "Staff can read all background_checks"
+  ON "public"."background_checks" FOR SELECT TO authenticated
   USING (
     (auth.jwt() -> 'app_metadata' ->> 'role') = ANY(ARRAY['staff', 'admin'])
   );
