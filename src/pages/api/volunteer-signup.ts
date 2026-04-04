@@ -283,7 +283,7 @@ export const POST: APIRoute = async ({ request }) => {
       resolvedRoleId = roleData?.id || null;
     }
 
-    // ── Step 6: Upsert volunteer record in Supabase ──────────────────────────
+    // ── Step 5: Upsert volunteer record in Supabase ──────────────────────────
     const { error: volError } = await supabase
       .from('volunteers')
       .upsert({
@@ -313,12 +313,12 @@ export const POST: APIRoute = async ({ request }) => {
       // Don't fail — GHL was already updated successfully
     }
 
-    // ── Step 7: Increment role fill count ───────────────────────────────────
+    // ── Step 6: Increment role fill count ───────────────────────────────────
     if (resolvedRoleId) {
       await supabase.rpc('increment_role_filled', { role_id_param: resolvedRoleId });
     }
 
-    // ── Step 8: Log the GHL pipeline stage to Supabase opportunities ─────────
+    // ── Step 7: Log the GHL pipeline stage to Supabase opportunities ─────────
     if (ghlOpportunityId && ghlContactId) {
       await supabase.from('opportunities').upsert({
         church_id: churchId || '4e64839b-385b-4789-b2a2-25df9ac8d7cd',
