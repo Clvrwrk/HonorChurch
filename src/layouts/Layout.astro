@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import tenantConfig, { type HexColor } from '../tenant.config';
 
 interface Props {
   title?: string;
@@ -14,9 +15,9 @@ interface Props {
 }
 
 const {
-  title = 'Axon Church — Excellence in Worship | Buckeye, AZ',
-  description = "Axon Church in Buckeye, AZ believes God's favor requires high-level infrastructure. Join us Sundays at 9:00 AM & 11:00 AM for life-changing worship, community, and purpose.",
-  keywords = 'Axon Church, Buckeye AZ church, Buckeye Arizona church, Sunday worship, church near me, Christian church Buckeye',
+  title = `${tenantConfig.churchName} — Excellence in Worship`,
+  description = `Welcome to ${tenantConfig.churchName}. Join us this Sunday for worship, community, and purpose.`,
+  keywords = `${tenantConfig.churchName}, Sunday worship, church near me`,
   ogImage = '/images/og-default.png',
   ogType = 'website',
   canonicalUrl,
@@ -25,41 +26,49 @@ const {
   noIndex = false,
 } = Astro.props;
 
-const siteUrl = 'https://axonchurch.com';
+const siteUrl = (Astro.site?.toString().replace(/\/$/, '') || tenantConfig.websiteUrl);
 const resolvedCanonical = canonicalUrl || `${siteUrl}${Astro.url.pathname}`;
 const resolvedOgImage = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`;
 const resolvedSchemaName = schemaName || title;
+
+function getCssBrandVariables(primaryHex: HexColor, secondaryHex: HexColor): string {
+  return `--tenant-brand-primary: ${primaryHex}; --tenant-brand-secondary: ${secondaryHex};`;
+}
+
+const cssBrandVariables = getCssBrandVariables(
+  tenantConfig.brandColors.primary,
+  tenantConfig.brandColors.secondary,
+);
+const orgSameAs = Object.values(tenantConfig.socialLinks).filter(
+  (link): link is string => typeof link === 'string' && link.length > 0,
+);
 
 // Organization schema — appears on every page
 const orgSchema = {
   "@context": "https://schema.org",
   "@type": "Church",
-  "name": "Axon Church",
+  "name": tenantConfig.churchName,
   "url": siteUrl,
   "logo": `${siteUrl}/images/logo-light.png`,
   "image": resolvedOgImage,
-  "description": "Axon Church is a Spirit-filled, excellence-driven church in Buckeye, AZ committed to worship, discipleship, and community impact.",
+  "description": tenantConfig.organization.description,
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "7589 Miller Rd",
-    "addressLocality": "Buckeye",
-    "addressRegion": "AZ",
-    "postalCode": "85326",
-    "addressCountry": "US"
+    "streetAddress": tenantConfig.organization.address.streetAddress,
+    "addressLocality": tenantConfig.organization.address.addressLocality,
+    "addressRegion": tenantConfig.organization.address.addressRegion,
+    "postalCode": tenantConfig.organization.address.postalCode,
+    "addressCountry": tenantConfig.organization.address.addressCountry
   },
   "geo": {
     "@type": "GeoCoordinates",
-    "latitude": "33.4373",
-    "longitude": "-112.5833"
+    "latitude": tenantConfig.organization.geo.latitude,
+    "longitude": tenantConfig.organization.geo.longitude
   },
-  "telephone": "+16235550100",
-  "email": "hello@axonchurch.com",
-  "openingHours": ["Su 09:00-13:00"],
-  "sameAs": [
-    "https://www.facebook.com/axonchurch",
-    "https://www.instagram.com/axonchurch",
-    "https://www.youtube.com/@axonchurch"
-  ]
+  "telephone": tenantConfig.organization.contactPhone,
+  "email": tenantConfig.organization.contactEmail,
+  "openingHours": tenantConfig.organization.openingHours,
+  "sameAs": orgSameAs
 };
 
 // Page-level schema
@@ -71,12 +80,12 @@ const pageSchema = {
   "url": resolvedCanonical,
   "isPartOf": {
     "@type": "WebSite",
-    "name": "Axon Church",
+    "name": tenantConfig.churchName,
     "url": siteUrl
   },
   "publisher": {
     "@type": "Organization",
-    "name": "Axon Church",
+    "name": tenantConfig.churchName,
     "logo": {
       "@type": "ImageObject",
       "url": `${siteUrl}/images/logo-light.png`
@@ -95,9 +104,9 @@ const pageSchema = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="keywords" content={keywords} />
-    <meta name="author" content="Axon - Admin" />
+    <meta name="author" content={`${tenantConfig.churchName} - Admin`} />
     <meta name="robots" content={noIndex ? 'noindex, nofollow' : 'index, follow'} />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content={tenantConfig.brandColors.primary} />
     <link rel="canonical" href={resolvedCanonical} />
 
     <!-- Open Graph / Social Sharing -->
@@ -108,17 +117,17 @@ const pageSchema = {
     <meta property="og:image" content={resolvedOgImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${resolvedSchemaName} — Axon Church`} />
-    <meta property="og:site_name" content="Axon Church" />
+    <meta property="og:image:alt" content={`${resolvedSchemaName} — ${tenantConfig.churchName}`} />
+    <meta property="og:site_name" content={tenantConfig.churchName} />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@axonchurch" />
+    <meta name="twitter:site" content={tenantConfig.socialLinks.x || ''} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={resolvedOgImage} />
-    <meta name="twitter:image:alt" content={`${resolvedSchemaName} — Axon Church`} />
+    <meta name="twitter:image:alt" content={`${resolvedSchemaName} — ${tenantConfig.churchName}`} />
 
     <!-- Favicon & App Icons -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -141,11 +150,11 @@ const pageSchema = {
     <script type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
     <script type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
   </head>
-  <body>
+  <body style={cssBrandVariables}>
     <!-- Skip to main content — WCAG 2.2 AA keyboard navigation requirement -->
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-light_green focus:text-prussian_blue focus:font-semibold focus:rounded-lg focus:shadow-lg"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-[var(--tenant-brand-secondary)] focus:text-[var(--tenant-brand-primary)] focus:font-semibold focus:rounded-lg focus:shadow-lg"
     >
       Skip to main content
     </a>

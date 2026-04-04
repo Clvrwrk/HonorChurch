@@ -1,16 +1,38 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   MapPin, Clock, Shirt, Music, Coffee, Car, Users, Baby,
   ChevronDown, Star, Shield, Heart, ArrowRight, CheckCircle2
 } from 'lucide-react';
 import VIPGuestModal from './VIPGuestModal';
 
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger);
-}
+const fadeUp = {
+  hidden: { opacity: 0, y: 50 },
+  visible: (delay: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, ease: [0.33, 1, 0.68, 1], delay },
+  }),
+};
+
+const slideLeft = {
+  hidden: { opacity: 0, x: -30 },
+  visible: (delay: number = 0) => ({
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.5, ease: [0.33, 1, 0.68, 1], delay },
+  }),
+};
+
+const staggerContainer = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.15 } },
+};
+
+const staggerContainerX = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1 } },
+};
 
 interface PlanYourVisitPageProps {
   locationId?: string;
@@ -108,67 +130,15 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 
 export default function PlanYourVisitPage({ locationId, churchSlug }: PlanYourVisitPageProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const heroRef = useRef<HTMLDivElement>(null);
+
+  const expectRef = useRef<HTMLDivElement>(null);
+  const expectInView = useInView(expectRef, { once: true, margin: '-10% 0px' });
+
   const benefitsRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    // GSAP hero text reveal
-    const ctx = gsap.context(() => {
-      gsap.from('.hero-headline', {
-        y: 60,
-        opacity: 0,
-        duration: 1,
-        ease: 'power3.out',
-        delay: 0.2,
-      });
-      gsap.from('.hero-subtext', {
-        y: 40,
-        opacity: 0,
-        duration: 0.8,
-        ease: 'power3.out',
-        delay: 0.5,
-      });
-      gsap.from('.hero-cta', {
-        y: 30,
-        opacity: 0,
-        duration: 0.7,
-        ease: 'power3.out',
-        delay: 0.8,
-      });
-
-      // Scroll-triggered section reveals
-      gsap.from('.expect-card', {
-        scrollTrigger: {
-          trigger: '.expect-section',
-          start: 'top 80%',
-        },
-        y: 50,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.15,
-        ease: 'power2.out',
-      });
-
-      gsap.from('.benefit-item', {
-        scrollTrigger: {
-          trigger: '.benefits-section',
-          start: 'top 80%',
-        },
-        x: -30,
-        opacity: 0,
-        duration: 0.5,
-        stagger: 0.1,
-        ease: 'power2.out',
-      });
-    }, heroRef);
-
-    return () => ctx.revert();
-  }, []);
+  const benefitsInView = useInView(benefitsRef, { once: true, margin: '-10% 0px' });
 
   return (
-    <div ref={heroRef} className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white">
       {/* ── Hero Section ───────────────────────────────────────────────── */}
       <section className="relative bg-[#0f172a] overflow-hidden">
         {/* Background pattern */}
@@ -179,7 +149,12 @@ export default function PlanYourVisitPage({ locationId, churchSlug }: PlanYourVi
 
         <div className="relative max-w-6xl mx-auto px-6 py-24 lg:py-32">
           <div className="max-w-3xl">
-            <div className="hero-headline">
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.2}
+            >
               <span className="inline-flex items-center bg-[#86efac] text-[#0f172a] rounded-full px-4 py-1.5 text-sm font-semibold mb-6">
                 <Star className="w-4 h-4 mr-2" />
                 VIP Guest Experience
@@ -189,12 +164,24 @@ export default function PlanYourVisitPage({ locationId, churchSlug }: PlanYourVi
                 <br />
                 <span className="text-[#86efac]">Expecting You.</span>
               </h1>
-            </div>
-            <p className="hero-subtext text-xl text-white/70 leading-relaxed mb-10 max-w-xl">
+            </motion.div>
+            <motion.p
+              className="text-xl text-white/70 leading-relaxed mb-10 max-w-xl"
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.5}
+            >
               Your first visit to Axon Church is the red-carpet experience you deserve.
               Register below and we'll have everything ready — from parking to kids check-in.
-            </p>
-            <div className="hero-cta flex flex-col sm:flex-row gap-4">
+            </motion.p>
+            <motion.div
+              className="flex flex-col sm:flex-row gap-4"
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.8}
+            >
               <button
                 onClick={() => setIsModalOpen(true)}
                 className="inline-flex items-center justify-center bg-[#86efac] text-[#0f172a] font-bold rounded-full px-10 py-4 text-lg hover:bg-[#9ef2bd] transition-all duration-200 hover:scale-105 shadow-lg shadow-[#86efac]/30"
@@ -237,18 +224,26 @@ export default function PlanYourVisitPage({ locationId, churchSlug }: PlanYourVi
       </section>
 
       {/* ── What to Expect ─────────────────────────────────────────────── */}
-      <section className="expect-section max-w-6xl mx-auto px-6 py-20">
+      <section className="max-w-6xl mx-auto px-6 py-20">
         <div className="text-center mb-14">
           <h2 className="text-4xl font-black text-[#0f172a] mb-4">What to Expect</h2>
           <p className="text-[#4a4949] text-lg max-w-xl mx-auto">
             No surprises — just a genuine, welcoming experience for you and your family.
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <motion.div
+          ref={expectRef}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+          variants={staggerContainer}
+          initial="hidden"
+          animate={expectInView ? 'visible' : 'hidden'}
+        >
           {WHAT_TO_EXPECT.map((item) => (
-            <div
+            <motion.div
               key={item.title}
-              className="expect-card bg-white border border-[#d1dae6] rounded-2xl p-6 hover:shadow-lg transition-shadow duration-300"
+              className="bg-white border border-[#d1dae6] rounded-2xl p-6 hover:shadow-lg transition-shadow duration-300"
+              variants={fadeUp}
+              custom={0}
             >
               <div
                 className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4"
@@ -258,13 +253,13 @@ export default function PlanYourVisitPage({ locationId, churchSlug }: PlanYourVi
               </div>
               <h3 className="font-bold text-[#0f172a] mb-2">{item.title}</h3>
               <p className="text-[#4a4949] text-sm leading-relaxed">{item.description}</p>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </section>
 
       {/* ── VIP Benefits ───────────────────────────────────────────────── */}
-      <section className="benefits-section bg-[#0f172a]">
+      <section className="bg-[#0f172a]">
         <div className="max-w-6xl mx-auto px-6 py-20">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div>
@@ -289,20 +284,28 @@ export default function PlanYourVisitPage({ locationId, churchSlug }: PlanYourVi
                 <ArrowRight className="ml-2 w-5 h-5" />
               </button>
             </div>
-            <div className="space-y-4">
+            <motion.div
+              ref={benefitsRef}
+              className="space-y-4"
+              variants={staggerContainerX}
+              initial="hidden"
+              animate={benefitsInView ? 'visible' : 'hidden'}
+            >
               {VIP_BENEFITS.map((benefit, i) => (
-                <div
+                <motion.div
                   key={i}
-                  className="benefit-item flex items-center gap-4 bg-white/5 border border-white/10 rounded-2xl px-5 py-4 hover:bg-white/10 transition-colors"
+                  className="flex items-center gap-4 bg-white/5 border border-white/10 rounded-2xl px-5 py-4 hover:bg-white/10 transition-colors"
+                  variants={slideLeft}
+                  custom={0}
                 >
                   <div className="w-10 h-10 rounded-xl bg-[#86efac] flex items-center justify-center flex-shrink-0">
                     <benefit.icon className="w-5 h-5 text-[#0f172a]" />
                   </div>
                   <span className="text-white font-medium">{benefit.text}</span>
                   <CheckCircle2 className="w-5 h-5 text-[#86efac] ml-auto flex-shrink-0" />
-                </div>
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>

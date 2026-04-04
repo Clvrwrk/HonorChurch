@@ -1,0 +1,38 @@
+# Axon Church — Global Cursor Rules
+# Stack: Astro (SSR), React Islands, Tailwind 4.2, Supabase, GoHighLevel, Planning Center
+
+## 1. Global Architectural Constraints
+- **Framework:** We use Astro 6 in `output: 'server'` (Node.js standalone adapter).
+- **Language:** Strict TypeScript. Prefer explicit types and interfaces over `any`.
+- **Styling:** Use Tailwind CSS 4.2 exclusively. Utilize Radix UI for accessible primitives. Do not write custom CSS unless absolutely necessary.
+- **Environment Variables:**
+  - Client-safe variables MUST be prefixed with `PUBLIC_` (e.g., `PUBLIC_SUPABASE_URL`).
+  - Server-only secrets MUST NOT have the `PUBLIC_` prefix (e.g., `SUPABASE_SERVICE_ROLE_KEY`, `GHL_API_KEY`).
+  - **NEVER** hardcode sensitive values (like `SYNC_SECRET`, `GHL_LOCATION_ID`, or webhook URLs) in the source code. Always use `import.meta.env`.
+
+## 2. Frontend (Astro & React Islands)
+pattern: "**/*.{astro,tsx}"
+- **Static First:** Default to `.astro` components for all static content and server-rendered data.
+- **React Islands:** Use `.tsx` React components *only* when browser APIs or complex client-side state are required (e.g., QR Scanners, Realtime subscriptions).
+- **Island Hydration:** When importing React components into `.astro` files, explicitly define the hydration boundary (e.g., `client:only="react"` or `client:load`).
+- **Data Fetching:** Perform data fetching in the Astro frontmatter server-side whenever possible before passing props to components.
+
+## 3. Backend & APIs (Astro API Routes)
+pattern: "src/pages/api/**/*.ts"
+- **Security:** API routes are technically public by default. If an endpoint mutates data or interacts with GHL/Supabase service roles, validate the request payload and consider implementing custom authorization headers (e.g., `X-Sync-Secret`).
+- **Supabase Clients:**
+  - For user-context operations, use the standard SSR client with the user's session.
+  - For admin operations (bypassing RLS), use the Service Role client initialized with `import.meta.env.SUPABASE_SERVICE_ROLE_KEY`.
+  - **CRITICAL:** Never fall back to `PUBLIC_SUPABASE_ANON_KEY` if the service role key is missing. Throw an explicit 500 error instead to prevent silent RLS failures.
+- **GoHighLevel (GHL):** Use the established helpers in `lib/ghl.ts`. Always use `import.meta.env.GHL_LOCATION_ID` instead of hardcoded strings like `CyALeAwHJ8XOZYa39Hbf`.
+
+## 4. Authentication & Middleware
+pattern: "src/middleware.ts"
+- **RBAC:** Rely on Supabase JWT claims (`app_metadata`) for Role-Based Access Control.
+- **Routing:**
+  - `/admin/*` and `/scanner` require `role === 'staff'`.
+  - `/dashboard`, `/ticket` require a valid session AND a resolved `ghl_id`.
+  - Redirect unauthorized users appropriately (`/admin/login` or `/claim-profile`).
+
+## 5. Security & Refactoring Directives
+- If asked to edit `volunteer-signup.ts`, `door-checkin.ts`, `easter-vip-register.ts`, or `ghl-sync.ts`, immediately audit the file for hardcoded secrets, location IDs, or incorrect env var references (e.g., using `SUPABASE_URL` instead of `PUBLIC_SUPABASE_URL`) and fix them.

@@ -10,6 +10,7 @@ import EventsSection from '../components/sections/EventsSection.astro';
 import GenerositySection from '../components/sections/GenerositySection.astro';
 import ContactSection from '../components/sections/ContactSection.astro';
 import Footer from '../components/sections/Footer.astro';
+import tenantConfig from '../tenant.config';
 
 import {
   getChurch,
@@ -23,8 +24,9 @@ import {
   getSiteSettings,
 } from '../lib/supabase';
 
+const defaultChurchSlug = tenantConfig.churchName.toLowerCase().replace(/\s+/g, '-');
 // Multi-tenant: get church slug from env
-const churchSlug = import.meta.env.PUBLIC_CHURCH_SLUG || 'axon-church';
+const churchSlug = import.meta.env.PUBLIC_CHURCH_SLUG || defaultChurchSlug;
 
 // Fetch church first to get ID
 const church = await getChurch(churchSlug);
@@ -65,6 +67,14 @@ const visionStatement = settings['vision_statement'] || '';
 const officeHours = settings['office_hours'] || 'Mon-Thu: 9:00 AM - 4:00 PM';
 const givingUrl = settings['planning_center_giving_url'] || '#';
 const fullAddress = `${church.address_street}, ${church.address_city}, ${church.address_state} ${church.address_zip}`;
+const pageKeywords = [
+  tenantConfig.churchName,
+  `${church.address_city} ${church.address_state} church`,
+  'sunday service',
+  `christian church ${church.address_city} ${church.address_state}`,
+]
+  .filter((value) => value.trim().length > 0)
+  .join(', ');
 ---
 
 <Layout
@@ -72,7 +82,7 @@ const fullAddress = `${church.address_street}, ${church.address_city}, ${church.
   description={church.description || `Welcome to ${church.name}`}
 
   schema="WebSite"
-  keywords="axon church, buckeye arizona church, sunday service, christian church buckeye az, axon church buckeye"
+  keywords={pageKeywords}
   ogImage="/og-image.png">
   <AnnouncementBar text={announcementText} />
   <Navigation
