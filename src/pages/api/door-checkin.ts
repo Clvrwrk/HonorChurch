@@ -26,7 +26,10 @@ export const POST: APIRoute = async ({ request }) => {
     {
       cookies: {
         getAll() {
-          return parseCookieHeader(request.headers.get('Cookie') ?? '');
+          return parseCookieHeader(request.headers.get('Cookie') ?? '').map(c => ({
+            name: c.name,
+            value: c.value ?? '',
+          }));
         },
         setAll() {},
       },
