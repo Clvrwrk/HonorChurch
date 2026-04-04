@@ -1,21 +1,6 @@
 /**
  * Axon Church — Astro Middleware
- * JWT-based RBAC route guard for all protected routes.
- *
- * Routing rules (from Phase 4.0 spec):
- *
- * PUBLIC (no auth required):
- *   /auth/callback, /admin/login, /claim-profile, /api/*, /
- *   and all public content pages (/, /about, /events, /sermons, etc.)
- *
- * MEMBER ROUTES (/dashboard, /ticket, /events/*):
- *   Requires valid Supabase session.
- *   If session exists but app_metadata.ghl_id is missing (identity_status = pending_claim)
- *   → redirect to /claim-profile
- *
- * STAFF/ADMIN ROUTES (/scanner, /admin/*):
- *   Requires app_metadata.role === 'staff'
- *   If authenticated but not staff → redirect to /dashboard with 403 flag
+ * JWT-based RBAC route guard + rate limiting + HTTP security headers.
  */
 
 import { defineMiddleware } from "astro:middleware";
@@ -23,16 +8,9 @@ import { createServerClient, parseCookieHeader, serializeCookieHeader } from "@s
 
 // ── Route classification ──────────────────────────────────────────────────────
 
-/** Routes that require staff role */
 const STAFF_ROUTES = ["/scanner", "/admin"];
-
-/** Routes that require any authenticated session + resolved GHL identity */
 const MEMBER_ROUTES = ["/dashboard", "/ticket", "/events/"];
-
-/** Routes that require any authenticated session (but not GHL identity yet) */
 const AUTH_REQUIRED_ROUTES = ["/claim-profile"];
-
-/** Completely public routes — no auth check */
 const PUBLIC_ROUTES = [
   "/",
   "/about",
@@ -50,24 +28,88 @@ function isPublicRoute(pathname: string): boolean {
     (route) => pathname === route || pathname.startsWith(route)
   );
 }
-
 function isStaffRoute(pathname: string): boolean {
   return STAFF_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(route + "/")
   );
 }
-
 function isMemberRoute(pathname: string): boolean {
   return MEMBER_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(route)
   );
 }
-
 function isAuthRequiredRoute(pathname: string): boolean {
   return AUTH_REQUIRED_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(route + "/")
   );
 }
+
+// ── Security headers ──────────────────────────────────────────────────────────
+
+const SECURITY_HEADERS: Record<string, string> = {
+  'X-Frame-Options': 'DENY',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Content-Security-Policy': [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: https:",
+    "font-src 'self' data:",
+    "connect-src 'self' https://*.supabase.co https://services.leadconnectorhq.com https://rest.gohighlevel.com",
+    "frame-ancestors 'none'",
+  ].join('; '),
+};
+
+function applySecurityHeaders(response: Response): void {
+  for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+    if (!response.headers.has(key)) {
+      response.headers.set(key, value);
+    }
+  }
+}
+
+// ── Rate limiting (in-memory, per IP per endpoint) ────────────────────────────
+// Limits: 20 requests / 60 seconds for auth-sensitive API routes.
+
+const rateLimitStore = new Map<string, { count: number; windowStart: number }>();
+const RATE_LIMIT_MAX = 20;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+
+const RATE_LIMITED_PATHS = [
+  '/api/newsletter',
+  '/api/volunteer-signup',
+  '/api/easter-vip-register',
+  '/api/door-checkin',
+  '/api/ghl-webhook',
+  '/api/event-register',
+  '/api/vip-guest',
+];
+
+function checkRateLimit(ip: string, pathname: string): boolean {
+  if (!RATE_LIMITED_PATHS.some(p => pathname.startsWith(p))) return true;
+
+  const key = `${ip}:${pathname}`;
+  const now = Date.now();
+  const entry = rateLimitStore.get(key);
+
+  if (!entry || now - entry.windowStart > RATE_LIMIT_WINDOW_MS) {
+    rateLimitStore.set(key, { count: 1, windowStart: now });
+    return true;
+  }
+  if (entry.count >= RATE_LIMIT_MAX) return false;
+  entry.count++;
+  return true;
+}
+
+// Prune stale rate limit entries every 5 minutes to prevent memory growth
+setInterval(() => {
+  const cutoff = Date.now() - RATE_LIMIT_WINDOW_MS;
+  for (const [key, entry] of rateLimitStore.entries()) {
+    if (entry.windowStart < cutoff) rateLimitStore.delete(key);
+  }
+}, 300_000);
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 
@@ -86,21 +128,41 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return next();
   }
 
-  // Public routes: pass through immediately
-  if (isPublicRoute(pathname)) {
-    return next();
+  // ── Rate limiting ─────────────────────────────────────────────────────────
+  const ip =
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    request.headers.get('x-real-ip') ||
+    'unknown';
+
+  if (!checkRateLimit(ip, pathname)) {
+    return new Response(JSON.stringify({ error: 'Too many requests' }), {
+      status: 429,
+      headers: {
+        'Content-Type': 'application/json',
+        'Retry-After': '60',
+      },
+    });
   }
 
-  // ── Build Supabase SSR client with cookie handling ────────────────────────
+  // Public routes: apply security headers and pass through
+  if (isPublicRoute(pathname)) {
+    const response = await next();
+    applySecurityHeaders(response);
+    return response;
+  }
+
+  // ── Build Supabase SSR client ─────────────────────────────────────────────
   const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
-
   const responseHeaders = new Headers();
 
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
       getAll() {
-        return parseCookieHeader(request.headers.get("Cookie") ?? "");
+        return parseCookieHeader(request.headers.get("Cookie") ?? "").map(c => ({
+          name: c.name,
+          value: c.value ?? '',
+        }));
       },
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value, options }) => {
@@ -113,80 +175,60 @@ export const onRequest = defineMiddleware(async (context, next) => {
     },
   });
 
-  // ── Decode JWT / get session ──────────────────────────────────────────────
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
+  // ── Verify JWT server-side (getUser calls auth server, not just cookie parse)
+  const { data: { user }, error: userError } = await supabase.auth.getUser();
 
-  const user = session?.user ?? null;
+  if (userError) {
+    console.warn('[middleware] getUser error:', userError.message);
+  }
+
   const appMeta = user?.app_metadata ?? {};
   const role = appMeta.role as string | undefined;
   const ghlId = appMeta.ghl_id as string | undefined;
   const identityStatus = appMeta.identity_status as string | undefined;
 
-  // Expose session to Astro pages via locals
-  (locals as Record<string, unknown>).session = session;
-  (locals as Record<string, unknown>).user = user;
+  (locals as Record<string, unknown>).user = user ?? null;
   (locals as Record<string, unknown>).role = role;
   (locals as Record<string, unknown>).ghlId = ghlId;
 
   // ── Guard: Staff/Admin routes ─────────────────────────────────────────────
   if (isStaffRoute(pathname)) {
-    if (!user) {
-      // Not authenticated at all → staff login page
-      return redirect("/admin/login");
-    }
-    if (role !== "staff") {
-      // Authenticated but not staff → member dashboard with 403 flag
-      return redirect("/dashboard?error=403");
-    }
-    // Staff confirmed — proceed
+    if (!user) return redirect("/admin/login");
+    if (role !== "staff") return redirect("/dashboard?error=403");
+
     const response = await next();
-    // Forward any cookie mutations
-    responseHeaders.forEach((value, key) => {
-      response.headers.append(key, value);
-    });
+    responseHeaders.forEach((value, key) => response.headers.append(key, value));
+    applySecurityHeaders(response);
     return response;
   }
 
   // ── Guard: Member routes ──────────────────────────────────────────────────
   if (isMemberRoute(pathname)) {
-    if (!user) {
-      // Not authenticated → send to login
-      return redirect(`/admin/login?redirect=${encodeURIComponent(pathname)}`);
-    }
-    if (!ghlId || identityStatus === "pending_claim") {
-      // Authenticated but GHL identity not yet resolved → claim profile
-      return redirect("/claim-profile");
-    }
-    // Member confirmed — proceed
+    if (!user) return redirect(`/admin/login?redirect=${encodeURIComponent(pathname)}`);
+    if (!ghlId || identityStatus === "pending_claim") return redirect("/claim-profile");
+
     const response = await next();
-    responseHeaders.forEach((value, key) => {
-      response.headers.append(key, value);
-    });
+    responseHeaders.forEach((value, key) => response.headers.append(key, value));
+    applySecurityHeaders(response);
     return response;
   }
 
-  // ── Guard: Auth-required routes (e.g., /claim-profile) ───────────────────
+  // ── Guard: Auth-required routes ───────────────────────────────────────────
   if (isAuthRequiredRoute(pathname)) {
-    if (!user) {
-      return redirect("/admin/login");
-    }
-    // Already resolved? Redirect to appropriate home
+    if (!user) return redirect("/admin/login");
     if (ghlId && identityStatus === "resolved") {
       return redirect(role === "staff" ? "/scanner" : "/dashboard");
     }
+
     const response = await next();
-    responseHeaders.forEach((value, key) => {
-      response.headers.append(key, value);
-    });
+    responseHeaders.forEach((value, key) => response.headers.append(key, value));
+    applySecurityHeaders(response);
     return response;
   }
 
-  // ── All other routes: pass through ───────────────────────────────────────
+  // ── All other routes ──────────────────────────────────────────────────────
   const response = await next();
-  responseHeaders.forEach((value, key) => {
-    response.headers.append(key, value);
-  });
+  responseHeaders.forEach((value, key) => response.headers.append(key, value));
+  applySecurityHeaders(response);
   return response;
 });
