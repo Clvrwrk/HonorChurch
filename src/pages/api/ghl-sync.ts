@@ -409,8 +409,11 @@ export const POST: APIRoute = async ({ request, url }) => {
 };
 
 export const GET: APIRoute = async ({ url }) => {
+  if (!SYNC_SECRET) {
+    return new Response(JSON.stringify({ error: 'SYNC_SECRET not configured' }), { status: 503 });
+  }
   const secret = url.searchParams.get('secret');
-  if (secret !== SYNC_SECRET) {
+  if (!secret || secret !== SYNC_SECRET) {
     return new Response(JSON.stringify({ status: 'GHL Sync API ready' }), { status: 200 });
   }
   return new Response(JSON.stringify({
