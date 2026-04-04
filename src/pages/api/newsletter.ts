@@ -5,7 +5,8 @@ export const POST: APIRoute = async ({ request }) => {
     const body = await request.json();
     const { email } = body;
 
-    if (!email || typeof email !== 'string' || !email.includes('@')) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    if (!email || typeof email !== 'string' || !emailRegex.test(email) || email.length > 254) {
       return new Response(JSON.stringify({ error: 'Valid email required' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
