@@ -103,7 +103,10 @@ function checkRateLimit(ip: string, pathname: string): boolean {
   return true;
 }
 
-// Prune stale rate limit entries every 5 minutes to prevent memory growth
+// Prune stale rate limit entries every 5 minutes to prevent memory growth.
+// NOTE: This rate limiter is in-memory and per-process. It is appropriate for
+// single-instance Node.js (standalone adapter). For multi-instance or serverless
+// deployments, replace with a shared store (e.g., Upstash Redis).
 setInterval(() => {
   const cutoff = Date.now() - RATE_LIMIT_WINDOW_MS;
   for (const [key, entry] of rateLimitStore.entries()) {
@@ -135,13 +138,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
     'unknown';
 
   if (!checkRateLimit(ip, pathname)) {
-    return new Response(JSON.stringify({ error: 'Too many requests' }), {
+    const tooManyResponse = new Response(JSON.stringify({ error: 'Too many requests' }), {
       status: 429,
       headers: {
         'Content-Type': 'application/json',
         'Retry-After': '60',
       },
     });
+    applySecurityHeaders(tooManyResponse);
+    return tooManyResponse;
   }
 
   // Public routes: apply security headers and pass through
