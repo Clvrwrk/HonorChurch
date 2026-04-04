@@ -283,19 +283,8 @@ export const POST: APIRoute = async ({ request }) => {
       resolvedRoleId = roleData?.id || null;
     }
 
-    // ── Step 5: Look up ACXV position record in Supabase ────────────────────
-    let acxvPositionRecord = null;
-    if (acxvId) {
-      const { data: posData } = await supabase
-        .from('volunteer_positions')
-        .select('*')
-        .eq('id', acxvId)
-        .single();
-      acxvPositionRecord = posData;
-    }
-
     // ── Step 6: Upsert volunteer record in Supabase ──────────────────────────
-    const { data: volunteer, error: volError } = await supabase
+    const { error: volError } = await supabase
       .from('volunteers')
       .upsert({
         church_id: churchId || '4e64839b-385b-4789-b2a2-25df9ac8d7cd',
@@ -317,9 +306,7 @@ export const POST: APIRoute = async ({ request }) => {
       }, {
         onConflict: 'email,church_id',
         ignoreDuplicates: false,
-      })
-      .select()
-      .single();
+      });
 
     if (volError) {
       console.error('Supabase volunteer upsert error:', volError);
