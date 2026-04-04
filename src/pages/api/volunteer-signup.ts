@@ -1,13 +1,24 @@
 import type { APIRoute } from 'astro';
 import { createClient } from '@supabase/supabase-js';
 
+// Strictly require the Supabase Service Role Key, do not fallback
+const SUPABASE_URL = import.meta.env.PUBLIC_SUPABASE_URL || import.meta.env.SUPABASE_URL;
+const SUPABASE_SERVICE_ROLE_KEY = import.meta.env.SUPABASE_SERVICE_ROLE_KEY;
+if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  throw new Error("500: Required environment variables for Supabase are missing.");
+}
 const supabase = createClient(
-  import.meta.env.SUPABASE_URL,
-  import.meta.env.SUPABASE_SERVICE_KEY
+  SUPABASE_URL,
+  SUPABASE_SERVICE_ROLE_KEY
 );
 
 const GHL_PIT = import.meta.env.GHL_API_KEY;
-const GHL_LOC = import.meta.env.GHL_LOCATION_ID || 'CyALeAwHJ8XOZYa39Hbf';
+// Strictly depend on GHL_LOCATION_ID only, no hardcoded fallback
+const GHL_LOC = import.meta.env.GHL_LOCATION_ID;
+if (!GHL_LOC) {
+  throw new Error("500: GHL_LOCATION_ID env variable is required.");
+}
+
 const GHL_BASE = 'https://services.leadconnectorhq.com';
 const GHL_HEADERS = {
   'Authorization': `Bearer ${GHL_PIT}`,
@@ -338,11 +349,6 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response(JSON.stringify({
       success: true,
       squad,
-      acxvPositionId: acxvId,
-      ghlContactId,
-      ghlOpportunityId,
-      volunteerId: volunteer?.id || null,
-      positionDetails: acxvPositionRecord,
       redirectUrl: `/serve/thank-you?name=${encodeURIComponent(firstName)}&team=${encodeURIComponent(teamName)}&squad=${squad}${acxvId ? `&position=${encodeURIComponent(acxvId)}` : ''}`,
     }), {
       status: 200,
