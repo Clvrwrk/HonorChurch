@@ -18,16 +18,22 @@ import { createClient } from '@supabase/supabase-js';
 import { GHL_FIELDS } from '../../lib/ghl-fields';
 
 const GHL_BASE = 'https://services.leadconnectorhq.com';
-const GHL_LOCATION_ID = 'CyALeAwHJ8XOZYa39Hbf';
 const EASTER_EVENT_AXC_ID = 'AXCE-1006';
 const EASTER_EVENT_SUPABASE_ID = 'ff0857ff-7e16-4926-9935-d74b7f1a911f';
 
 export const POST: APIRoute = async ({ request }) => {
-  const supabase = createClient(
-    import.meta.env.PUBLIC_SUPABASE_URL,
-    import.meta.env.SUPABASE_SERVICE_ROLE_KEY || import.meta.env.PUBLIC_SUPABASE_ANON_KEY
-  );
+  const serviceRoleKey = import.meta.env.SUPABASE_SERVICE_ROLE_KEY;
+  const ghlLocationId = import.meta.env.GHL_LOCATION_ID;
   const ghlApiKey = import.meta.env.GHL_API_KEY;
+
+  if (!serviceRoleKey || !ghlLocationId) {
+    return new Response(JSON.stringify({ error: 'Server misconfiguration' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  const supabase = createClient(import.meta.env.PUBLIC_SUPABASE_URL, serviceRoleKey);
 
   let body: Record<string, string>;
   try {
@@ -69,7 +75,7 @@ export const POST: APIRoute = async ({ request }) => {
     try {
       // Search for existing contact
       const searchRes = await fetch(
-        `${GHL_BASE}/contacts/search?email=${encodeURIComponent(email)}&locationId=${GHL_LOCATION_ID}`,
+        `${GHL_BASE}/contacts/search?email=${encodeURIComponent(email)}&locationId=${ghlLocationId}`,
         {
           headers: {
             Authorization: `Bearer ${ghlApiKey}`,
@@ -128,7 +134,7 @@ export const POST: APIRoute = async ({ request }) => {
             lastName: last_name,
             email,
             phone: phone || undefined,
-            locationId: GHL_LOCATION_ID,
+            locationId: ghlLocationId,
             tags,
             customFields: customFields.length ? customFields : undefined,
             source: 'Easter VIP Registration 2026',
@@ -186,7 +192,6 @@ export const POST: APIRoute = async ({ request }) => {
     JSON.stringify({
       success: true,
       message: `You're registered for Easter 2026! We can't wait to see you${service_time ? ` at the ${service_time} service` : ''}.`,
-      ghl_contact_id: ghlContactId,
     }),
     { status: 200, headers: { 'Content-Type': 'application/json' } }
   );
