@@ -25,7 +25,8 @@
 
 @theme {
   /* ── Typography ─────────────────────────────────────────── */
-  --font-sans: "Inter", system-ui, sans-serif;
+  /* Inter is self-hosted via Astro Font API — var(--font-inter) is injected at build time */
+  --font-sans: var(--font-inter), system-ui, sans-serif;
 
   /* ── Prussian Blue (Primary Dark) ───────────────────────── */
   --color-prussian_blue:     #0f172a;
