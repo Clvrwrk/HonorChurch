@@ -1,0 +1,3 @@
+[submodule ".maintenance"]
+path = .maintenance
+url = https://github.com/Clvrwrk/site-maintenance-kit.git

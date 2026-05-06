@@ -92,6 +92,30 @@ const pageSchema = {
     }
   }
 };
+
+// FAQ schema
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What time are your Sunday services?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We hold Sunday services at 9:00 AM and 11:00 AM."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where is Axon Church located?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We are located in Buckeye, AZ."
+      }
+    }
+  ]
+};
 ---
 
 <!doctype html>
@@ -105,7 +129,7 @@ const pageSchema = {
     <meta name="description" content={description} />
     <meta name="keywords" content={keywords} />
     <meta name="author" content={`${tenantConfig.churchName} - Admin`} />
-    <meta name="robots" content={noIndex ? 'noindex, nofollow' : 'index, follow'} />
+    <meta name="robots" content={noIndex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
     <meta name="theme-color" content={tenantConfig.brandColors.primary} />
     <link rel="canonical" href={resolvedCanonical} />
 
@@ -149,6 +173,7 @@ const pageSchema = {
     <!-- Schema.org Structured Data -->
     <script type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
     <script type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   </head>
   <body style={cssBrandVariables}>
     <!-- Skip to main content — WCAG 2.2 AA keyboard navigation requirement -->
