@@ -198,7 +198,7 @@ export default function PlanYourVisitPage({ locationId, churchSlug }: PlanYourVi
                 <MapPin className="mr-2 w-5 h-5" />
                 Get Directions
               </a>
-            </div>
+            </motion.div>
           </div>
         </div>
 
