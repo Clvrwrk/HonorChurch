@@ -6,3 +6,11 @@ dist
 .gitignore
 *.md
 .DS_Store
+# Exclude maintenance submodule — not needed in production container
+.maintenance
+.gitmodules
+# Exclude test/coverage artifacts
+*.log
+*.test.*
+coverage
+.github

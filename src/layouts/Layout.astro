@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { Font } from 'astro:assets';
+import '@fontsource-variable/inter';
 import tenantConfig, { type HexColor } from '../tenant.config';
 
 interface Props {
@@ -162,8 +162,7 @@ const faqSchema = {
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Inter font — self-hosted via Astro Font API (eliminates render-blocking Google Fonts request) -->
-    <Font cssVariable="--font-inter" preload />
+    <!-- Inter font — self-hosted via @fontsource-variable/inter (eliminates render-blocking Google Fonts request) -->
 
     <!-- Schema.org Structured Data -->
     <script type="application/ld+json" set:html={JSON.stringify(orgSchema)} />

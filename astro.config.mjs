@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig, fontProviders } from 'astro/config';
+import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
 import node from '@astrojs/node';
@@ -8,20 +8,6 @@ import AstroPWA from '@vite-pwa/astro';
 
 export default defineConfig({
   site: 'https://axonchurch.com',
-  fonts: [
-    {
-      // Self-host Inter via Fontsource — eliminates the Google Fonts render-blocking request
-      // Fonts are downloaded at build time and served from the same origin
-      provider: fontProviders.fontsource(),
-      name: 'Inter',
-      cssVariable: '--font-inter',
-      // Load only the weights actually used in the design system
-      weights: [400, 500, 600, 700, 800],
-      styles: ['normal'],
-      // Optimized fallback prevents layout shift while font loads
-      fallbacks: ['system-ui', 'sans-serif'],
-    },
-  ],
   // SSR mode enables dynamic Supabase data fetching at request time
   output: 'server',
   adapter: node({
