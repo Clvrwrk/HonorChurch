@@ -2,11 +2,11 @@
 FROM node:22-alpine AS builder
 WORKDIR /app
 
-# Copy package files
-COPY package*.json ./
+# Copy package files and npmrc (must be copied before npm ci)
+COPY package*.json .npmrc* ./
 
-# Install dependencies (no cache to ensure fresh install)
-RUN npm ci --prefer-offline || npm install
+# Install dependencies — legacy-peer-deps needed for @vite-pwa/astro Astro 6 compat
+RUN npm ci --legacy-peer-deps || npm install --legacy-peer-deps
 
 # Copy source
 COPY . .
