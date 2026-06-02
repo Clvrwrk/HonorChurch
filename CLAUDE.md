@@ -1,7 +1,7 @@
-# Axon Church - Astro Project Context
+# Honor Church - Astro Project Context
 
 ## Project Overview
-This is a rebuild of the Axon Church website from a Figma design into a production-ready Astro application. The site uses Astro for hybrid rendering (SSG/SSR), Tailwind CSS for styling, and React for interactive islands.
+This is a rebuild of the Honor Church website from a Figma design into a production-ready Astro application. The site uses Astro for hybrid rendering (SSG/SSR), Tailwind CSS for styling, and React for interactive islands.
 
 ## Design System
 
@@ -73,11 +73,11 @@ Immutable QR scan ledger — separate from `event_checkins`.
 ```sql
 UPDATE auth.users
 SET raw_app_meta_data = raw_app_meta_data || '{"role": "staff"}'::jsonb
-WHERE email = 'staff@axonchurch.com';
+WHERE email = 'staff@honorchurch.biz';
 ```
 
 ### Member Auth Flow
-1. GHL SMS URL: `https://axonchurch.com/auth/callback?cid=<ghl_contact_id>&token=<otp>&email=<email>`
+1. GHL SMS URL: `https://honorchurch.org/auth/callback?cid=<ghl_contact_id>&token=<otp>&email=<email>`
 2. `/auth/callback` calls `supabase.auth.verifyOtp()` then stores `ghl_contact_id` in `user_metadata`
 3. Redirects to `/ticket`
 
@@ -86,7 +86,7 @@ WHERE email = 'staff@axonchurch.com';
 {
   "contact_id": "<ghl_contact_id>",
   "event_context": "sunday_main_service",
-  "scanned_by": "staff@axonchurch.com",
+  "scanned_by": "staff@honorchurch.biz",
   "scanned_at": "2026-03-24T17:28:00.000Z",
   "source": "axon_qr_scanner"
 }
@@ -228,12 +228,12 @@ SET raw_app_meta_data = raw_app_meta_data || '{
   "is_staff": true,
   "identity_status": "resolved"
 }'::jsonb
-WHERE email = 'staff@axonchurch.com';
+WHERE email = 'staff@honorchurch.biz';
 
 -- Verify the update
 SELECT id, email, raw_app_meta_data->>'role' as role
 FROM auth.users
-WHERE email = 'staff@axonchurch.com';
+WHERE email = 'staff@honorchurch.biz';
 ```
 
 ### New Pages Added

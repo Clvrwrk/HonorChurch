@@ -13,7 +13,7 @@
  *
  * GHL Workflow Setup:
  *   Action: Custom Webhook
- *   URL: https://axonchurch.com/api/ghl-webhook
+ *   URL: https://honorchurch.org/api/ghl-webhook
  *   Method: POST
  *   Content-Type: application/json
  *   Raw Body (Custom Values):
@@ -204,7 +204,7 @@ async function handleEventRegistration(
 
   // Upsert the registration into event_checkins (match by email + event_id)
   const checkinData = {
-    church_id: '4e64839b-385b-4789-b2a2-25df9ac8d7cd', // Axon Church UUID
+    church_id: '4e64839b-385b-4789-b2a2-25df9ac8d7cd', // Honor Church UUID
     event_id: eventId,
     ghl_contact_id: contactId,
     first_name: firstName,
@@ -531,7 +531,7 @@ export const POST: APIRoute = async ({ request }) => {
         return new Response(JSON.stringify({ error: 'sync_all not configured' }), { status: 503 });
       }
       // Trigger the ghl-sync endpoint internally
-      const syncUrl = new URL('/api/ghl-sync?type=all', import.meta.env.PUBLIC_SITE_URL || 'https://axonchurch.com');
+      const syncUrl = new URL('/api/ghl-sync?type=all', import.meta.env.PUBLIC_SITE_URL || 'https://honorchurch.org');
       const syncResp = await fetch(syncUrl.toString(), {
         method: 'POST',
         headers: { 'X-Sync-Secret': syncSecret },

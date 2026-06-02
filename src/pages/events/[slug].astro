@@ -69,14 +69,14 @@ const leader                 = event.leader            || null;
 const formatDate = (d: string) => d ? new Date(d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : '';
 const formatCurrency = (n: number) => n != null ? `$${n.toLocaleString()}` : '';
 
-const pageTitle = `${event.title} — Axon Church`;
+const pageTitle = `${event.title} — Honor Church`;
 const pageDesc  = event.subtitle || event.description || '';
 ---
 
 <Layout
   title={pageTitle}
   description={pageDesc}
-  keywords={`${event.title}, Axon Church events, church event Buckeye AZ, ${event.category}`}
+  keywords={`${event.title}, Honor Church events, church event Buckeye AZ, ${event.category}`}
   schemaType="Event"
   schemaName={pageTitle}
   ogImage={event.image_url || '/images/og-default.png'}

@@ -1,13 +1,13 @@
 ---
 /**
- * Breadcrumb — Axon Church
+ * Breadcrumb — Honor Church
  * Renders a WCAG-compliant breadcrumb trail with schema.org BreadcrumbList JSON-LD.
  *
  * Usage:
  *   <Breadcrumb items={[
  *     { label: 'Home', href: '/' },
  *     { label: 'Ministries', href: '/ministries' },
- *     { label: 'Axon Youth' }   // last item — no href = current page
+ *     { label: 'Honor Youth' }   // last item — no href = current page
  *   ]} />
  */
 
@@ -24,7 +24,7 @@ interface Props {
 
 const { items, variant = 'dark' } = Astro.props;
 
-const siteUrl = 'https://axonchurch.com';
+const siteUrl = 'https://honorchurch.org';
 
 // Build schema.org BreadcrumbList
 const schemaItems = items.map((item, i) => ({

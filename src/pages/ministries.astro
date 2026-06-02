@@ -30,8 +30,8 @@ const nextSteps = liveNextSteps.length > 0
     }))
   : [
     { slug: 'baptism', name: 'Baptism', tagline: 'A public declaration of your faith in Jesus', description: 'Baptism is a beautiful step of obedience that shows the world you are a follower of Jesus Christ. It is not what saves you — it is how you show the world you are saved.', meetingTime: 'Monthly — First Sunday', status: 'Open for Enrollment', color: 'green', cta: 'Schedule Your Baptism', step: 1 },
-    { slug: 'discovery-class', name: 'Discovery Class', tagline: 'Learn our story, beliefs, and how to get connected', description: 'A 90-minute journey through who Axon Church is, what we believe, and how you can find your place in our community.', meetingTime: 'Monthly — 3rd Sunday after service', status: 'Open for Enrollment', color: 'caramel', cta: 'Register for Discovery', step: 2 },
-    { slug: 'church-membership', name: 'Church Membership', tagline: 'Become part of the Axon family', description: 'Membership at Axon means you are all in — committed to our mission, connected to our community, and invested in the next generation.', meetingTime: 'Monthly Discovery Class — 2nd Sunday', status: 'Open for Enrollment', color: 'pink', cta: 'Start Membership Process', step: 3 },
+    { slug: 'discovery-class', name: 'Discovery Class', tagline: 'Learn our story, beliefs, and how to get connected', description: 'A 90-minute journey through who Honor Church is, what we believe, and how you can find your place in our community.', meetingTime: 'Monthly — 3rd Sunday after service', status: 'Open for Enrollment', color: 'caramel', cta: 'Register for Discovery', step: 2 },
+    { slug: 'church-membership', name: 'Church Membership', tagline: 'Become part of the Honor family', description: 'Membership at Honor means you are all in — committed to our mission, connected to our community, and invested in the next generation.', meetingTime: 'Monthly Discovery Class — 2nd Sunday', status: 'Open for Enrollment', color: 'pink', cta: 'Start Membership Process', step: 3 },
   ];
 
 const ageGroups = liveAgeGroups.length > 0
@@ -46,8 +46,8 @@ const ageGroups = liveAgeGroups.length > 0
       ageRange: '',
     }))
   : [
-    { slug: 'axon-kids', name: 'Axon Kids', tagline: 'Where kids encounter God\'s love', description: 'Birth through 5th Grade. Safe, fun, and faith-filled environments every Sunday.', features: ['Age-appropriate classrooms (Birth–5th Grade)', 'Interactive Bible lessons & live worship', 'Trained, background-checked volunteers', 'Special events including VBS'] as string[], image: '/images/kids-ministry.png', color: 'green', ageRange: 'Birth – 5th Grade' },
-    { slug: 'axon-youth', name: 'Axon Youth', tagline: 'Middle and High School students on fire for God', description: 'Fridays 6:30 PM. A community where students belong, grow, and lead.', features: ['Friday night gatherings with worship & teaching', 'Small groups by grade level', 'Summer camps and retreats', 'Mission trips & service projects'] as string[], image: '/images/axon-youth.png', color: 'caramel', ageRange: '6th – 12th Grade' },
+    { slug: 'honor-kids', name: 'Honor Kids', tagline: 'Where kids encounter God\'s love', description: 'Birth through 5th Grade. Safe, fun, and faith-filled environments every Sunday.', features: ['Age-appropriate classrooms (Birth–5th Grade)', 'Interactive Bible lessons & live worship', 'Trained, background-checked volunteers', 'Special events including VBS'] as string[], image: '/images/kids-ministry.png', color: 'green', ageRange: 'Birth – 5th Grade' },
+    { slug: 'honor-youth', name: 'Honor Youth', tagline: 'Middle and High School students on fire for God', description: 'Fridays 6:30 PM. A community where students belong, grow, and lead.', features: ['Friday night gatherings with worship & teaching', 'Small groups by grade level', 'Summer camps and retreats', 'Mission trips & service projects'] as string[], image: '/images/honor-youth.png', color: 'caramel', ageRange: '6th – 12th Grade' },
     { slug: 'young-adults', name: 'Young Adults', tagline: 'Navigating faith, career, and relationships together', description: 'Bi-weekly Thursdays 7 PM. Real community for the 18–30 season of life.', features: ['Weekly gatherings with relevant teaching', 'Social events and community nights', 'Career and calling workshops', 'Mentorship connections'] as string[], image: '/images/community.png', color: 'pink', ageRange: 'Ages 18–30' },
     { slug: 'adults-seniors', name: 'Adults & Seniors', tagline: 'Deepening faith through biblical teaching', description: 'Adults of all ages and life stages. Various times throughout the week.', features: ['Life-stage specific groups', 'Marriage enrichment programs', 'Prayer and intercession ministries', 'Senior fellowship gatherings'] as string[], image: '/images/leadership-team.png', color: 'green', ageRange: 'All Adult Ages' },
   ];
@@ -81,15 +81,15 @@ function getColor(c: string) {
 ---
 
 <Layout
-  title="Ministries | Axon Church — Find Your Place in Buckeye, AZ"
-  description="From Baptism and Discovery Class to Axon Kids, Youth, and serving opportunities — find your next step in faith at Axon Church in Buckeye, AZ."
-  keywords="Axon Church ministries, Axon Kids, Axon Youth, church small groups Buckeye AZ, baptism class, church membership, Discovery Class, serve at church"
+  title="Ministries | Honor Church — Find Your Place in Buckeye, AZ"
+  description="From Baptism and Discovery Class to Honor Kids, Youth, and serving opportunities — find your next step in faith at Honor Church in Buckeye, AZ."
+  keywords="Honor Church ministries, Honor Kids, Honor Youth, church small groups Buckeye AZ, baptism class, church membership, Discovery Class, serve at church"
   schemaType="CollectionPage"
-  schemaName="Ministries — Axon Church"
+  schemaName="Ministries — Honor Church"
   ogImage="/images/og-default.png"
 
   schema="WebPage"
-  keywords="axon church ministries, church groups, kids ministry, youth ministry, life groups, serve buckeye"
+  keywords="honor church ministries, church groups, kids ministry, youth ministry, life groups, serve buckeye"
   ogImage="/og-image.png">
   <Navigation church={church} />
   <Breadcrumb
@@ -128,7 +128,7 @@ function getColor(c: string) {
           <span class="text-light_green">Place</span>
         </h1>
         <p class="text-xl text-white/75 leading-relaxed mb-8 max-w-2xl hero-body">
-          Every person at Axon Church is on a journey. Whether you're taking your first step of faith or ready to lead others, we have a clear pathway designed just for you.
+          Every person at Honor Church is on a journey. Whether you're taking your first step of faith or ready to lead others, we have a clear pathway designed just for you.
         </p>
         <!-- Journey step pills -->
         <div class="flex flex-wrap gap-3 hero-pills" role="list" aria-label="Ministry pathway steps">
@@ -403,7 +403,7 @@ function getColor(c: string) {
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-2 bg-prussian_blue text-white font-bold px-6 py-3 rounded-lg hover:bg-prussian_blue-600 transition-colors min-h-[44px] focus:outline-none focus:ring-2 focus:ring-prussian_blue focus:ring-offset-2"
-            aria-label="Browse small groups on the Axon Church app (opens in new tab)"
+            aria-label="Browse small groups on the Honor Church app (opens in new tab)"
           >
             Browse Groups on App
             <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">

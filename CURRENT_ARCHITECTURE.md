@@ -1,4 +1,4 @@
-# Axon Church — Current Architecture
+# Honor Church — Current Architecture
 
 > Generated: 2026-04-04
 
@@ -109,7 +109,7 @@ astro.config.mjs, package.json, Dockerfile, Procfile
 3. Redirect to `/scanner`
 
 ### 4b. Member Magic Link (`/auth/callback`)
-1. GHL SMS sends: `https://axonchurch.com/auth/callback?cid=<ghl_contact_id>&token=<otp>&type=magiclink`
+1. GHL SMS sends: `https://honorchurch.org/auth/callback?cid=<ghl_contact_id>&token=<otp>&type=magiclink`
 2. Page calls `supabase.auth.verifyOtp({ type: 'magiclink', token })`
 3. Stores `ghl_contact_id` in `user_metadata`
 4. Redirects to `/ticket`
@@ -254,7 +254,7 @@ No SQL migration files are tracked in the repository. Schema is managed via the 
 | `SYNC_SECRET` | `ghl-sync.ts`, `ghl-webhook.ts` | Falls back to hardcoded `'axon-sync-2026'` if missing |
 | `GHL_EASTER_WEBHOOK_URL` | `door-checkin.ts` | Falls back to hardcoded URL in source |
 | `GHL_EASTER_REG_WEBHOOK_URL` | `easter-vip-register.ts` | No fallback — undefined if not set |
-| `PUBLIC_SITE_URL` | `ghl-webhook.ts` (internal sync call) | Falls back to hardcoded `https://axonchurch.com` |
+| `PUBLIC_SITE_URL` | `ghl-webhook.ts` (internal sync call) | Falls back to hardcoded `https://honorchurch.org` |
 
 ### Supabase Project Secrets (set in Supabase Dashboard, not `.env`)
 
@@ -321,7 +321,7 @@ Database schema is managed only through the Supabase Dashboard with no migration
 ```
 Member opens /ticket (PWA)
   → TicketQR.tsx reads session → extracts ghl_contact_id from user_metadata
-  → Renders QR: https://axonchurch.com/scan?cid=<ghl_contact_id>
+  → Renders QR: https://honorchurch.org/scan?cid=<ghl_contact_id>
   → Realtime subscription on attendance_logs (today, contact_id, status=success)
 
 Staff scans QR with /scanner

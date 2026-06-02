@@ -227,7 +227,7 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     const customFields: Array<{ id: string; value: string | string[] }> = [
-      { id: GHL_FIELDS.CHURCH_NAME, value: 'Axon Church' },
+      { id: GHL_FIELDS.CHURCH_NAME, value: 'Honor Church' },
       { id: GHL_FIELDS.ATTENDANCE_STATUS, value: 'Pending' },
       { id: GHL_FIELDS.SUNDAY_CONFIRMATION, value: 'Pending' },
       { id: GHL_FIELDS.IS_ADULT, value: 'true' },
@@ -295,7 +295,7 @@ export const POST: APIRoute = async ({ request }) => {
         const childEmail = `${email.split('@')[0]}+${child.name.toLowerCase().replace(/\s+/g, '')}@${email.split('@')[1]}`;
 
         const childFields: Array<{ id: string; value: string | string[] }> = [
-          { id: GHL_FIELDS.CHURCH_NAME, value: 'Axon Church' },
+          { id: GHL_FIELDS.CHURCH_NAME, value: 'Honor Church' },
           { id: GHL_FIELDS.IS_CHILD, value: 'true' },
           { id: GHL_FIELDS.IS_ADULT, value: 'false' },
           { id: GHL_FIELDS.HOUSEHOLD_NAME, value: householdName },
@@ -317,7 +317,7 @@ export const POST: APIRoute = async ({ request }) => {
         // Link parent contact ID
         if (ghlContactId) childFields.push({ id: GHL_FIELDS.HOUSEHOLD_ID, value: ghlContactId });
 
-        const childTags = ['child', 'axon-kids', 'plan-your-visit'];
+        const childTags = ['child', 'honor-kids', 'plan-your-visit'];
         if (kidsFirstTime === 'yes') childTags.push('kids-first-time');
 
         const childPayload: Record<string, unknown> = {

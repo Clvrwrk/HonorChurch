@@ -12,16 +12,16 @@ const breadcrumbs = [
 ---
 
 <Layout
-  title="Welcome to the Team | Axon Church Volunteer"
-  description="Thank you for signing up to serve at Axon Church. You've just taken one of the most meaningful steps in your faith journey. Here's what happens next."
-  keywords="volunteer thank you, serve Axon Church, volunteer confirmation, church volunteer next steps"
+  title="Welcome to the Team | Honor Church Volunteer"
+  description="Thank you for signing up to serve at Honor Church. You've just taken one of the most meaningful steps in your faith journey. Here's what happens next."
+  keywords="volunteer thank you, serve Honor Church, volunteer confirmation, church volunteer next steps"
   ogImage="/og-image.png"
   schema={{
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Welcome to the Team — Axon Church Volunteer",
-    "description": "Volunteer signup confirmation page for Axon Church.",
-    "url": "https://axonchurch.com/serve/thank-you"
+    "name": "Welcome to the Team — Honor Church Volunteer",
+    "description": "Volunteer signup confirmation page for Honor Church.",
+    "url": "https://honorchurch.org/serve/thank-you"
   }}
 >
   <Navigation currentPath="/serve" />
@@ -225,7 +225,7 @@ const breadcrumbs = [
           We Don't Take This Lightly
         </h2>
         <p class="text-white/70 text-xl leading-relaxed mb-8 max-w-2xl mx-auto">
-          You are giving us something that can never be replaced — your time. We are committed to honoring that gift by making sure your experience serving at Axon Church is organized, appreciated, and deeply meaningful.
+          You are giving us something that can never be replaced — your time. We are committed to honoring that gift by making sure your experience serving at Honor Church is organized, appreciated, and deeply meaningful.
         </p>
         <div class="grid md:grid-cols-3 gap-6 mt-12">
           {[
@@ -254,7 +254,7 @@ const breadcrumbs = [
         </p>
         <div class="flex flex-wrap justify-center gap-4">
           <a
-            href="https://www.facebook.com/sharer/sharer.php?u=https://axonchurch.com/serve"
+            href="https://www.facebook.com/sharer/sharer.php?u=https://honorchurch.org/serve"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-2 bg-[#1877F2] text-white font-bold px-6 py-3 rounded-full text-sm hover:opacity-90 transition-opacity min-h-[44px] focus:ring-2 focus:ring-[#1877F2] focus:ring-offset-2 focus:outline-none"
@@ -266,7 +266,7 @@ const breadcrumbs = [
             Share on Facebook
           </a>
           <a
-            href="sms:?body=I just signed up to volunteer at Axon Church! You should check it out: https://axonchurch.com/serve"
+            href="sms:?body=I just signed up to volunteer at Honor Church! You should check it out: https://honorchurch.org/serve"
             class="inline-flex items-center gap-2 bg-prussian_blue text-white font-bold px-6 py-3 rounded-full text-sm hover:opacity-90 transition-opacity min-h-[44px] focus:ring-2 focus:ring-prussian_blue focus:ring-offset-2 focus:outline-none"
             aria-label="Share via text message"
           >
@@ -293,13 +293,13 @@ const breadcrumbs = [
     <section class="bg-surface-subtle py-16 px-6" aria-labelledby="explore-heading">
       <div class="max-w-5xl mx-auto">
         <h2 id="explore-heading" class="text-2xl font-extrabold text-prussian_blue mb-8 text-center">
-          While You Wait, Explore More of Axon Church
+          While You Wait, Explore More of Honor Church
         </h2>
         <div class="grid md:grid-cols-3 gap-6">
           {[
             { href: '/ministries', icon: '⛪', title: 'Ministries', desc: 'Find a life group, next step, or age-group ministry that fits your season.' },
-            { href: '/events', icon: '📅', title: 'Upcoming Events', desc: "See what's happening at Axon Church and register for your next experience." },
-            { href: '/watch', icon: '🎥', title: 'Watch & Listen', desc: 'Catch up on recent sermons and worship sets from Axon Church.' },
+            { href: '/events', icon: '📅', title: 'Upcoming Events', desc: "See what's happening at Honor Church and register for your next experience." },
+            { href: '/watch', icon: '🎥', title: 'Watch & Listen', desc: 'Catch up on recent sermons and worship sets from Honor Church.' },
           ].map(item => (
             <a
               href={item.href}
@@ -392,7 +392,7 @@ const breadcrumbs = [
   // ── Copy link button ─────────────────────────────────────────────────────
   document.getElementById('copy-link-btn')?.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText('https://axonchurch.com/serve');
+      await navigator.clipboard.writeText('https://honorchurch.org/serve');
       const btn = document.getElementById('copy-btn-text');
       if (btn) {
         btn.textContent = 'Copied!';

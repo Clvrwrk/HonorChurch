@@ -40,7 +40,7 @@ export const POST: APIRoute = async ({ request }) => {
       subject,
       message,
       locationId,
-      churchName: 'Axon Church',
+      churchName: 'Honor Church',
     });
 
     // Save submission to Supabase

@@ -7,7 +7,7 @@ import sitemap from '@astrojs/sitemap';
 import AstroPWA from '@vite-pwa/astro';
 
 export default defineConfig({
-  site: 'https://axonchurch.com',
+  site: 'https://honorchurch.org',
   // SSR mode enables dynamic Supabase data fetching at request time
   output: 'server',
   adapter: node({
@@ -26,9 +26,9 @@ export default defineConfig({
         globPatterns: ['**/*.{css,js,png,svg,ico,woff,woff2}'],
       },
       manifest: {
-        name: 'Axon Church Portal',
-        short_name: 'Axon',
-        description: 'Your digital ticket and attendance portal for Axon Church events.',
+        name: 'Honor Church Portal',
+        short_name: 'Honor',
+        description: 'Your digital ticket and attendance portal for Honor Church events.',
         display: 'standalone',
         background_color: '#0F172A',
         theme_color: '#0F172A',

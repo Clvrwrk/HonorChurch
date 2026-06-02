@@ -1,5 +1,5 @@
 /**
- * Axon Church — Astro Middleware
+ * Honor Church — Astro Middleware
  * JWT-based RBAC route guard + rate limiting + HTTP security headers.
  */
 

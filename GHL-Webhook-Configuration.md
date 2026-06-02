@@ -1,12 +1,12 @@
 # GHL ↔ Supabase Webhook Configuration Guide
-**Axon Church — Bidirectional Sync System**
+**Honor Church — Bidirectional Sync System**
 *Last updated: March 2026*
 
 ---
 
 ## Overview
 
-The webhook at `https://axonchurch.com/api/ghl-webhook` handles all GHL → Supabase data sync. It accepts a flat JSON payload with an `action` field that determines what operation to perform.
+The webhook at `https://honorchurch.org/api/ghl-webhook` handles all GHL → Supabase data sync. It accepts a flat JSON payload with an `action` field that determines what operation to perform.
 
 **All four actions are live and tested (HTTP 200):**
 
@@ -30,7 +30,7 @@ The webhook at `https://axonchurch.com/api/ghl-webhook` handles all GHL → Supa
 1. Go to **Workflows** → **Create New Workflow**
 2. **Trigger:** `Custom Object` → Select `Events` → Trigger on `Created` and `Updated`
 3. **Action:** `Custom Webhook`
-4. **URL:** `https://axonchurch.com/api/ghl-webhook`
+4. **URL:** `https://honorchurch.org/api/ghl-webhook`
 5. **Method:** `POST`
 6. **Content-Type:** `application/json`
 7. **Raw Body (paste exactly):**
@@ -221,9 +221,9 @@ GHL Custom Objects  ──── cron ────→  (read only, GHL is source
                     every 5 min
 ```
 
-**Supabase → GHL (Push):** Runs every 5 minutes via Coolify cron job at `https://axonchurch.com/api/ghl-sync`
+**Supabase → GHL (Push):** Runs every 5 minutes via Coolify cron job at `https://honorchurch.org/api/ghl-sync`
 
-**GHL → Supabase (Push):** Instant via webhook at `https://axonchurch.com/api/ghl-webhook` triggered by GHL Workflows
+**GHL → Supabase (Push):** Instant via webhook at `https://honorchurch.org/api/ghl-webhook` triggered by GHL Workflows
 
 ---
 
@@ -245,7 +245,7 @@ You can test any action using curl:
 
 ```bash
 # Test sync_event
-curl -X POST https://axonchurch.com/api/ghl-webhook \
+curl -X POST https://honorchurch.org/api/ghl-webhook \
   -H "Content-Type: application/json" \
   -d '{
     "action": "sync_event",
@@ -257,7 +257,7 @@ curl -X POST https://axonchurch.com/api/ghl-webhook \
 # Expected response: {"success":true,"object":"event","axc_id":"AXCE-1001"}
 
 # Health check
-curl https://axonchurch.com/api/ghl-webhook
+curl https://honorchurch.org/api/ghl-webhook
 ```
 
 ---

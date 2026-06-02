@@ -1,6 +1,6 @@
 # Connecting Supabase to Looker Studio: Step-by-Step Guide
 
-This guide outlines the exact steps to connect the Axon Church Supabase PostgreSQL database to Google Looker Studio. It also covers how to set up dynamic dashboard filtering so you can simulate views for different user types (e.g., Staff vs. Volunteer) using their GHL Contact IDs.
+This guide outlines the exact steps to connect the Honor Church Supabase PostgreSQL database to Google Looker Studio. It also covers how to set up dynamic dashboard filtering so you can simulate views for different user types (e.g., Staff vs. Volunteer) using their GHL Contact IDs.
 
 ---
 
@@ -84,7 +84,7 @@ WHERE ec.staff_ref = @viewer_id
 
 ## Part 3: Recommended Tables for Dashboards
 
-Based on the Axon Church schema, here are the key tables to pull into Looker Studio:
+Based on the Honor Church schema, here are the key tables to pull into Looker Studio:
 
 | Table | Key Metrics | Important Columns |
 | :--- | :--- | :--- |

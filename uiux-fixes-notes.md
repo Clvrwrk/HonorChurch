@@ -4,7 +4,7 @@
 
 ### Issue 1: Ministry Hero - Heading Text Missing / Low Contrast
 - Screenshot: CleanShot2026-03-22at21.28.26.png
-- The ministry name "Axon Kids" is barely visible in the hero (dark text on dark background)
+- The ministry name "Honor Kids" is barely visible in the hero (dark text on dark background)
 - The h1 at line 120-122 of ministries/[slug].astro has `text-white` class but the ministry name renders dark
 - ROOT CAUSE: The h1 has no explicit color class — it inherits from parent but the `text-white` is on the parent div
 - Actually looking at code, h1 has no explicit color. The parent div has `text-white` so it should inherit.
@@ -52,7 +52,7 @@
 
 ### Issue 6: Give Now button linking to wrong URL
 - The hero "Give Now" button links to `https://app.axon.church/give` (line 115 of give.astro)
-- Should link to `https://axonchurch.churchcenter.com/giving`
+- Should link to `https://honorchurch.churchcenter.com/giving`
 - FIX: Update href in give.astro line 115
 
 ### Issue 7: Event pages need inline registration module

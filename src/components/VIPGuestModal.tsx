@@ -259,7 +259,7 @@ export default function VIPGuestModal({ isOpen, onClose, churchSlug, locationId 
                     {status === 'success' ? "You're on the list!" : stepLabels[displayStep - 1]}
                   </Dialog.Title>
                   <Dialog.Description id="vip-modal-desc" className="sr-only">
-                    Multi-step VIP guest registration form for Axon Church
+                    Multi-step VIP guest registration form for Honor Church
                   </Dialog.Description>
                 </div>
                 <Dialog.Close asChild>
@@ -406,7 +406,7 @@ export default function VIPGuestModal({ isOpen, onClose, churchSlug, locationId 
                           { value: '9:00 AM', label: 'Morning Service — 9:00 AM' },
                           { value: '11:00 AM', label: 'Main Service — 11:00 AM' },
                         ]} required />
-                      <FieldSelect label="Is this your first time at Axon?" value={form.isFirstTime}
+                      <FieldSelect label="Is this your first time at Honor?" value={form.isFirstTime}
                         onChange={v => set('isFirstTime', v)}
                         options={[
                           { value: 'yes', label: 'Yes, first time!' },
@@ -539,7 +539,7 @@ export default function VIPGuestModal({ isOpen, onClose, churchSlug, locationId 
                         </button>
                       )}
 
-                      <FieldSelect label="Is this their first time at Axon Kids?" value={form.kidsFirstTime}
+                      <FieldSelect label="Is this their first time at Honor Kids?" value={form.kidsFirstTime}
                         onChange={v => set('kidsFirstTime', v)}
                         options={[
                           { value: 'yes', label: 'Yes, first time!' },

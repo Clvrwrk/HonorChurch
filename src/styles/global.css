@@ -1,109 +1,116 @@
 @import "tailwindcss";
 
 /**
- * Axon Church Design System — WCAG 2.1 AA/AAA Compliant
- *
- * CONTRAST RULES (enforced site-wide):
- *   ✓ Accent colors (light_green, light_caramel, bubblegum_pink) as TEXT:
- *       → Only on prussian_blue or grey-100 backgrounds
- *   ✓ Accent colors as BACKGROUNDS:
- *       → Use prussian_blue text inside them
- *   ✓ Body text on white:
- *       → Use prussian_blue (#0f172a) or grey-200 (#313030)
- *   ✓ Muted text on white:
- *       → Use grey-300 (#4a4949) minimum — never grey DEFAULT (#7c7a7a)
+ * Honor Church Design System — from DESIGN.md (Gold / Black / Silver)
+ * WCAG-aware. NOTE: the historical palette token NAMES are preserved
+ * (prussian_blue, light_green, light_caramel, bubblegum_pink, grey) so that
+ * existing component utility classes keep working — but their VALUES now map
+ * to the Honor brand:
+ *   prussian_blue  → True Black canvas (#0A0A0A)
+ *   light_green    → Honor Gold accent (#E19422)   ← primary brand accent
+ *   light_caramel  → Bronze (#B5832E)
+ *   bubblegum_pink → Alert Red (#BA1A1A)
+ *   grey           → Crest Silver neutral
  *
  * APPROVED PAIRS (ratio:level):
- *   white on prussian_blue        → 17.85:1 AAA
- *   light_green on prussian_blue  → 12.71:1 AAA
- *   light_caramel on prussian_blue→ 10.59:1 AAA
- *   bubblegum_pink on prussian_blue→  6.01:1 AA
- *   prussian_blue on white        → 17.85:1 AAA
- *   prussian_blue on light_green  → 12.71:1 AAA
- *   prussian_blue on light_caramel→ 10.59:1 AAA
+ *   white on prussian_blue (black)   → ~20:1 AAA
+ *   light_green (gold) on black      → ~7.6:1 AA (large/bold)
+ *   prussian_blue (black) on gold    → ~7.6:1 AA
+ *   prussian_blue (black) on white   → ~20:1 AAA
  */
 
 @theme {
-  /* ── Typography ─────────────────────────────────────────── */
-  /* Inter is self-hosted via @fontsource-variable/inter — loaded as a CSS import in Layout.astro */
-  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  /* ── Typography (DESIGN.md) ─────────────────────────────── */
+  /* Oswald = display/headings, Montserrat = body/UI, Lora = quotes.
+     Loaded via Google Fonts <link> in Layout.astro. */
+  --font-sans:    'Montserrat', system-ui, -apple-system, sans-serif;
+  --font-display: 'Oswald', 'Arial Narrow', system-ui, sans-serif;
+  --font-serif:   'Lora', Georgia, 'Times New Roman', serif;
 
-  /* ── Prussian Blue (Primary Dark) ───────────────────────── */
-  --color-prussian_blue:     #0f172a;
-  --color-prussian_blue-100: #030508;
-  --color-prussian_blue-200: #060910;
-  --color-prussian_blue-300: #090e19;
-  --color-prussian_blue-400: #0c1221;
-  --color-prussian_blue-500: #0f172a;
-  --color-prussian_blue-600: #273c6c;
-  --color-prussian_blue-700: #3f60af;
-  --color-prussian_blue-800: #7a93cf;
-  --color-prussian_blue-900: #bcc9e7;
+  /* ── Crisp / architectural corner radii (DESIGN.md) ─────── */
+  --radius-sm:  2px;
+  --radius-md:  4px;
+  --radius-lg:  8px;
+  --radius-xl:  10px;
+  --radius-2xl: 12px;
+  --radius-3xl: 16px;
 
-  /* ── Mint Green (Primary Accent) ────────────────────────── */
-  --color-light_green:     #86efac;
-  --color-light_green-100: #09421e;
-  --color-light_green-200: #11843b;
-  --color-light_green-300: #1ac659;
-  --color-light_green-400: #43e77f;
-  --color-light_green-500: #86efac;
-  --color-light_green-600: #9ef2bd;
-  --color-light_green-700: #b6f5cd;
-  --color-light_green-800: #cef9de;
-  --color-light_green-900: #e7fcee;
+  /* ── "prussian_blue" → True Black foundation ────────────── */
+  --color-prussian_blue:     #0a0a0a;
+  --color-prussian_blue-100: #000000;
+  --color-prussian_blue-200: #050505;
+  --color-prussian_blue-300: #0a0a0a;
+  --color-prussian_blue-400: #141414;
+  --color-prussian_blue-500: #0a0a0a;
+  --color-prussian_blue-600: #262626;
+  --color-prussian_blue-700: #3a3a3a;
+  --color-prussian_blue-800: #6b6b6b;
+  --color-prussian_blue-900: #c9c9c9;
 
-  /* ── Peach / Caramel (Secondary Accent) ─────────────────── */
-  --color-light_caramel:     #fdba74;
-  --color-light_caramel-100: #482601;
-  --color-light_caramel-200: #914c02;
-  --color-light_caramel-300: #d97203;
-  --color-light_caramel-400: #fc962a;
-  --color-light_caramel-500: #fdba74;
-  --color-light_caramel-600: #fdc88e;
-  --color-light_caramel-700: #fed6ab;
-  --color-light_caramel-800: #fee3c7;
-  --color-light_caramel-900: #fff1e3;
+  /* ── "light_green" → Honor Gold (Primary Accent) ────────── */
+  --color-light_green:     #e19422;
+  --color-light_green-100: #2e1d06;
+  --color-light_green-200: #5c3a0d;
+  --color-light_green-300: #8a5713;
+  --color-light_green-400: #c77f1a;
+  --color-light_green-500: #e19422;
+  --color-light_green-600: #e9a543;
+  --color-light_green-700: #f1b766;
+  --color-light_green-800: #f5cf99;
+  --color-light_green-900: #fae7cc;
 
-  /* ── Coral Pink (Tertiary Accent) ───────────────────────── */
-  --color-bubblegum_pink:     #ff5d73;
-  --color-bubblegum_pink-100: #450009;
-  --color-bubblegum_pink-200: #8b0012;
-  --color-bubblegum_pink-300: #d0001c;
-  --color-bubblegum_pink-400: #ff1635;
-  --color-bubblegum_pink-500: #ff5d73;
-  --color-bubblegum_pink-600: #ff7c8e;
-  --color-bubblegum_pink-700: #ff9daa;
-  --color-bubblegum_pink-800: #ffbec6;
-  --color-bubblegum_pink-900: #ffdee3;
+  /* ── "light_caramel" → Bronze (Secondary Accent) ────────── */
+  --color-light_caramel:     #b5832e;
+  --color-light_caramel-100: #241a09;
+  --color-light_caramel-200: #483417;
+  --color-light_caramel-300: #6d4e22;
+  --color-light_caramel-400: #91682c;
+  --color-light_caramel-500: #b5832e;
+  --color-light_caramel-600: #c79a4f;
+  --color-light_caramel-700: #d6b275;
+  --color-light_caramel-800: #e5cda3;
+  --color-light_caramel-900: #f3e6cf;
 
-  /* ── Grey Scale ─────────────────────────────────────────── */
-  --color-grey:     #7c7a7a;
-  --color-grey-100: #191818;
+  /* ── "bubblegum_pink" → Alert Red (Tertiary/Status) ─────── */
+  --color-bubblegum_pink:     #ba1a1a;
+  --color-bubblegum_pink-100: #2e0606;
+  --color-bubblegum_pink-200: #5c0d0d;
+  --color-bubblegum_pink-300: #8a1313;
+  --color-bubblegum_pink-400: #a81818;
+  --color-bubblegum_pink-500: #ba1a1a;
+  --color-bubblegum_pink-600: #d23b3b;
+  --color-bubblegum_pink-700: #e06b6b;
+  --color-bubblegum_pink-800: #eea0a0;
+  --color-bubblegum_pink-900: #f8dede;
+
+  /* ── Grey Scale (Crest Silver neutral) ──────────────────── */
+  --color-grey:     #8e8e8e;
+  --color-grey-100: #161616;
   --color-grey-200: #313030;
   --color-grey-300: #4a4949;  /* ← minimum for body text on white (8.97:1 AAA) */
   --color-grey-400: #636161;
-  --color-grey-500: #7c7a7a;
-  --color-grey-600: #969494;
-  --color-grey-700: #b0afaf;
-  --color-grey-800: #cac9c9;
-  --color-grey-900: #e5e4e4;
+  --color-grey-500: #8e8e8e;
+  --color-grey-600: #a3a3a3;
+  --color-grey-700: #c9c9c9;
+  --color-grey-800: #dedede;
+  --color-grey-900: #efefef;
 
   /* ── Semantic Aliases ───────────────────────────────────── */
-  --color-surface-dark:   #0f172a;   /* prussian_blue */
+  --color-surface-dark:   #0a0a0a;   /* True Black */
   --color-surface-light:  #ffffff;
-  --color-surface-subtle: #f8fafc;   /* off-white section bg */
-  --color-surface-mid:    #1e293b;   /* dark section variant */
+  --color-surface-subtle: #faf9f7;   /* warm off-white section bg */
+  --color-surface-mid:    #1c1c1c;   /* dark section variant */
 
   /* Text — WCAG compliant assignments */
-  --color-text-primary:   #0f172a;   /* prussian_blue — 17.85:1 on white AAA */
+  --color-text-primary:   #0a0a0a;   /* near-black — ~20:1 on white AAA */
   --color-text-secondary: #313030;   /* grey-200 — 13.16:1 on white AAA */
   --color-text-muted:     #4a4949;   /* grey-300 — 8.97:1 on white AAA */
   --color-text-inverse:   #ffffff;   /* white on dark bg */
-  --color-text-accent:    #86efac;   /* light_green on dark bg only */
+  --color-text-accent:    #e19422;   /* Honor Gold on dark bg */
 
   /* Borders */
-  --color-border:         #e2e8f0;
-  --color-border-dark:    #273c6c;   /* prussian_blue-600 */
+  --color-border:         #e6e3df;
+  --color-border-dark:    #262626;
 }
 
 /* ── Base Layer ─────────────────────────────────────────────── */
@@ -117,12 +124,13 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Heading defaults — all use prussian_blue on light, white on dark */
+  /* Heading defaults — Oswald display face (DESIGN.md), black on light / white on dark */
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-sans);
+    font-family: var(--font-display);
     font-weight: 700;
+    letter-spacing: -0.01em;
     color: var(--color-text-primary);
-    line-height: 1.2;
+    line-height: 1.15;
   }
 
   /* Paragraph defaults */

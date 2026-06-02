@@ -74,7 +74,7 @@ const sermons = liveSermons.length > 0
       title: s.title,
       speaker: s.speaker,
       date: new Date(s.sermon_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-      series: s.series || 'Axon Church',
+      series: s.series || 'Honor Church',
       image: s.thumbnail_url || 'https://images.unsplash.com/photo-1492552181161-62217fc3076d?w=800&q=80',
       duration: s.duration_minutes ? `${s.duration_minutes} min` : '',
       video_url: s.video_url || null,
@@ -86,7 +86,7 @@ const testimonials = [
     id: 1,
     name: 'Marcus Johnson',
     initials: 'MJ',
-    text: "Coming to Axon changed my perspective on what church could be. The seamless check-in for my kids and the quality of everything showed me that excellence matters. Within three weeks, I went from visitor to volunteer.",
+    text: "Coming to Honor changed my perspective on what church could be. The seamless check-in for my kids and the quality of everything showed me that excellence matters. Within three weeks, I went from visitor to volunteer.",
     role: 'Member since 2024',
     color: 'blue',
   },
@@ -94,7 +94,7 @@ const testimonials = [
     id: 2,
     name: 'Rachel Martinez',
     initials: 'RM',
-    text: "I was skeptical about church, but Axon's approach to technology and intentionality won me over. The app makes it so easy to stay connected, and the teaching has transformed how I see God's favor in my life.",
+    text: "I was skeptical about church, but Honor's approach to technology and intentionality won me over. The app makes it so easy to stay connected, and the teaching has transformed how I see God's favor in my life.",
     role: 'Member since 2025',
     color: 'green',
   },
@@ -102,7 +102,7 @@ const testimonials = [
     id: 3,
     name: 'David & Jennifer R.',
     initials: 'DJ',
-    text: "The marriage retreat changed everything for us. We came in struggling and left with tools, hope, and a renewed commitment. Axon invests in families in a way we've never experienced before.",
+    text: "The marriage retreat changed everything for us. We came in struggling and left with tools, hope, and a renewed commitment. Honor invests in families in a way we've never experienced before.",
     role: 'Members since 2023',
     color: 'purple',
   },
@@ -110,15 +110,15 @@ const testimonials = [
 ---
 
 <Layout
-  title="Watch Sermons Online | Axon Church — Buckeye, AZ"
-  description="Watch the latest sermons, message series, and live streams from Axon Church in Buckeye, AZ. Catch up on messages you missed or dive into a full teaching series."
-  keywords="Axon Church sermons online, watch church service Buckeye AZ, church live stream, sermon series, Axon Church messages"
+  title="Watch Sermons Online | Honor Church — Buckeye, AZ"
+  description="Watch the latest sermons, message series, and live streams from Honor Church in Buckeye, AZ. Catch up on messages you missed or dive into a full teaching series."
+  keywords="Honor Church sermons online, watch church service Buckeye AZ, church live stream, sermon series, Honor Church messages"
   schemaType="CollectionPage"
-  schemaName="Watch Sermons — Axon Church"
+  schemaName="Watch Sermons — Honor Church"
   ogImage="/images/og-default.png"
 
   schema="WebPage"
-  keywords="axon church sermons, watch online, church messages, sunday sermons buckeye az, livestream church"
+  keywords="honor church sermons, watch online, church messages, sunday sermons buckeye az, livestream church"
   ogImage="/og-image.png">
   <Navigation />
   <Breadcrumb
@@ -191,7 +191,7 @@ const testimonials = [
         <div class="bg-white rounded-2xl p-8 border border-prussian_blue/8">
           <h3 class="text-xl font-bold text-prussian_blue mb-4">Can't Make It In Person?</h3>
           <p class="text-prussian_blue/70 mb-6 leading-relaxed">
-            Experience Axon Church from anywhere. Our livestream includes full worship, the message, and interactive chat. You can even check in your kids virtually and have them join Axon Kids Online.
+            Experience Honor Church from anywhere. Our livestream includes full worship, the message, and interactive chat. You can even check in your kids virtually and have them join Honor Kids Online.
           </p>
           <ul class="grid sm:grid-cols-2 gap-3">
             {['High-quality video and audio', 'Live prayer requests and chat', 'Digital sermon notes and resources', 'On-demand replays available after service'].map(f => (
@@ -258,7 +258,7 @@ const testimonials = [
       <div class="max-w-6xl mx-auto px-6 lg:px-8">
         <div class="text-center mb-14">
           <h2 class="text-3xl lg:text-4xl font-bold text-prussian_blue mb-4">Life Change Stories</h2>
-          <p class="text-prussian_blue/70 text-lg max-w-2xl mx-auto">Real stories from real people whose lives have been transformed by God's grace at Axon Church.</p>
+          <p class="text-prussian_blue/70 text-lg max-w-2xl mx-auto">Real stories from real people whose lives have been transformed by God's grace at Honor Church.</p>
         </div>
         <div class="grid md:grid-cols-3 gap-8 mb-12">
           {testimonials.map(t => (

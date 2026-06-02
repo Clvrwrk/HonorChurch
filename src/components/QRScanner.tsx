@@ -73,7 +73,7 @@ export default function QRScanner({ supabaseUrl, supabaseAnonKey, edgeFunctionUr
     setState('processing');
 
     try {
-      // Extract cid from URL: https://axonchurch.com/scan?cid=<contact_id>
+      // Extract cid from URL: https://honorchurch.org/scan?cid=<contact_id>
       let contactId: string | null = null;
       try {
         const url = new URL(decodedText);

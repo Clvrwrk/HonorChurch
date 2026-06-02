@@ -5,7 +5,7 @@
  * Dark-theme PWA page showing the member's personal QR code for event check-in.
  * Protected: unauthenticated users see a sign-in prompt (handled in TicketQR component).
  *
- * The QR code encodes: https://axonchurch.com/scan?cid=<ghl_contact_id>
+ * The QR code encodes: https://honorchurch.org/scan?cid=<ghl_contact_id>
  * A Supabase Realtime subscription watches attendance_logs for a success insert
  * and instantly transitions to the success UI.
  */
@@ -23,9 +23,9 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
     <meta name="theme-color" content="#0F172A" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Axon" />
+    <meta name="apple-mobile-web-app-title" content="Honor" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <title>My Ticket — Axon Church</title>
+    <title>My Ticket — Honor Church</title>
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body {
@@ -57,7 +57,7 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
   <body>
     <div class="safe-wrapper">
       <header>
-        <img src="/images/logo-light.png" alt="Axon Church" />
+        <img src="/images/logo-light.png" alt="Honor Church" />
       </header>
       <main>
         <TicketQR

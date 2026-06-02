@@ -19,7 +19,7 @@ export default function TicketQR({ supabaseUrl, supabaseAnonKey }: TicketQRProps
   const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey);
 
   const qrValue = contactId
-    ? `https://axonchurch.com/scan?cid=${contactId}`
+    ? `https://honorchurch.org/scan?cid=${contactId}`
     : '';
 
   const setupRealtimeSubscription = useCallback((cid: string) => {
@@ -150,7 +150,7 @@ export default function TicketQR({ supabaseUrl, supabaseAnonKey }: TicketQRProps
           href="/"
           className="text-emerald-400 text-sm hover:text-emerald-300 transition-colors"
         >
-          Return to Axon Church →
+          Return to Honor Church →
         </a>
       </div>
     );

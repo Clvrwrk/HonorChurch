@@ -71,9 +71,9 @@ function formatShortDate(dateStr?: string): string {
 const fallbackEvents: Event[] = [
   { id: '1', church_id: church.id, title: 'Easter Celebration', category: 'Worship', description: 'Join us for our most powerful service of the year. Expect powerful worship, a life-changing message, and an atmosphere of celebration.', image_url: '/images/worship-service.png', event_date: '2026-04-20', event_time: '9:00 AM & 11:00 AM', location: 'Main Sanctuary', price: 'Free', registration_url: '/plan-your-visit', is_featured: true },
   { id: '2', church_id: church.id, title: 'Reconnect Marriage Retreat', category: 'Marriage', description: 'A weekend designed to strengthen your marriage. Deep conversations, expert teaching, and time to reconnect.', image_url: '/images/community.png', event_date: '2026-05-14', event_time: 'Thu–Sat', location: 'Prescott Conference Center', price: '$450/couple', registration_url: '#', is_featured: false },
-  { id: '3', church_id: church.id, title: 'Vacation Bible School', category: 'Kids', description: 'Five days of adventure, discovery, and faith for kids ages 4–12. Games, crafts, music, and Bible stories.', image_url: '/images/kids-ministry.png', event_date: '2026-06-16', event_time: '9:00 AM – 12:00 PM', location: 'Axon Church Campus', price: 'Free', registration_url: '#', is_featured: false },
+  { id: '3', church_id: church.id, title: 'Vacation Bible School', category: 'Kids', description: 'Five days of adventure, discovery, and faith for kids ages 4–12. Games, crafts, music, and Bible stories.', image_url: '/images/kids-ministry.png', event_date: '2026-06-16', event_time: '9:00 AM – 12:00 PM', location: 'Honor Church Campus', price: 'Free', registration_url: '#', is_featured: false },
   { id: '4', church_id: church.id, title: 'Build Hope in Mexico', category: 'Mission', description: 'Join our team as we build homes and share hope in Ensenada, Mexico. No construction experience required.', image_url: '/images/serve-buckeye-day.png', event_date: '2026-07-10', event_time: 'July 10–17', location: 'Ensenada, Mexico', price: '$1,200/person', registration_url: '#', is_featured: false },
-  { id: '5', church_id: church.id, title: 'Elevate Winter Retreat', category: 'Youth', description: 'Youth Group Weekend in Flagstaff. Snow, worship, community, and a message that will change everything.', image_url: '/images/axon-youth.png', event_date: '2026-02-14', event_time: 'Fri–Sun', location: 'Flagstaff, AZ', price: '$175/student', registration_url: '#', is_featured: false },
+  { id: '5', church_id: church.id, title: 'Elevate Winter Retreat', category: 'Youth', description: 'Youth Group Weekend in Flagstaff. Snow, worship, community, and a message that will change everything.', image_url: '/images/honor-youth.png', event_date: '2026-02-14', event_time: 'Fri–Sun', location: 'Flagstaff, AZ', price: '$175/student', registration_url: '#', is_featured: false },
 ];
 
 const displayEvents = events.length > 0 ? events : fallbackEvents;
@@ -85,15 +85,15 @@ const allCategories = ['All', ...new Set(displayEvents.map((e: Event) => e.categ
 ---
 
 <Layout
-  title="Events & Opportunities | Axon Church — Buckeye, AZ"
-  description="Join Axon Church for life-changing events — mission trips, youth retreats, marriage weekends, VBS, and community gatherings in Buckeye, AZ. Every event is an opportunity to grow, serve, and connect."
-  keywords="Axon Church events, church events Buckeye AZ, VBS 2026, mission trip, youth retreat, marriage retreat, Easter service Buckeye"
+  title="Events & Opportunities | Honor Church — Buckeye, AZ"
+  description="Join Honor Church for life-changing events — mission trips, youth retreats, marriage weekends, VBS, and community gatherings in Buckeye, AZ. Every event is an opportunity to grow, serve, and connect."
+  keywords="Honor Church events, church events Buckeye AZ, VBS 2026, mission trip, youth retreat, marriage retreat, Easter service Buckeye"
   schemaType="CollectionPage"
-  schemaName="Events & Opportunities — Axon Church"
+  schemaName="Events & Opportunities — Honor Church"
   ogImage="/images/og-default.png"
 
   schema="WebPage"
-  keywords="axon church events, church events buckeye az, vbs, mission trips, youth retreat, church calendar"
+  keywords="honor church events, church events buckeye az, vbs, mission trips, youth retreat, church calendar"
   ogImage="/og-image.png">
   <AnnouncementBar text={announcementText} />
   <Navigation church={church} />
@@ -127,7 +127,7 @@ const allCategories = ['All', ...new Set(displayEvents.map((e: Event) => e.categ
     <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
       <div class="max-w-3xl hero-content">
         <p class="text-xs font-semibold tracking-widest uppercase text-light_green mb-4 hero-eyebrow">
-          Axon Church · Buckeye, AZ
+          Honor Church · Buckeye, AZ
         </p>
         <h1
           id="events-hero-heading"
@@ -137,7 +137,7 @@ const allCategories = ['All', ...new Set(displayEvents.map((e: Event) => e.categ
           <span class="text-light_green">Opportunities</span>
         </h1>
         <p class="text-xl text-white/75 leading-relaxed mb-8 max-w-2xl hero-body">
-          Every event at Axon Church is designed to move you forward — deeper in faith, closer in community, and further in purpose. Find your next experience below.
+          Every event at Honor Church is designed to move you forward — deeper in faith, closer in community, and further in purpose. Find your next experience below.
         </p>
 
         <!-- Quick stat pills -->
@@ -171,7 +171,7 @@ const allCategories = ['All', ...new Set(displayEvents.map((e: Event) => e.categ
             <div class="relative aspect-video lg:aspect-auto lg:min-h-[420px] overflow-hidden">
               <img
                 src={displayFeatured.image_url || '/images/worship-service.png'}
-                alt={`${displayFeatured.title} — ${displayFeatured.category || 'Featured Event'} at Axon Church`}
+                alt={`${displayFeatured.title} — ${displayFeatured.category || 'Featured Event'} at Honor Church`}
                 class="w-full h-full object-cover"
                 loading="eager"
                 width="700"
@@ -306,7 +306,7 @@ const allCategories = ['All', ...new Set(displayEvents.map((e: Event) => e.categ
               <div class="relative aspect-video overflow-hidden flex-shrink-0">
                 <img
                   src={event.image_url || '/images/worship-service.png'}
-                  alt={`${event.title} — ${event.category || 'Event'} at Axon Church`}
+                  alt={`${event.title} — ${event.category || 'Event'} at Honor Church`}
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
                   width="400"
@@ -460,7 +460,7 @@ const allCategories = ['All', ...new Set(displayEvents.map((e: Event) => e.categ
         <button
           type="submit"
           class="px-6 py-3 min-h-[44px] bg-light_green text-prussian_blue font-semibold rounded-lg hover:bg-light_green-600 transition-colors focus:outline-none focus:ring-2 focus:ring-light_green focus:ring-offset-2 focus:ring-offset-prussian_blue whitespace-nowrap"
-          aria-label="Subscribe to the Axon Church events newsletter"
+          aria-label="Subscribe to the Honor Church events newsletter"
         >
           Subscribe Free
         </button>

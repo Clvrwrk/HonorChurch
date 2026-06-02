@@ -1,6 +1,6 @@
-# Axon Church — Easter Event Configuration SOP
+# Honor Church — Easter Event Configuration SOP
 
-This Standard Operating Procedure (SOP) outlines the steps required to configure the Axon Church platform and GoHighLevel (GHL) for the annual Easter event. It ensures that VIP registrations, staff gamification (invited vs. attended), and door check-ins function correctly.
+This Standard Operating Procedure (SOP) outlines the steps required to configure the Honor Church platform and GoHighLevel (GHL) for the annual Easter event. It ensures that VIP registrations, staff gamification (invited vs. attended), and door check-ins function correctly.
 
 ---
 
@@ -61,7 +61,7 @@ File: `supabase/functions/process-qr-scan/index.ts` (and deploy via CLI)
 1. Assign Contact to User (using the `staff_ref` field).
 2. Send Confirmation Email/SMS.
 3. Generate Dynamic QR Code URL:
-   `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://axonchurch.com/check-in?contact_id={{contact.id}}`
+   `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://honorchurch.org/check-in?contact_id={{contact.id}}`
 
 ### 3.2 Easter Attendance Workflow
 **Trigger:** Inbound Webhook (from `/api/door-checkin` or `process-qr-scan`)
@@ -85,4 +85,4 @@ To view the leaderboard of which staff members successfully invited the most att
 5. **Filter:** Tag includes `[ATTENDED: EASTER 2027]`.
 
 Staff members generate their personal invite links by appending their GHL Contact ID to the registration URL:
-`https://axonchurch.com/easter-vip-2027?ref={{staff.contact.id}}`
+`https://honorchurch.org/easter-vip-2027?ref={{staff.contact.id}}`

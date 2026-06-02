@@ -35,16 +35,16 @@ export interface TenantConfig {
 }
 
 const tenantConfig = {
-  churchName: 'Axon Church',
-  websiteUrl: 'https://axonchurch.com',
+  churchName: 'Honor Church',
+  websiteUrl: 'https://honorchurch.org',
   brandColors: {
-    primary: '#0F172A',
-    secondary: '#A5F3C7',
+    primary: '#E19422',
+    secondary: '#8E8E8E',
   },
   socialLinks: {
-    facebook: 'https://www.facebook.com/axonchurch',
-    instagram: 'https://www.instagram.com/axonchurch',
-    youtube: 'https://www.youtube.com/@axonchurch',
+    facebook: 'https://www.facebook.com/honorchurch',
+    instagram: 'https://www.instagram.com/honorchurch',
+    youtube: 'https://www.youtube.com/@honorchurch',
   },
   coreMinistryNames: [
     'Kids Ministry',
@@ -55,20 +55,20 @@ const tenantConfig = {
   ],
   organization: {
     description:
-      'Axon Church is a Spirit-filled church committed to worship, discipleship, and community impact.',
-    contactEmail: 'hello@axonchurch.com',
-    contactPhone: '+16235550100',
-    openingHours: ['Su 09:00-13:00'],
+      'Honor Church is a Spirit-filled church committed to worship, discipleship, and community impact.',
+    contactEmail: 'hello@honorchurch.biz',
+    contactPhone: '+12146934183',
+    openingHours: ['Su 10:00-11:30'],
     address: {
-      streetAddress: '7589 Miller Rd',
-      addressLocality: 'Buckeye',
-      addressRegion: 'AZ',
-      postalCode: '85326',
+      streetAddress: '5300 Main St',
+      addressLocality: 'Rowlett',
+      addressRegion: 'TX',
+      postalCode: '75088',
       addressCountry: 'US',
     },
     geo: {
-      latitude: '33.4373',
-      longitude: '-112.5833',
+      latitude: '32.9029',
+      longitude: '-96.5638',
     },
   },
 } satisfies TenantConfig;

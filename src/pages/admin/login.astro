@@ -9,7 +9,7 @@
  * To assign the staff role, run the following SQL in Supabase SQL Editor:
  *   UPDATE auth.users
  *   SET raw_app_meta_data = raw_app_meta_data || '{"role": "staff"}'
- *   WHERE email = 'staff@axonchurch.com';
+ *   WHERE email = 'staff@honorchurch.biz';
  */
 ---
 
@@ -18,7 +18,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Staff Login — Axon Church</title>
+    <title>Staff Login — Honor Church</title>
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
       body {
@@ -125,7 +125,7 @@
   <body>
     <div class="card">
       <div class="logo-area">
-        <img src="/images/logo-light.png" alt="Axon Church" />
+        <img src="/images/logo-light.png" alt="Honor Church" />
         <h1>Staff Portal</h1>
         <p class="subtitle">Scanner & Attendance Access</p>
       </div>
@@ -138,7 +138,7 @@
             name="email"
             type="email"
             autocomplete="email"
-            placeholder="staff@axonchurch.com"
+            placeholder="staff@honorchurch.biz"
             required
           />
         </div>
@@ -159,7 +159,7 @@
         <button type="submit" id="submit-btn">Sign In</button>
       </form>
 
-      <a href="/" class="back-link">← Return to Axon Church</a>
+      <a href="/" class="back-link">← Return to Honor Church</a>
     </div>
 
     <script

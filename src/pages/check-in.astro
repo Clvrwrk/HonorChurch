@@ -5,7 +5,7 @@
  * Simple staff door check-in form. Designed to be opened by scanning a member's
  * personal QR code. The QR code URL format is:
  *
- *   https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://axonchurch.com/check-in?contact_id={{contact.id}}
+ *   https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://honorchurch.org/check-in?contact_id={{contact.id}}
  *
  * When scanned, this page opens with ?contact_id= pre-populated.
  * Staff taps "Check In" — done. No login required (public page).
@@ -24,7 +24,7 @@
     <meta name="theme-color" content="#0F172A" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Check In — Axon Church Easter 2026</title>
+    <title>Check In — Honor Church Easter 2026</title>
     <style>
       *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
       html, body {
@@ -127,7 +127,7 @@
   </head>
   <body>
     <div class="card">
-      <img src="/images/logo-light.png" alt="Axon Church" class="logo" />
+      <img src="/images/logo-light.png" alt="Honor Church" class="logo" />
       <div class="event-badge">🌅 Easter 2026</div>
 
       <!-- Check-in form -->
@@ -173,7 +173,7 @@
           const guestCard = document.getElementById('guest-card');
           guestCard.classList.add('visible');
           document.getElementById('guest-name').textContent = 'Guest ID: ' + contactId.substring(0, 8) + '...';
-          document.getElementById('guest-meta').textContent = 'Easter 2026 — Axon Church';
+          document.getElementById('guest-meta').textContent = 'Easter 2026 — Honor Church';
         } else {
           document.getElementById('subtitle-text').textContent = 'Enter the contact ID to check in manually.';
           document.getElementById('no-id-card').classList.add('visible');

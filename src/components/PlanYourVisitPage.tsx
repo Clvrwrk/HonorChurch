@@ -99,7 +99,7 @@ const FAQS = [
   },
   {
     q: 'What if I have questions before I visit?',
-    a: 'You can reach us at info@axonchurch.com or call (623) 555-0100. We\'d love to answer any questions and help you feel prepared.',
+    a: 'You can reach us at info@honorchurch.biz or call (623) 555-0100. We\'d love to answer any questions and help you feel prepared.',
   },
 ];
 
@@ -172,7 +172,7 @@ export default function PlanYourVisitPage({ locationId, churchSlug }: PlanYourVi
               animate="visible"
               custom={0.5}
             >
-              Your first visit to Axon Church is the red-carpet experience you deserve.
+              Your first visit to Honor Church is the red-carpet experience you deserve.
               Register below and we'll have everything ready — from parking to kids check-in.
             </motion.p>
             <motion.div
@@ -190,7 +190,7 @@ export default function PlanYourVisitPage({ locationId, churchSlug }: PlanYourVi
                 <ArrowRight className="ml-2 w-5 h-5" />
               </button>
               <a
-                href="https://maps.google.com/?q=Axon+Church+Buckeye+AZ"
+                href="https://maps.google.com/?q=Honor+Church+Buckeye+AZ"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center border-2 border-white/30 text-white font-semibold rounded-full px-10 py-4 text-lg hover:border-white hover:bg-white/10 transition-all duration-200"
@@ -323,7 +323,7 @@ export default function PlanYourVisitPage({ locationId, churchSlug }: PlanYourVi
               </h2>
               <p className="text-[#4a4949] leading-relaxed mb-6">
                 While you experience the service, your kids will be in the best hands.
-                Our Axon Kids program is designed to make faith fun, engaging, and age-appropriate.
+                Our Honor Kids program is designed to make faith fun, engaging, and age-appropriate.
               </p>
               <div className="space-y-3">
                 {[
@@ -389,7 +389,7 @@ export default function PlanYourVisitPage({ locationId, churchSlug }: PlanYourVi
       <section className="bg-[#0f172a]">
         <div className="max-w-4xl mx-auto px-6 py-20 text-center">
           <h2 className="text-4xl font-black text-white mb-4">
-            Ready to Experience Axon Church?
+            Ready to Experience Honor Church?
           </h2>
           <p className="text-white/70 text-lg mb-10 max-w-xl mx-auto">
             Take 3 minutes to register and we'll have everything ready for your arrival.

@@ -4,7 +4,7 @@
  *
  * This page is the landing target for the GHL Sunday morning SMS magic link.
  * Expected URL format:
- *   https://axonchurch.com/auth/callback?cid=<ghl_contact_id>&token=<otp_token>&type=magiclink
+ *   https://honorchurch.org/auth/callback?cid=<ghl_contact_id>&token=<otp_token>&type=magiclink
  *
  * Flow:
  *   1. Extract `token`, `type`, and `cid` from the URL query params
@@ -23,7 +23,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Signing you in — Axon Church</title>
+    <title>Signing you in — Honor Church</title>
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
       body {
@@ -122,7 +122,7 @@
           statusEl.innerHTML = `
             <strong>Authentication failed</strong><br/>
             ${err.message || 'Invalid or expired link.'}<br/><br/>
-            <a href="/" style="color:#10b981">Return to Axon Church</a>
+            <a href="/" style="color:#10b981">Return to Honor Church</a>
           `;
         }
       }

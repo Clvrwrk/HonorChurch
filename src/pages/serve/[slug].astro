@@ -54,22 +54,22 @@ const breadcrumbs = [
   { label: team.name, href: `/serve/${slug}` },
 ];
 
-const pageTitle = `${team.name} Volunteer Team | Serve at Axon Church`;
-const pageDesc = team.tagline || `Join the ${team.name} team at Axon Church in Buckeye, AZ. ${spotsLeft > 0 ? `${spotsLeft} open positions available.` : 'Fully staffed — join the reserve list.'}`;
+const pageTitle = `${team.name} Volunteer Team | Serve at Honor Church`;
+const pageDesc = team.tagline || `Join the ${team.name} team at Honor Church in Buckeye, AZ. ${spotsLeft > 0 ? `${spotsLeft} open positions available.` : 'Fully staffed — join the reserve list.'}`;
 ---
 
 <Layout
   title={pageTitle}
   description={pageDesc}
-  keywords={`${team.name}, volunteer, serve, Axon Church, Buckeye AZ, church volunteer`}
+  keywords={`${team.name}, volunteer, serve, Honor Church, Buckeye AZ, church volunteer`}
   ogImage="/og-image.png"
   schema={{
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": pageTitle,
     "description": pageDesc,
-    "url": `https://axonchurch.com/serve/${slug}`,
-    "isPartOf": { "@type": "WebSite", "url": "https://axonchurch.com" }
+    "url": `https://honorchurch.org/serve/${slug}`,
+    "isPartOf": { "@type": "WebSite", "url": "https://honorchurch.org" }
   }}
 >
   <Navigation currentPath={`/serve/${slug}`} />

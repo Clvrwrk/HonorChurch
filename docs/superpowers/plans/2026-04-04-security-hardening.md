@@ -650,7 +650,7 @@ git commit -m "fix(security): tighten RLS — remove public-read on PII tables, 
 
 ```typescript
 /**
- * Axon Church — Astro Middleware
+ * Honor Church — Astro Middleware
  * JWT-based RBAC route guard + rate limiting + HTTP security headers.
  */
 

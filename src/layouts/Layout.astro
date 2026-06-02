@@ -109,7 +109,7 @@ const faqSchema = {
     },
     {
       "@type": "Question",
-      "name": "Where is Axon Church located?",
+      "name": "Where is Honor Church located?",
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "We are located in Buckeye, AZ."
@@ -162,7 +162,13 @@ const faqSchema = {
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Inter font — self-hosted via @fontsource-variable/inter (eliminates render-blocking Google Fonts request) -->
+    <!-- Honor brand fonts (DESIGN.md): Oswald = display/headings, Montserrat = body, Lora = quotes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap"
+      rel="stylesheet"
+    />
 
     <!-- Schema.org Structured Data -->
     <script type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
